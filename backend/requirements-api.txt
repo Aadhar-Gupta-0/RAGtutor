@@ -1,5 +1,6 @@
 # Packages the API server needs (used by the Docker image).
 openai
+anthropic  # Claude as an answer model (ANTHROPIC_API_KEY)
 langgraph
 langchain
 langchain-openai

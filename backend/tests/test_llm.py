@@ -2,7 +2,7 @@ from rag import llm
 
 
 def _clear(monkeypatch):
-    for name in ("OPENAI_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "RAG_PROVIDER", "RAG_BASE_URL", "RAG_EMBED_BASE_URL", "RAG_EMBEDDINGS", "RAG_CHAT_MODEL", "RAG_EMBEDDING_MODEL"):
+    for name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "RAG_PROVIDER", "RAG_BASE_URL", "RAG_EMBED_BASE_URL", "RAG_EMBEDDINGS", "RAG_CHAT_MODEL", "RAG_EMBEDDING_MODEL"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -56,3 +56,34 @@ def test_embed_server_url_selects_prefixed_server_embeddings(monkeypatch):
     emb = llm.make_embeddings("q")
     assert isinstance(emb, llm.PrefixedEmbeddings)
     assert emb.openai_api_key.get_secret_value() == "local"
+
+
+def test_anthropic_key_selects_claude_with_local_embeddings(monkeypatch):
+    from rag.config import get_openai_api_key
+    _clear(monkeypatch)
+    monkeypatch.setenv("GROQ_API_KEY", "groq-key")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "claude-key")
+    assert llm.provider() == "anthropic"
+    assert llm.chat_model_name() == "claude-opus-5-5"
+    assert llm.embedding_backend() == "fastembed"
+    assert get_openai_api_key() == "claude-key"
+
+
+def test_claude_chat_sends_effort_and_returns_only_text(monkeypatch):
+    from types import SimpleNamespace as NS
+    _clear(monkeypatch)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "claude-key")
+    calls = {}
+
+    def fake_create(**kwargs):
+        calls.update(kwargs)
+        return NS(stop_reason="end_turn", content=[NS(type="thinking", thinking=""), NS(type="text", text='{"decision": "answer"}')])
+
+    model = llm.make_chat_model("claude-key")
+    assert isinstance(model, llm.ClaudeChat)
+    monkeypatch.setattr(model._client.beta.messages, "create", fake_create)
+    assert model.invoke("grade this").content == '{"decision": "answer"}'
+    assert calls["model"] == "claude-opus-5-5"
+    assert calls["output_config"] == {"effort": "medium"}
+    assert calls["fallbacks"] == "default"
+    assert "temperature" not in calls and "thinking" not in calls

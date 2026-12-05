@@ -38,14 +38,14 @@ from rag.service import index_file  # noqa: E402
 from rag.vectorstore import delete_chunks_for_source, get_vectorstore, index_chunks  # noqa: E402
 
 DATASET_DIR = Path(__file__).resolve().parent / "course_data"
-PROVIDER_LABELS = {"groq": "Groq", "gemini": "Google Gemini", "openai": "OpenAI"}
+PROVIDER_LABELS = {"groq": "Groq", "anthropic": "Anthropic Claude", "gemini": "Google Gemini", "openai": "OpenAI"}
 DOMAINS = [
     ("1 · Trigonometric functions (Ch. 5)", "Angles and radians, the unit circle, the six functions, right-triangle trigonometry"),
     ("2 · Periodic functions (Ch. 6)", "Graphs of sine, cosine and the others: amplitude, period, phase shift; inverse functions"),
     ("3 · Identities and equations (Ch. 7)", "Verifying identities, sum/difference, double- and half-angle, product-to-sum, solving equations, modelling"),
     ("4 · Applications of trigonometry (Ch. 8)", "Law of Sines and Cosines, polar coordinates and graphs, complex numbers in polar form, parametric equations, vectors"),
 ]
-PROVIDER_ENV = {"groq": "GROQ_API_KEY", "gemini": "GEMINI_API_KEY", "openai": "OPENAI_API_KEY"}
+PROVIDER_ENV = {"groq": "GROQ_API_KEY", "anthropic": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY", "openai": "OPENAI_API_KEY"}
 
 
 def _show_api_settings():

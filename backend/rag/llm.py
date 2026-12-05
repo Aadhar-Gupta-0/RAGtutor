@@ -2,9 +2,9 @@
 
 Chat (generation, grading, quiz) and embeddings are configured separately:
 
-* Chat goes to OpenAI when OPENAI_API_KEY is set, else Groq when GROQ_API_KEY is
-  set, else Gemini when GEMINI_API_KEY is set. Groq and Gemini both expose
-  OpenAI-compatible endpoints, so the same client works for all three.
+* Chat goes to OpenAI when OPENAI_API_KEY is set, else Claude when
+  ANTHROPIC_API_KEY is set, else Groq, else Gemini. Groq and Gemini expose
+  OpenAI-compatible endpoints; Claude goes through the official anthropic SDK.
 * Embeddings go to the provider's own embedding model, unless RAG_EMBED_BASE_URL
   points at a local OpenAI-compatible server (llama.cpp's llama-server). Groq has
   no embedding model, so with Groq an open model runs inside the app (fastembed).
@@ -28,6 +28,8 @@ DEFAULTS = {
     # gpt-oss-120b is Groq's strongest model on the free developer plan (Dec 2026);
     # llama-3.3-70b-versatile moved to Enterprise-only and now returns 404.
     "groq": {"chat": "openai/gpt-oss-120b", "embedding": "nomic-embed-text-v1.5"},
+    # Anthropic has no embedding model either; embeddings run locally.
+    "anthropic": {"chat": "claude-opus-5-5", "embedding": "nomic-embed-text-v1.5"},
 }
 
 
@@ -38,6 +40,8 @@ def provider() -> str:
         return forced
     if os.getenv("OPENAI_API_KEY", "").strip():
         return "openai"
+    if os.getenv("ANTHROPIC_API_KEY", "").strip():
+        return "anthropic"
     if os.getenv("GROQ_API_KEY", "").strip():
         return "groq"
     if os.getenv("GEMINI_API_KEY", "").strip():
@@ -60,8 +64,8 @@ def embedding_backend() -> str:
     forced = os.getenv("RAG_EMBEDDINGS", "").strip().lower()
     if forced in ("fastembed", "server"):
         return forced
-    # Groq has no embedding model: run one inside the app (works on Streamlit Cloud).
-    return "fastembed" if provider() == "groq" else provider()
+    # Groq and Anthropic have no embedding model: run one inside the app (works on Streamlit Cloud).
+    return "fastembed" if provider() in ("groq", "anthropic") else provider()
 
 
 def embeddings_are_local() -> bool:
@@ -97,7 +101,43 @@ def embedding_model_name() -> str:
     return DEFAULTS[provider()]["embedding"]
 
 
-def make_chat_model(api_key: str) -> ChatOpenAI:
+class _Reply:
+    def __init__(self, content: str):
+        self.content = content
+
+
+class ClaudeChat:
+    """Claude through the official anthropic SDK, with the one method the pipeline uses.
+
+    The pipeline only calls ``model.invoke(prompt)`` and reads ``.content``.
+    Claude Opus 5.5 always thinks (adaptive) and rejects temperature, so neither is
+    sent; effort is set explicitly. On a safety refusal the API re-runs the request
+    on a fallback model (``fallbacks: "default"``).
+    """
+
+    def __init__(self, model: str, api_key: str):
+        import anthropic
+
+        self.model = model
+        self._client = anthropic.Anthropic(api_key=api_key)
+
+    def invoke(self, prompt: str) -> _Reply:
+        response = self._client.beta.messages.create(
+            model=self.model,
+            max_tokens=16000,
+            output_config={"effort": os.getenv("RAG_CLAUDE_EFFORT", "medium")},
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            messages=[{"role": "user", "content": prompt}],
+        )
+        if response.stop_reason == "refusal":
+            raise RuntimeError("Claude declined this request (refusal).")
+        return _Reply("".join(b.text for b in response.content if b.type == "text"))
+
+
+def make_chat_model(api_key: str):
+    if provider() == "anthropic" and not os.getenv("RAG_BASE_URL", "").strip():
+        return ClaudeChat(chat_model_name(), api_key)
     return ChatOpenAI(model=chat_model_name(), temperature=0, api_key=api_key, base_url=base_url())
 
 
