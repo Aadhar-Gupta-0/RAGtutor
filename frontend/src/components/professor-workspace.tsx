@@ -209,13 +209,13 @@ export function ProfessorWorkspace() {
         title="Local sessions"
         onClick={() => setSessionsOpen(true)}
       >
-        trace
+        RAGtutor
       </button>
 
       {showWelcome ? (
         <section className="welcome-card" aria-labelledby="welcome-title">
           <p className="welcome-eyebrow">Voice-first learning</p>
-          <h1 id="welcome-title">Think out loud.<br />Trace works beside you.</h1>
+          <h1 id="welcome-title">Think out loud.<br />RAGtutor works beside you.</h1>
           <p>
             Speak naturally while you draw, drop in a PDF, or write code. Your professor sees the same board and answers course questions only from your indexed materials, with citations.
           </p>

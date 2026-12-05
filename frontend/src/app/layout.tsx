@@ -3,7 +3,7 @@ import "tldraw/tldraw.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Trace — A professor who can see your work",
+  title: "RAGtutor — A tutor that only teaches what your course supports",
   description:
     "Learn out loud with an AI professor that sees, draws, reads, and runs code on a shared whiteboard.",
 };
