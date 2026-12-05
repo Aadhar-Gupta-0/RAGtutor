@@ -9,8 +9,11 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 
+import os
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = PROJECT_ROOT / "data"
+# RAG_DATA_DIR lets a host point the index at a persistent disk (e.g. /var/data).
+DATA_DIR = Path(os.getenv("RAG_DATA_DIR") or PROJECT_ROOT / "data")
 UPLOAD_DIR = DATA_DIR / "uploads"
 CHROMA_DIR = DATA_DIR / "chroma"
 

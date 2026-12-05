@@ -90,6 +90,10 @@ The script writes `eval/results/<time>.csv` and `.json`. For each question it re
 
 Report only numbers that come from these runs.
 
+## Hosting it online
+
+[DEPLOY.md](DEPLOY.md) explains how to put both parts on Render with [`render.yaml`](render.yaml). The site is password-protected, and the API only accepts calls from the site.
+
 ## Configuration
 
 | Variable | Where | Default | Purpose |
@@ -99,6 +103,10 @@ Report only numbers that come from these runs.
 | `RAG_EMBEDDING_MODEL` | backend | `text-embedding-3-small` | Embedding model; re-index after changing it |
 | `RAG_HYBRID` | backend | `1` | `0` turns off BM25 and uses semantic search only |
 | `RAG_API_URL` | frontend | `http://127.0.0.1:8000` | Where the Next.js proxy finds the backend |
+| `RAG_API_TOKEN` | both | — | Shared secret between frontend and backend (set it when hosting) |
+| `SITE_PASSWORD` | frontend | — | Password-protects the whole site (set it when hosting) |
+| `RAG_SEED_DIR` | backend | — | Folder of course files indexed at startup, e.g. `course_data` |
+| `RAG_DATA_DIR` | backend | `backend/data` | Where the index and uploads are stored |
 
 See `frontend/README.md` for Trace's own settings (tldraw license, code-runner compilers). Trace's C/C++ cells use the macOS sandbox; on Windows, use the Python and JavaScript cells.
 

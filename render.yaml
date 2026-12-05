@@ -1,0 +1,54 @@
+# Render Blueprint: deploys both parts of RAGtutor from this repository.
+# In Render: New + -> Blueprint -> pick this repo. Render asks for every value marked sync: false.
+# See DEPLOY.md for the full walkthrough.
+
+services:
+  # Python agentic-RAG API
+  - type: web
+    name: ragtutor-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: RAG_API_TOKEN
+        generateValue: true # random secret; the frontend reads the same value below
+      - key: RAG_SEED_DIR
+        value: course_data # files committed in backend/course_data are indexed at startup
+      - key: RAG_CHAT_MODEL
+        value: gpt-4o-mini
+    # Free instances lose the index on restart; course_data rebuilds it. To keep
+    # uploads made in the app, switch to a paid plan and uncomment this disk:
+    # disk:
+    #   name: rag-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # ...and add an env var RAG_DATA_DIR=/var/data
+
+  # Next.js whiteboard frontend
+  - type: web
+    name: ragtutor-web
+    runtime: node
+    rootDir: frontend
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: SITE_PASSWORD
+        sync: false # visitors must enter this password; keep it set so strangers cannot spend your OpenAI credit
+      - key: RAG_API_URL
+        sync: false # the API service's URL, e.g. https://ragtutor-api.onrender.com
+      - key: RAG_API_TOKEN
+        fromService:
+          type: web
+          name: ragtutor-api
+          envVarKey: RAG_API_TOKEN
+      - key: NEXT_PUBLIC_TLDRAW_LICENSE_KEY
+        sync: false # free trial key from tldraw.dev; build-time value
+      - key: TRACE_DATABASE_PATH
+        value: /tmp/trace.sqlite
