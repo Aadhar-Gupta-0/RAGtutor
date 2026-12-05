@@ -1,0 +1,334 @@
+# Precalculus 2e, Section 5.4: Right Triangle Trigonometry
+
+Chapter 5: Trigonometric Functions
+
+In this section, you will:
+- Use right triangles to evaluate trigonometric functions.
+- Find function values for 30°(π/6), 45°(π/4), and 60°(π/3).
+- Use cofunctions of complementary angles.
+- Use the deﬁnitions of trigonometric functions of any angle.
+- Use right triangle trigonometry to solve applied problems.
+
+We have previously defined the sine and cosine of an angle in terms of the coordinates of a point on the unit circle intersected by the terminal side of the angle:
+
+    cos t = x; sin t = y
+
+In this section, we will see another way to define trigonometric functions using properties of right triangles.
+
+## Using Right Triangles to Evaluate Trigonometric Functions
+
+In earlier sections, we used a unit circle to define the trigonometric functions. In this section, we will extend those definitions so that we can apply them to right triangles. The value of the sine or cosine function of t is its value at t radians. First, we need to create our right triangle. the figure shows a point on a unit circle of radius 1. If we drop a vertical line segment from the point (x,y) to the x-axis, we have a right triangle whose vertical side has length y and whose horizontal side has length x. We can use this right triangle to redefine sine, cosine, and the other trigonometric functions as ratios of the sides of a right triangle.
+
+[Figure: Graph of quarter circle with radius of 1 and angle of t. Point of (x,y) is at intersection of terminal side of angle and edge of circle.]
+
+We know
+
+    cos t = x/1 = x
+
+Likewise, we know
+
+    sin t = y/1 = y
+
+These ratios still apply to the sides of a right triangle when no unit circle is involved and when the triangle is not in standard position and is not being graphed using (x,y) coordinates. To be able to use these ratios freely, we will give the sides more general names: Instead of x, we will call the side between the given angle and the right angle the adjacent side to angle t. (Adjacent means “next to.”) Instead of y, we will call the side most distant from the given angle the opposite side from angle t. And instead of 1, we will call the side of a right triangle opposite the right angle the hypotenuse. These sides are labeled in the figure.
+
+[Figure: The sides of a right triangle in relation to angle t. A right triangle with hypotenuse, opposite, and adjacent sides labeled.]
+
+### Understanding Right Triangle Relationships
+
+Given a right triangle with an acute angle of t,
+
+    sin(t) = opposite/hypotenuse; cos(t) = adjacent/hypotenuse; tan(t) = opposite/adjacent
+
+A common mnemonic for remembering these relationships is SohCahToa, formed from the first letters of “Sine is opposite over hypotenuse, Cosine is adjacent over hypotenuse, Tangent is opposite over adjacent.”
+
+**How To:**
+
+Given the side lengths of a right triangle and one of the acute angles, find the sine, cosine, and tangent of that angle.
+
+1. Find the sine as the ratio of the opposite side to the hypotenuse.
+2. Find the cosine as the ratio of the adjacent side to the hypotenuse.
+3. Find the tangent as the ratio of the opposite side to the adjacent side.
+
+**Example 1.**
+
+*Problem:*
+
+Given the triangle shown in the figure, find the value of cos α.
+
+[Figure: A right triangle with sid lengths of 8, 15, and 17. Angle alpha also labeled.]
+
+*Solution:*
+
+The side adjacent to the angle is 15, and the hypotenuse of the triangle is 17, so:
+
+    cos(α) = adjacent/hypotenuse; = 15/17
+
+**Try It:**
+
+*Problem:*
+
+Given the triangle shown in the figure, find the value of sin t.
+
+[Figure: A right triangle with sides of 7, 24, and 25. Also labeled is angle t.]
+
+*Solution:*
+
+7/25
+
+### Relating Angles and Their Functions
+
+When working with right triangles, the same rules apply regardless of the orientation of the triangle. In fact, we can evaluate the six trigonometric functions of either of the two acute angles in the triangle in the figure. The side opposite one acute angle is the side adjacent to the other acute angle, and vice versa.
+
+[Figure: The side adjacent to one angle is opposite the other. Right triangle with angles alpha and beta. Sides are labeled hypotenuse, adjacent to alpha/opposite to beta, and adjacent to beta/opposite alpha.]
+
+We will be asked to find all six trigonometric functions for a given angle in a triangle. Our strategy is to find the sine, cosine, and tangent of the angles first. Then, we can find the other trigonometric functions easily because we know that the reciprocal of sine is cosecant, the reciprocal of cosine is secant, and the reciprocal of tangent is cotangent.
+
+**How To:**
+
+Given the side lengths of a right triangle, evaluate the six trigonometric functions of one of the acute angles.
+
+1. If needed, draw the right triangle and label the angle provided.
+2. Identify the angle, the adjacent side, the side opposite the angle, and the hypotenuse of the right triangle.
+3. Find the required function:
+
+- sine as the ratio of the opposite side to the hypotenuse
+- cosine as the ratio of the adjacent side to the hypotenuse
+- tangent as the ratio of the opposite side to the adjacent side
+- secant as the ratio of the hypotenuse to the adjacent side
+- cosecant as the ratio of the hypotenuse to the opposite side
+- cotangent as the ratio of the adjacent side to the opposite side
+
+**Example 2.**
+
+*Problem:*
+
+Using the triangle shown in the figure, evaluate sin α, cos α, tan α, sec α, csc α, and cot α.
+
+[Figure: Right triangle with sides of 3, 4, and 5. Angle alpha is also labeled.]
+
+*Solution:*
+
+    sin α = (opposite α)/hypotenuse = 4/5; cos α = (adjacent to α)/hypotenuse = 3/5; tan α = (opposite α)/(adjacent to α) = 4/3; sec α = hypotenuse/(adjacent to α) = 5/3; csc α = hypotenuse/(opposite α) = 5/4; cot α = (adjacent to α)/(opposite α) = 3/4
+
+**Try It:**
+
+*Problem:*
+
+Using the triangle shown in the figure, evaluate sin t, cos t, tan t, sec t, csc t, and cot t.
+
+[Figure: Right triangle with sides 33, 56, and 65. Angle t is also labeled.]
+
+*Solution:*
+
+sin t = 33/65,cos t = 56/65,tan t = 33/56,; sec t = 65/56,csc t = 65/33,cot t = 56/33
+
+### Finding Trigonometric Functions of Special Angles Using Side Lengths
+
+We have already discussed the trigonometric functions as they relate to the special angles on the unit circle. Now, we can use those relationships to evaluate triangles that contain those special angles. We do this because when we evaluate the special angles in trigonometric functions, they have relatively friendly values, values that contain either no or just one square root in the ratio. Therefore, these are the angles often used in math and science problems. We will use multiples of 30°, 60°, and 45°,
+however, remember that when dealing with right triangles, we are limited to angles between 0° and 90° .
+
+Suppose we have a 30°,60°,90° triangle, which can also be described as a π/6, π/3,π/2 triangle. The sides have lengths in the relation s,sqrt(3)s,2s. The sides of a 45°,45°,90° triangle, which can also be described as a π/4,π/4,π/2 triangle, have lengths in the relation s,s,sqrt(2)s. These relations are shown in the figure.
+
+[Figure: Side lengths of special triangles Two side by side graphs of circles with inscribed angles. First circle has angle of pi/3 inscribed. Second circle has angle of pi/4 inscribed.]
+
+We can then use the ratios of the side lengths to evaluate trigonometric functions of special angles.
+
+**How To:**
+
+Given trigonometric functions of a special angle, evaluate using side lengths.
+
+1. Use the side lengths shown in the figure for the special angle you wish to evaluate.
+2. Use the ratio of side lengths appropriate to the function you wish to evaluate.
+
+**Example 3.**
+
+*Problem:*
+
+Find the exact value of the trigonometric functions of π/3, using side lengths.
+
+*Solution:*
+
+    sin(π/3) = opp/hyp = (sqrt(3)s)/2s = sqrt(3)/2; cos(π/3) = adj/hyp = s/2s = 1/2; tan(π/3) = opp/adj = (sqrt(3)s)/s = sqrt(3); sec(π/3) = hyp/adj = 2s/s = 2; csc(π/3) = hyp/opp = 2s/(sqrt(3)s) = 2/sqrt(3) = (2sqrt(3))/3; cot(π/3) = adj/opp = s/(sqrt(3)s) = 1/sqrt(3) = sqrt(3)/3
+
+**Try It:**
+
+*Problem:*
+
+Find the exact value of the trigonometric functions of π/4, using side lengths.
+
+*Solution:*
+
+sin(π/4) = 1/sqrt(2),cos(π/4) = 1/sqrt(2),tan(π/4) = 1,
+
+ sec(π/4) = sqrt(2),csc(π/4) = sqrt(2),cot(π/4) = 1
+
+### Using Equal Cofunction of Complements
+
+If we look more closely at the relationship between the sine and cosine of the special angles relative to the unit circle, we will notice a pattern. In a right triangle with angles of π/6 and π/3, we see that the sine of π/3, namely sqrt(3)/2, is also the cosine of π/6, while the sine of π/6, namely 1/2, is also the cosine of π/3.
+
+    sin π/3 = cos π/6 = (sqrt(3)s)/2s = sqrt(3)/2; sin π/6 = cos π/3 = s/2s = 1/2
+
+See the figure
+
+[Figure: The sine of π/3 equals the cosine of π/6 and vice versa. A graph of circle with angle pi/3 inscribed.]
+
+This result should not be surprising because, as we see from the figure, the side opposite the angle of π/3 is also the side adjacent to π/6, so sin(π/3) and cos(π/6) are exactly the same ratio of the same two sides, sqrt(3)s and 2s. Similarly, cos(π/3) and sin(π/6) are also the same ratio using the same two sides, s and 2s.
+
+The interrelationship between the sines and cosines of π/6 and π/3 also holds for the two acute angles in any right triangle, since in every case, the ratio of the same two sides would constitute the sine of one angle and the cosine of the other. Since the three angles of a triangle add to π, and the right angle is π/2, the remaining two angles must also add up to π/2. That means that a right triangle can be formed with any two angles that add to π/2 —in other words, any two complementary angles. So we may state a cofunction identity: If any two angles are complementary, the sine of one is the cosine of the other, and vice versa. This identity is illustrated in the figure.
+
+[Figure: Cofunction identity of sine and cosine of complementary angles Right triangle with angles alpha and beta. Equivalence between sin alpha and cos beta. Equivalence between sin beta and cos alpha.]
+
+Using this identity, we can state without calculating, for instance, that the sine of π/12 equals the cosine of 5π/12, and that the sine of 5π/12 equals the cosine of π/12. We can also state that if, for a certain angle t,
+ cos t = 5/13, then sin(π/2 − t) = 5/13 as well.
+
+**Cofunction Identities:**
+
+The cofunction identities in radians are listed in the table.
+
+cos t = sin(π/2 − t) | sin t = cos(π/2 − t)
+tan t = cot(π/2 − t) | cot t = tan(π/2 − t)
+sec t = csc(π/2 − t) | csc t = sec(π/2 − t)
+
+**How To:**
+
+Given the sine and cosine of an angle, find the sine or cosine of its complement.
+
+1. To find the sine of the complementary angle, find the cosine of the original angle.
+2. To find the cosine of the complementary angle, find the sine of the original angle.
+
+**Example 4.**
+
+*Problem:*
+
+If sin t = 5/12, find cos(π/2 − t).
+
+*Solution:*
+
+According to the cofunction identities for sine and cosine,
+
+    sin t = cos(π/2 − t).
+
+So
+
+    cos(π/2 − t) = 5/12.
+
+**Try It:**
+
+*Problem:*
+
+If csc(π/6) = 2,
+find sec(π/3).
+
+*Solution:*
+
+2
+
+### Using Trigonometric Functions
+
+In previous examples, we evaluated the sine and cosine in triangles where we knew all three sides. But the real power of right-triangle trigonometry emerges when we look at triangles in which we know an angle but do not know all the sides.
+
+**How To:**
+
+Given a right triangle, the length of one side, and the measure of one acute angle, find the remaining sides.
+
+1. For each side, select the trigonometric function that has the unknown side as either the numerator or the denominator. The known side will in turn be the denominator or the numerator.
+2. Write an equation setting the function value of the known angle equal to the ratio of the corresponding sides.
+3. Using the value of the trigonometric function and the known side length, solve for the missing side length.
+
+**Example 5.**
+
+*Problem:*
+
+Find the unknown sides of the triangle in the figure.
+
+[Figure: A right triangle with sides a, c, and 7. Angle of 30 degrees is also labeled.]
+
+*Solution:*
+
+We know the angle and the opposite side, so we can use the tangent to find the adjacent side.
+
+    tan(30°) = 7/a
+
+We rearrange to solve for a.
+
+    a = 7/(tan(30°)); ≈ 12.1
+
+We can use the sine to find the hypotenuse.
+
+    sin(30°) = 7/c
+
+Again, we rearrange to solve for c.
+
+    c = 7/(sin(30°)); ≈ 14
+
+**Try It:**
+
+*Problem:*
+
+A right triangle has one angle of π/3
+and a hypotenuse of 20. Find the unknown sides and angle of the triangle.
+
+*Solution:*
+
+adjacent = 10; opposite = 10sqrt(3); missing angle is π/6
+
+### Using Right Triangle Trigonometry to Solve Applied Problems
+
+Right-triangle trigonometry has many practical applications. For example, the ability to compute the lengths of sides of a triangle makes it possible to find the height of a tall object without climbing to the top or having to extend a tape measure along its height. We do so by measuring a distance from the base of the object to a point on the ground some distance away, where we can look up to the top of the tall object at an angle. The angle of elevation of an object above an observer relative to the observer is the angle between the horizontal and the line from the object to the observer's eye. The right triangle this position creates has sides that represent the unknown height, the measured distance from the base, and the angled line of sight from the ground to the top of the object. Knowing the measured distance to the base of the object and the angle of the line of sight, we can use trigonometric functions to calculate the unknown height. Similarly, we can form a triangle from the top of a tall object by looking downward. The angle of depression of an object below an observer relative to the observer is the angle between the horizontal and the line from the object to the observer's eye. See the figure.
+
+[Figure: Diagram of a radio tower with line segments extending from the top and base of the tower to a point on the ground some distance away. The two lines and the tower form a right triangle. The angle near the top of the tower is the angle of depression. The angle on the ground at a distance from the tower is the angle of elevation.]
+
+**How To:**
+
+Given a tall object, measure its height indirectly.
+
+1. Make a sketch of the problem situation to keep track of known and unknown information.
+2. Lay out a measured distance from the base of the object to a point where the top of the object is clearly visible.
+3. At the other end of the measured distance, look up to the top of the object. Measure the angle the line of sight makes with the horizontal.
+4. Write an equation relating the unknown height, the measured distance, and the tangent of the angle of the line of sight.
+5. Solve the equation for the unknown height.
+
+**Example 6.**
+
+*Problem:*
+
+To find the height of a tree, a person walks to a point 30 feet from the base of the tree. She measures an angle of 57° between a line of sight to the top of the tree and the ground, as shown in the figure. Find the height of the tree.
+
+[Figure: A tree with angle of 57 degrees from vantage point. Vantage point is 30 feet from tree.]
+
+*Solution:*
+
+We know that the angle of elevation is 57° and the adjacent side is 30 ft long. The opposite side is the unknown height.
+
+The trigonometric function relating the side opposite to an angle and the side adjacent to the angle is the tangent. So we will state our information in terms of the tangent of 57°, letting h 
+ be the unknown height.
+
+    tan θ = opposite/adjacent; tan (57°) = h/30 Solve for h.; h = 30tan(57°) Multiply .; h ≈ 46.2 Use a calculator .
+
+The tree is approximately 46 feet tall.
+
+**Try It:**
+
+*Problem:*
+
+How long a ladder is needed to reach a windowsill 50 feet above the ground if the ladder rests against the building making an angle of 5π/12 with the ground? Round to the nearest foot.
+
+*Solution:*
+
+About 52 ft
+
+## Key Equations
+
+Cofunction Identities | cos t = sin(π/2 − t); sin t = cos(π/2 − t); tan t = cot(π/2 − t); cot t = tan(π/2 − t); sec t = csc(π/2 − t); csc t = sec(π/2 − t)
+
+## Key Concepts
+
+- We can define trigonometric functions as ratios of the side lengths of a right triangle. See .
+- The same side lengths can be used to evaluate the trigonometric functions of either acute angle in a right triangle. See .
+- We can evaluate the trigonometric functions of special angles, knowing the side lengths of the triangles in which they occur. See .
+- Any two complementary angles could be the two acute angles of a right triangle.
+- If two angles are complementary, the cofunction identities state that the sine of one equals the cosine of the other and vice versa. See .
+- We can use trigonometric functions of an angle to find unknown side lengths.
+- Select the trigonometric function representing the ratio of the unknown side to the known side. See .
+- Right-triangle trigonometry permits the measurement of inaccessible heights and distances.
+- The unknown height or distance can be found by creating a right triangle in which the unknown height or distance is one of the sides, and another side and angle are known. See .

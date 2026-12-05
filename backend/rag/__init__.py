@@ -1,1 +1,1 @@
-"""Agentic RAG Tutor source package."""
+"""Athenix agentic RAG pipeline package."""

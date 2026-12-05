@@ -1,13 +1,13 @@
 # Credits
 
-RAGtutor is built on two projects. Their owners gave permission to reuse their code in this repository.
+Athenix is built on two projects. Their owners gave permission to reuse their code in this repository.
 
 | Part | Source | License |
 |---|---|---|
 | `backend/` agentic RAG pipeline and Streamlit UI | [vdeeplearning/agentic-rag-tutor](https://github.com/vdeeplearning/agentic-rag-tutor) | No license file upstream; reused with the owner's permission |
 | `frontend/` whiteboard, voice professor, PDF and code tools | [saintade/trace](https://github.com/saintade/trace) | MIT, see `frontend/LICENSE` |
 
-## Added in RAGtutor
+## Added in Athenix
 
 - `backend/api.py`, `backend/rag/service.py`: HTTP API with resolved, verified citations
 - `backend/rag/hybrid.py`: BM25 keyword search and Reciprocal Rank Fusion

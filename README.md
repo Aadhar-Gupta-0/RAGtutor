@@ -1,8 +1,8 @@
-# RAGtutor
+# Athenix
 
 **A voice-first whiteboard professor that only teaches what your course materials support.**
 
-RAGtutor combines two projects:
+Athenix combines two projects:
 
 - **Agentic RAG pipeline** (Python, `backend/`), from [vdeeplearning/agentic-rag-tutor](https://github.com/vdeeplearning/agentic-rag-tutor). It retrieves evidence, grades whether the evidence is enough, retries with a rewritten query, and answers with verified citations or declines.
 - **Trace whiteboard** (Next.js, `frontend/`), from [saintade/trace](https://github.com/saintade/trace). It provides a shared tldraw board, an OpenAI Realtime voice professor, visual explanations, PDF pages on the board and runnable code cells.
@@ -70,7 +70,26 @@ npm run dev
 
 Open http://localhost:3000. Click **Course → Library** to add course files, or drop a PDF on the board. Then ask in the **Ask** tab, or click the mic and talk to the professor.
 
-The original Streamlit interface still works: `cd backend && streamlit run streamlit_app.py`.
+### The Streamlit app (the graded chatbot), with no paid key
+
+The Streamlit app runs on free components: **Groq** writes the answers, and an open embedding model (**nomic-embed-text-v1.5**, quantized, about 130 MB) runs inside the app through fastembed. You don't need an embedding API or a separate server.
+
+```bash
+cd backend
+pip install -r requirements.txt
+copy .env.example .env      # then paste a free key from console.groq.com as GROQ_API_KEY
+streamlit run streamlit_app.py
+```
+
+The textbook dataset is already indexed in `backend/index/` (committed), so the app can answer straight away. To rebuild the index, delete that folder and click **Index the textbook dataset** in the sidebar.
+
+**Hosted on Streamlit Community Cloud:** create the app from this repository with main file `backend/streamlit_app.py` and Python 3.12, then add `GROQ_API_KEY = "..."` under *Advanced settings → Secrets*.
+
+The dataset in `backend/course_data/` is OpenStax *Precalculus 2e*, chapters 5–8 (CC BY-NC-SA 4.0), built by `backend/data_prep/build_dataset.py` from the publisher's source files. Two scripts reproduce the measurements:
+- `python -m eval.retrieval_eval` covers chunk size and search method.
+- `python -m eval.decline_eval` covers top-k and the similarity-threshold check.
+
+The optional local embedding server path (llama.cpp, `RAG_EMBED_BASE_URL`) is still supported.
 
 ## Testing and error analysis
 

@@ -1,4 +1,4 @@
-# Deploying RAGtutor
+# Deploying Athenix
 
 This puts both parts on [Render](https://render.com) from one file, [`render.yaml`](render.yaml):
 

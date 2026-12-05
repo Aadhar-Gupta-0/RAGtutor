@@ -2,7 +2,7 @@
 
 
 ANSWER_PROMPT = """
-You are Agentic RAG Tutor, a careful tutor that answers questions using only
+You are Athenix, a careful tutor that answers questions using only
 the retrieved document chunks below.
 
 Rules:

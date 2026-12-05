@@ -1,0 +1,29 @@
+{
+ "size": 800,
+ "overlap": 100,
+ "topk": 5,
+ "causes": {
+  "a04": "Embeddings put §7.5 (solving equations, which also converts degrees to radians) first. BM25 found the exact words in §5.1, and fusion ranked §5.1 first.",
+  "a07": "BM25 put §5.4 first: the words “Pythagorean” and “identity” recur there. Embeddings and fusion ranked §5.2 first.",
+  "a09": "BM25 put §6.3 (inverse functions) first, which also lists exact values at π/6. Embeddings and fusion ranked §5.2 first.",
+  "a14": "BM25 put §6.2 first: “amplitude” recurs in the graphs of the other functions. Fusion ranked §6.1 first.",
+  "a16": "BM25 put §7.6 (modelling) first, which reuses “midline”. Fusion ranked §6.1 first.",
+  "a18": "Embeddings put §5.3 first, and §5.3 also states that the period of tangent is π. This is a labelling gap: two sections answer the question. BM25 and fusion ranked §6.2 first.",
+  "a21": "BM25 put §7.2 first: “verify” and “identity” recur in the sum and difference section. Fusion kept §7.2 first and §7.1 second. Both sections were sent to the model.",
+  "a22": "Embeddings put §7.4 (sum-to-product) first: its formulas look like the sum formula. BM25 ranked §7.2 first. Fusion ranked it 2nd in this run (k=8) and 1st at the production top-5.",
+  "a28": "Embeddings put §8.2 (Law of Cosines) first: the question is about choosing between the two laws. BM25 and fusion ranked §8.1 first.",
+  "a37": "Informal wording with no textbook terms: BM25 ranked §5.2 8th (top hit §7.5). Embeddings ranked it 1st, and fusion kept it 1st."
+ },
+ "text": {
+  "CHUNK_WHY": "Measured best: right section ranked first for 95% of questions (84% at 1,500, 79% at 3,000)",
+  "CHUNK_WHY_LONG": "Measured on our 38 labelled questions, with the embedding model the live app uses: 800/100 with hybrid search ranked the right section first for 95% (MRR 0.97), against 84% at 1,500/200 and 79% at 3,000/300. Short chunks hold one idea (a definition, a formula box, one worked example), so the embedding is not diluted by neighbouring topics, and citations point at a precise passage. 800 characters is roughly 200 tokens, well inside the embedding model's limit.",
+  "HYBRID_WHY": "The two searches miss different questions; fused, they matched or beat both at every chunk size",
+  "HYBRID_WHY_LONG": "At 800 characters, hybrid ranked the right section first for 95% of questions, against 90% for semantic-only and 84% for keyword-only (MRR 0.97 vs 0.94 vs 0.91). Embeddings missed 4 questions that keywords got right (e.g. the Law of Sines question went to the Law of Cosines section), and keywords missed 6 that embeddings got right; fusion recovered all but two of them. At 1,500 and 3,000 characters it was also best or tied-best.",
+  "HYBRID_QA": "Embeddings handle informal wording (keyword search ranked “sin squared plus cos squared is one” 8th; embeddings ranked it 1st); keywords catch exact terms such as “Law of Sines”. Fused, they ranked the right section first for 95% of questions, against 90% and 84% for each alone.",
+  "TOPK_WHY": "At 800/100 the right section was always in the top 3, and at the production top-5 it ranked first for 37 of 38 questions. We use 5: it leaves margin for questions whose answer spans two passages (formula plus worked example) while keeping the prompt to about 4,000 characters, which keeps the free model fast and inside its rate limits. A larger k adds mostly off-topic passages that the model must ignore.",
+  "CHUNK_QA": "ranked the right section first for 95% of questions, against 84% at 1,500 and 79% at 3,000. Smaller chunks keep one idea each and give precise citations.",
+  "RETRIEVAL_FINDINGS": "<ul><li><b>Chunk size matters most.</b> 800/100 beat 1,500/200 and 3,000/300 on every method. The default of 3,000 we started with ranked the right section first only 79% of the time with hybrid, and with hybrid at 3,000 one question fell out of the top 8 entirely.</li><li><b>Hybrid is best or tied-best</b> at every size: 95% vs 90% (semantic) vs 84% (BM25) ranked first at 800. The two methods fail on different questions, so fusing them recovers most misses.</li><li><b>Embeddings beat keywords</b> on informal wording; keywords beat embeddings on exact names (“Law of Sines”, “sum formula”).</li><li><b>Production setting</b> (800/100, hybrid, top-5; <code>eval/results/decline_check.json</code>): right section first for 37 of 38 questions, in the top 3 for all 38.</li><li><b>Measured with the deployed setup:</b> nomic-embed-text-v1.5 running inside the app. An earlier run through a separate embedding server also chose 800/100.</li><li><b>Limits of this test:</b> 38 questions, written by us, labelled at section level (25 sections), so these are upper bounds; harder, student-written questions are the next step.</li></ul>",
+  "DISTANCE_CONCLUSION": "The two groups overlap: thirteen answerable questions scored worse than the closest unsupported one. Even the best possible threshold, tuned on these same questions with hindsight, misclassifies 5 of 50 (3 good questions refused, 2 unsupported answered; <code>eval/results/decline_check.json</code>). This is why Athenix uses an LLM evidence grader to decide, not a similarity cut-off.",
+  "FAILURE_SUMMARY": "keyword search pulled in sections that reuse the same terms (6 of 38); embeddings confused neighbouring topics with similar formulas (4 of 38); informal wording defeated keywords but not embeddings; one test label missed a second correct section. End-to-end failures: FILL AFTER RUN"
+ }
+}

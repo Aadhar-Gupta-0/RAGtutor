@@ -6,10 +6,18 @@ token-aware chunking from LangChain or another text splitter.
 """
 
 
+import os
+
+# Chosen by eval/retrieval_eval.py on the trigonometry dataset: 800/100 ranked the
+# right section first for 97% of test questions, vs 84% at 1500/200 and 3000/300.
+DEFAULT_CHUNK_SIZE = 800
+DEFAULT_CHUNK_OVERLAP = 100
+
+
 def chunk_documents(
     documents: list[dict[str, object]],
-    chunk_size: int = 3000,
-    chunk_overlap: int = 300,
+    chunk_size: int | None = None,
+    chunk_overlap: int | None = None,
 ) -> list[dict[str, object]]:
     """Turn extracted documents into smaller overlapping chunks.
 
@@ -21,6 +29,11 @@ def chunk_documents(
     Returns:
         A list of chunk dictionaries with text and metadata.
     """
+    if chunk_size is None:
+        chunk_size = int(os.getenv("RAG_CHUNK_SIZE", DEFAULT_CHUNK_SIZE))
+    if chunk_overlap is None:
+        chunk_overlap = int(os.getenv("RAG_CHUNK_OVERLAP", DEFAULT_CHUNK_OVERLAP))
+
     if chunk_size <= 0:
         raise ValueError("chunk_size must be greater than 0")
 

@@ -1,0 +1,102 @@
+{
+  "096e96e90a6f4d4e7fd8336fc2fecd40f12591eb94609fba1f1209f6aba59581": {
+    "filename": "Precalculus2e_5.0_Introduction-to-Trigonometric-Functions.md",
+    "indexed_at": "2026-12-05T16:34:29.735500+00:00"
+  },
+  "6908f5d085f7d714c6e2a61170bcd400d4586beb9549c96c4e02196f30aefbc7": {
+    "filename": "Precalculus2e_5.1_Angles.md",
+    "indexed_at": "2026-12-05T16:34:41.915361+00:00"
+  },
+  "2b1af293442ae9410e894306108b23db9e66e35acb126fdc06aea2be3abc6009": {
+    "filename": "Precalculus2e_5.2_Unit-Circle-Sine-and-Cosine-Functions.md",
+    "indexed_at": "2026-12-05T16:35:10.678441+00:00"
+  },
+  "4581fda16041cc564161dcfbce960d4f3e7c0b00fd84efbbeaeccb87b057914c": {
+    "filename": "Precalculus2e_5.3_The-Other-Trigonometric-Functions.md",
+    "indexed_at": "2026-12-05T16:35:28.103193+00:00"
+  },
+  "e7fbdebfb17f8a254531bdf2a3e5edc106cd7e261f30faefee3fc255e09571eb": {
+    "filename": "Precalculus2e_5.4_Right-Triangle-Trigonometry.md",
+    "indexed_at": "2026-12-05T16:35:36.815106+00:00"
+  },
+  "3e013c991c4c41c60406ef5450b15cb8e2f093c47758863c4551312ceafa6343": {
+    "filename": "Precalculus2e_6.0_Introduction-to-Periodic-Functions.md",
+    "indexed_at": "2026-12-05T16:35:37.486547+00:00"
+  },
+  "f0afec11493db4384ab94dd3feb9a6c5af3321301b96197c5af56111c0b2af3f": {
+    "filename": "Precalculus2e_6.1_Graphs-of-the-Sine-and-Cosine-Functions.md",
+    "indexed_at": "2026-12-05T16:36:00.880236+00:00"
+  },
+  "8cc24ac1629b13ee45e328e14cd67f1e48e49db39c9852163b3a0211f8466d56": {
+    "filename": "Precalculus2e_6.2_Graphs-of-the-Other-Trigonometric-Functions.md",
+    "indexed_at": "2026-12-05T16:36:14.484678+00:00"
+  },
+  "0dbc032a862dc332771fd1899ebf7d8f976bcb82c6408883d79aa70dfc20a5ff": {
+    "filename": "Precalculus2e_6.3_Inverse-Trigonometric-Functions.md",
+    "indexed_at": "2026-12-05T16:36:36.740215+00:00"
+  },
+  "d4fd787058b0dc45c0c27c1acc3f88038b939fffae38f136bfaa5a8c8f4eb87a": {
+    "filename": "Precalculus2e_7.0_Introduction-to-Trigonometric-Identities-and-Equations.md",
+    "indexed_at": "2026-12-05T16:36:37.820742+00:00"
+  },
+  "f252da001977877eb6ef2463db47507729a8e98b7c120ed4ab3ffb75a16d4930": {
+    "filename": "Precalculus2e_7.1_Simplifying-and-Verifying-Trigonometric-Identities.md",
+    "indexed_at": "2026-12-05T16:36:49.087372+00:00"
+  },
+  "9416da7537aa378eaf9e48c992eac270b40fd7271c3a09af1305482ed0330a8c": {
+    "filename": "Precalculus2e_7.2_Sum-and-Difference-Identities.md",
+    "indexed_at": "2026-12-05T16:37:06.030903+00:00"
+  },
+  "3ebd7f7c2440c5f14512bbf8dfbbe882ac5bf978c4127b579c3107af143ca4eb": {
+    "filename": "Precalculus2e_7.3_Double-Angle-Half-Angle-and-Reduction-Formulas.md",
+    "indexed_at": "2026-12-05T16:37:25.307514+00:00"
+  },
+  "b2a3a4ab39da2e0b72e8879a83042f6752599ef13e1f58f4eab1d2c7a1794acc": {
+    "filename": "Precalculus2e_7.4_Sum-to-Product-and-Product-to-Sum-Formulas.md",
+    "indexed_at": "2026-12-05T16:37:31.019258+00:00"
+  },
+  "9bf4a7ef76d0c2b8083c0252414e0a6e7d74c1a9b88a4e5bda2dd86296ae8e74": {
+    "filename": "Precalculus2e_7.5_Solving-Trigonometric-Equations.md",
+    "indexed_at": "2026-12-05T16:37:40.902044+00:00"
+  },
+  "0e7a254cbfd936760d77d5d5c637a10b219eb02f713dfd2580bfea2c1db2f627": {
+    "filename": "Precalculus2e_7.6_Modeling-with-Trigonometric-Functions.md",
+    "indexed_at": "2026-12-05T16:38:05.366833+00:00"
+  },
+  "ea70b40db3ae6e4b8fab7e64c9ae58db40e27a9e51e2c48b8511ac6b5dc0b877": {
+    "filename": "Precalculus2e_8.0_Introduction-to-Further-Applications-of-Trigonometry.md",
+    "indexed_at": "2026-12-05T16:38:08.438269+00:00"
+  },
+  "070d5b5d5c8ef2df55b6e4b38591aa68dd3da66c49e079e92d31f9675be149f9": {
+    "filename": "Precalculus2e_8.1_Non-right-Triangles-Law-of-Sines.md",
+    "indexed_at": "2026-12-05T16:38:49.190690+00:00"
+  },
+  "3f04c86f717bb87e5bd3372bc147fc3094226a0c517c3d58ecbb961de7bd9902": {
+    "filename": "Precalculus2e_8.2_Non-right-Triangles-Law-of-Cosines.md",
+    "indexed_at": "2026-12-05T16:39:29.343059+00:00"
+  },
+  "ecc132665da7c4d1da32db17de87000f79c67d2aa7f1b3241cbcde9c812170ea": {
+    "filename": "Precalculus2e_8.3_Polar-Coordinates.md",
+    "indexed_at": "2026-12-05T16:39:48.270347+00:00"
+  },
+  "c8d84b4d498f32b5fd66307edad00c5306c93744bef9aebae4aa755ccdb2b913": {
+    "filename": "Precalculus2e_8.4_Polar-Coordinates-Graphs.md",
+    "indexed_at": "2026-12-05T16:40:09.889835+00:00"
+  },
+  "c29d481b4d1daecec1779aaeb8489d03dfc119b664b1d4bb26ea8949f2bb7334": {
+    "filename": "Precalculus2e_8.5_Polar-Form-of-Complex-Numbers.md",
+    "indexed_at": "2026-12-05T16:40:39.824819+00:00"
+  },
+  "fa3838930a3b241f6af14c641746aedba07d851133318022baaebf9e37d3b02d": {
+    "filename": "Precalculus2e_8.6_Parametric-Equations.md",
+    "indexed_at": "2026-12-05T16:41:05.410861+00:00"
+  },
+  "c09f7f3029db5e810add8d89a30f4c8be475944ef65922d31c37fc1c3cd5dd82": {
+    "filename": "Precalculus2e_8.7_Parametric-Equations-Graphs.md",
+    "indexed_at": "2026-12-05T16:41:33.913903+00:00"
+  },
+  "cb20a6147202c44369e3cdb2c8dd9ccb10207810fd5379a170e9d7af10970d3e": {
+    "filename": "Precalculus2e_8.8_Vectors.md",
+    "indexed_at": "2026-12-05T16:41:57.670957+00:00"
+  }
+}
