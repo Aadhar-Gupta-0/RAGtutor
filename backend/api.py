@@ -9,10 +9,15 @@ from dotenv import load_dotenv
 
 load_dotenv()  # before importing rag.*, which reads model settings from the environment
 
+import hmac  # noqa: E402
+import logging  # noqa: E402
+import os  # noqa: E402
+import threading  # noqa: E402
+from contextlib import asynccontextmanager  # noqa: E402
 from pathlib import Path  # noqa: E402
 from typing import Any  # noqa: E402
 
-from fastapi import FastAPI, File, HTTPException, UploadFile  # noqa: E402
+from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile  # noqa: E402
 from fastapi.concurrency import run_in_threadpool  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
@@ -22,8 +27,46 @@ from rag.ingest import SUPPORTED_EXTENSIONS  # noqa: E402
 from rag.quiz import generate_quiz_question, grade_quiz_answer  # noqa: E402
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+API_TOKEN = os.getenv("RAG_API_TOKEN", "")
+SEED_DIR = os.getenv("RAG_SEED_DIR", "")
+log = logging.getLogger("ragtutor")
+seed_status: dict[str, Any] = {"state": "disabled" if not SEED_DIR else "pending", "results": []}
 
-app = FastAPI(title="RAGtutor API", version="1.0.0")
+
+def _seed_course_folder() -> None:
+    """Index every supported file in RAG_SEED_DIR. Already-indexed files are skipped by hash,
+    so this is cheap after the first run and rebuilds the index on hosts without a persistent disk."""
+    key = get_openai_api_key()
+    folder = Path(SEED_DIR)
+    if not key or not folder.is_dir():
+        seed_status["state"] = "skipped: missing OPENAI_API_KEY or seed folder"
+        return
+    seed_status["state"] = "indexing"
+    for path in sorted(folder.iterdir()):
+        if path.suffix.lower() not in SUPPORTED_EXTENSIONS or path.name.lower() == "readme.md":
+            continue
+        try:
+            seed_status["results"].append(service.index_file(path, key))
+        except Exception as error:  # keep seeding the other files
+            log.exception("Seeding %s failed", path.name)
+            seed_status["results"].append({"filename": path.name, "status": "error", "reason": str(error)})
+    seed_status["state"] = "done"
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    if SEED_DIR:
+        threading.Thread(target=_seed_course_folder, daemon=True).start()
+    yield
+
+
+def require_token(x_rag_token: str = Header(default="")) -> None:
+    """When RAG_API_TOKEN is set, only callers that send it (the frontend proxy) are served."""
+    if API_TOKEN and not hmac.compare_digest(x_rag_token.encode(), API_TOKEN.encode()):
+        raise HTTPException(401, "Missing or invalid X-RAG-Token.")
+
+
+app = FastAPI(title="RAGtutor API", version="1.1.0", lifespan=lifespan, dependencies=[Depends(require_token)])
 
 
 class AskRequest(BaseModel):
@@ -49,7 +92,11 @@ def _require_key() -> str:
 
 @app.get("/health")
 def health() -> dict[str, Any]:
-    return {"ok": True, "openai_key_configured": bool(get_openai_api_key())}
+    return {
+        "ok": True,
+        "openai_key_configured": bool(get_openai_api_key()),
+        "seed": {"state": seed_status["state"], "files": len(seed_status["results"])},
+    }
 
 
 @app.get("/documents")

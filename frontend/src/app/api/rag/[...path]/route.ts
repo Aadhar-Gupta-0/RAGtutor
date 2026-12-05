@@ -27,6 +27,8 @@ async function proxy(request: Request, context: RouteContext) {
   }
 
   const headers = new Headers();
+  // Shared secret so the hosted backend only accepts calls from this frontend.
+  if (process.env.RAG_API_TOKEN) headers.set("x-rag-token", process.env.RAG_API_TOKEN);
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("content-type", contentType);
 

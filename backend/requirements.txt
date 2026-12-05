@@ -1,14 +1,5 @@
+# Everything for local development: the API plus the Streamlit UI and tests.
+-r requirements-api.txt
 streamlit
-openai
-langgraph
-langchain
-langchain-openai
-chromadb
-pypdf
-python-docx
-python-dotenv
-fastapi
-uvicorn[standard]
-python-multipart
 pytest
 httpx
