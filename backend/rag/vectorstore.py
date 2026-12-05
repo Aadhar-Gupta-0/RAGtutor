@@ -13,11 +13,11 @@ import chromadb
 from langchain_openai import OpenAIEmbeddings
 
 from rag.config import CHROMA_DIR, get_openai_api_key
+from rag.llm import make_embeddings
 from rag.hybrid import BM25Index, fuse_chunks
 
 
 COLLECTION_NAME = "agentic_rag_tutor"
-EMBEDDING_MODEL = os.getenv("RAG_EMBEDDING_MODEL", "text-embedding-3-small")
 HYBRID_ENABLED = os.getenv("RAG_HYBRID", "1") != "0"
 
 _bm25_cache: dict[str, object] = {"count": -1, "index": None, "ids": [], "docs": [], "metas": []}
@@ -41,7 +41,7 @@ def _get_embeddings(openai_api_key: str | None = None) -> OpenAIEmbeddings:
     if not api_key:
         raise ValueError("OpenAI API key is missing. Add one in the sidebar first.")
 
-    return OpenAIEmbeddings(model=EMBEDDING_MODEL, api_key=api_key)
+    return make_embeddings(api_key)
 
 
 def index_chunks(

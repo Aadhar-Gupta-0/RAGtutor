@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     return Response.json(
-      { error: "Voice is not configured. Add OPENAI_API_KEY to your environment." },
+      { error: "Voice needs an OpenAI key, which this deployment does not have. Use the Course panel to ask questions about the course in text." },
       { status: 503 },
     );
   }

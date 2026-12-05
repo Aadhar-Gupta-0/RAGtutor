@@ -6,18 +6,18 @@ grounded in the uploaded documents.
 """
 
 import json
-import os
 import re
 from typing import Any
 
 from langchain_openai import ChatOpenAI
+
+from rag.llm import make_chat_model
 
 from rag.config import get_openai_api_key
 from rag.rag import _format_chunks_for_context
 from rag.vectorstore import retrieve_chunks
 
 
-CHAT_MODEL = os.getenv("RAG_CHAT_MODEL", "gpt-4o-mini")
 GENERAL_QUIZ_QUERY = "key concepts main ideas important definitions"
 
 
@@ -162,7 +162,7 @@ def _get_chat_model(openai_api_key: str | None = None) -> ChatOpenAI:
     if not api_key:
         raise ValueError("OpenAI API key is missing. Add one in the sidebar first.")
 
-    return ChatOpenAI(model=CHAT_MODEL, temperature=0, api_key=api_key)
+    return make_chat_model(api_key)
 
 
 def _parse_json_response(content: str) -> dict[str, Any]:
