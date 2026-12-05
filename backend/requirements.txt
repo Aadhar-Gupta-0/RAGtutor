@@ -1,0 +1,14 @@
+streamlit
+openai
+langgraph
+langchain
+langchain-openai
+chromadb
+pypdf
+python-docx
+python-dotenv
+fastapi
+uvicorn[standard]
+python-multipart
+pytest
+httpx

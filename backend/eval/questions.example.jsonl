@@ -1,0 +1,2 @@
+{"id": "q001", "type": "factual", "question": "REPLACE with a question your dataset answers", "answerable": true, "expected_source": "your-file.pdf", "expected_pages": [12], "expected_keywords": ["keyword one", "keyword two"]}
+{"id": "q002", "type": "unsupported", "question": "REPLACE with a question your dataset does NOT answer", "answerable": false}

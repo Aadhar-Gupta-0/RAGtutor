@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/.env
+backend/data/chroma/*
+!backend/data/chroma/.gitkeep
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
+backend/data/indexed_files.json
+backend/eval/results/
+
+# Node / Next
+node_modules/
+frontend/.next/
+frontend/.next-dev/
+frontend/.data/
+frontend/.env*
+!frontend/.env.example
+*.tsbuildinfo
+next-env.d.ts
+
+# OS
+.DS_Store
+Thumbs.db
