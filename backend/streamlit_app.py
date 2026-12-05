@@ -458,9 +458,9 @@ def _show_quiz_mode_tab():
         )
 
 
-st.set_page_config(page_title="Agentic RAG Tutor", layout="wide")
+st.set_page_config(page_title="Athenix", layout="wide")
 
-st.title("Agentic RAG Tutor")
+st.title("Athenix")
 st.caption(
     "Start with Quiz Mode to practice from your documents, or use Ask Questions "
     "for exploratory citation-grounded Q&A."

@@ -1,4 +1,4 @@
-"""FastAPI service exposing the agentic RAG tutor to the whiteboard frontend.
+"""FastAPI service exposing the Athenix agentic RAG tutor to the whiteboard frontend.
 
 Run:  uvicorn api:app --port 8000   (from the backend folder)
 """
@@ -29,7 +29,7 @@ from rag.quiz import generate_quiz_question, grade_quiz_answer  # noqa: E402
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 API_TOKEN = os.getenv("RAG_API_TOKEN", "")
 SEED_DIR = os.getenv("RAG_SEED_DIR", "")
-log = logging.getLogger("ragtutor")
+log = logging.getLogger("athenix")
 seed_status: dict[str, Any] = {"state": "disabled" if not SEED_DIR else "pending", "results": []}
 
 
@@ -66,7 +66,7 @@ def require_token(x_rag_token: str = Header(default="")) -> None:
         raise HTTPException(401, "Missing or invalid X-RAG-Token.")
 
 
-app = FastAPI(title="RAGtutor API", version="1.1.0", lifespan=lifespan, dependencies=[Depends(require_token)])
+app = FastAPI(title="Athenix API", version="1.1.0", lifespan=lifespan, dependencies=[Depends(require_token)])
 
 
 class AskRequest(BaseModel):

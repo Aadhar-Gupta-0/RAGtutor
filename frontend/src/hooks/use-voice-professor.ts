@@ -713,7 +713,7 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
 
         const session = new RealtimeSession(createProfessorAgent(), {
           model: "gpt-realtime-2.1",
-          workflowName: "RAGtutor whiteboard professor",
+          workflowName: "Athenix whiteboard professor",
           config: {
             outputModalities: ["audio"],
             parallelToolCalls: false,

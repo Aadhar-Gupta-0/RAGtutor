@@ -3,7 +3,7 @@ import "tldraw/tldraw.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "RAGtutor — A tutor that only teaches what your course supports",
+  title: "Athenix — Wisdom with receipts",
   description:
     "Learn out loud with an AI professor that sees, draws, reads, and runs code on a shared whiteboard.",
 };

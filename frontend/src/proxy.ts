@@ -24,7 +24,7 @@ export function proxy(request: NextRequest) {
 
   return new NextResponse("Password required.", {
     status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="RAGtutor", charset="UTF-8"' },
+    headers: { "WWW-Authenticate": 'Basic realm="Athenix", charset="UTF-8"' },
   });
 }
 

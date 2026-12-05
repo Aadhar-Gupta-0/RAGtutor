@@ -1,4 +1,4 @@
-# Render Blueprint: deploys both parts of RAGtutor from this repository.
+# Render Blueprint: deploys both parts of Athenix from this repository.
 # In Render: New + -> Blueprint -> pick this repo. Render asks for every value marked sync: false.
 # See DEPLOY.md for the full walkthrough.
 

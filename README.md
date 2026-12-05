@@ -1,8 +1,8 @@
-# RAGtutor
+# Athenix
 
 **A voice-first whiteboard professor that only teaches what your course materials support.**
 
-RAGtutor combines two projects:
+Athenix combines two projects:
 
 - **Agentic RAG pipeline** (Python, `backend/`), from [vdeeplearning/agentic-rag-tutor](https://github.com/vdeeplearning/agentic-rag-tutor). It retrieves evidence, grades whether the evidence is enough, retries with a rewritten query, and answers with verified citations or declines.
 - **Trace whiteboard** (Next.js, `frontend/`), from [saintade/trace](https://github.com/saintade/trace). It provides a shared tldraw board, an OpenAI Realtime voice professor, visual explanations, PDF pages on the board and runnable code cells.
