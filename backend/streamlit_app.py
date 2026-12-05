@@ -22,6 +22,9 @@ except Exception:  # noqa: BLE001 - no secrets file locally is fine
 _PREBUILT = Path(__file__).resolve().parent / "index"
 if not os.getenv("RAG_DATA_DIR") and _PREBUILT.is_dir():
     os.environ["RAG_DATA_DIR"] = str(_PREBUILT)
+    # The shipped index was embedded in-app (fastembed), so queries must be too,
+    # whichever provider (Groq, Gemini, OpenAI) writes the answers.
+    os.environ.setdefault("RAG_EMBEDDINGS", "fastembed")
 
 from rag import llm  # noqa: E402
 from rag.chunking import chunk_documents  # noqa: E402
