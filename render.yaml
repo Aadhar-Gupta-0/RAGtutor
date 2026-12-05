@@ -12,6 +12,8 @@ services:
     plan: free
     healthCheckPath: /health
     envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false # Claude Sonnet 5.5 writes answers, lessons and study material
       - key: OPENAI_API_KEY
         sync: false
       - key: RAG_API_TOKEN

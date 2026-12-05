@@ -27,3 +27,4 @@ Thumbs.db
 
 # Streamlit app: committed textbook index; never commit uploads into it
 backend/index/uploads/
+backend/data/athenix/

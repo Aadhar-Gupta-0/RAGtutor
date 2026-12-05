@@ -9,13 +9,26 @@ from dotenv import load_dotenv
 
 load_dotenv()  # before importing rag.*, which reads model settings from the environment
 
+import os  # noqa: E402
+import shutil  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+# The textbook index ships with the repo (embedded in-app with fastembed), so a fresh
+# host answers at once instead of re-embedding the dataset. It is copied to a working
+# folder first so uploads never modify the committed copy.
+_HERE = Path(__file__).resolve().parent
+if not os.getenv("RAG_DATA_DIR") and (_HERE / "index" / "chroma").is_dir():
+    _work = _HERE / "data" / "athenix"
+    if not (_work / "chroma").is_dir():
+        shutil.copytree(_HERE / "index", _work, dirs_exist_ok=True, ignore=shutil.ignore_patterns("uploads"))
+    os.environ["RAG_DATA_DIR"] = str(_work)
+    os.environ.setdefault("RAG_EMBEDDINGS", "fastembed")
+
 import hmac  # noqa: E402
 import logging  # noqa: E402
-import os  # noqa: E402
 import threading  # noqa: E402
 from contextlib import asynccontextmanager  # noqa: E402
-from pathlib import Path  # noqa: E402
-from typing import Any  # noqa: E402
+from typing import Any, Literal  # noqa: E402
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile  # noqa: E402
 from fastapi.concurrency import run_in_threadpool  # noqa: E402
@@ -25,6 +38,7 @@ from rag import llm, service  # noqa: E402
 from rag.config import UPLOAD_DIR, get_openai_api_key  # noqa: E402
 from rag.ingest import SUPPORTED_EXTENSIONS  # noqa: E402
 from rag.quiz import generate_quiz_question, grade_quiz_answer  # noqa: E402
+from rag.tutor import board_lesson, studio_generate  # noqa: E402
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 API_TOKEN = os.getenv("RAG_API_TOKEN", "")
@@ -83,10 +97,24 @@ class GradeRequest(BaseModel):
     source_chunks: list[dict[str, Any]]
 
 
+class BoardRequest(BaseModel):
+    topic: str = Field(min_length=1, max_length=300)
+    question: str | None = Field(default=None, max_length=1000)
+    board: list[dict[str, Any]] = Field(default_factory=list, max_length=200)
+    source: str | None = Field(default=None, max_length=300)
+
+
+class StudioRequest(BaseModel):
+    kind: Literal["notes", "flashcards", "quiz"]
+    topic: str = Field(min_length=1, max_length=300)
+    source: str | None = Field(default=None, max_length=300)
+    count: int = Field(default=8, ge=3, le=15)
+
+
 def _require_key() -> str:
     key = get_openai_api_key()
     if not key:
-        raise HTTPException(503, "No API key: set GEMINI_API_KEY or OPENAI_API_KEY for the backend.")
+        raise HTTPException(503, "No API key: set ANTHROPIC_API_KEY, GEMINI_API_KEY or OPENAI_API_KEY for the backend.")
     return key
 
 
@@ -154,4 +182,21 @@ async def grade(request: GradeRequest) -> dict[str, Any]:
     key = _require_key()
     return await run_in_threadpool(
         grade_quiz_answer, request.question, request.answer, request.source_chunks, key
+    )
+
+
+@app.post("/board/lesson")
+async def lesson(request: BoardRequest) -> dict[str, Any]:
+    key = _require_key()
+    return await run_in_threadpool(
+        board_lesson, request.topic.strip(), key, (request.question or "").strip() or None, request.board,
+        request.source,
+    )
+
+
+@app.post("/studio/generate")
+async def studio(request: StudioRequest) -> dict[str, Any]:
+    key = _require_key()
+    return await run_in_threadpool(
+        studio_generate, request.kind, request.topic.strip(), key, request.source, request.count
     )

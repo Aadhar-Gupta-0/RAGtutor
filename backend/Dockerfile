@@ -2,12 +2,16 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1     FASTEMBED_CACHE_PATH=/app/.fastembed
 
 WORKDIR /app
 
 COPY requirements-api.txt .
 RUN pip install -r requirements-api.txt
+
+# Download the embedding model at build time, so the first question after a deploy
+# does not wait for a 130 MB download (the shipped index was embedded with it).
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding('nomic-ai/nomic-embed-text-v1.5-Q')"
 
 COPY . .
 
