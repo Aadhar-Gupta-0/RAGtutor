@@ -13,12 +13,16 @@ import chromadb
 from langchain_openai import OpenAIEmbeddings
 
 from rag.config import CHROMA_DIR, get_openai_api_key
+from rag import llm
 from rag.llm import make_embeddings
 from rag.hybrid import BM25Index, fuse_chunks
 
 
 COLLECTION_NAME = "agentic_rag_tutor"
 HYBRID_ENABLED = os.getenv("RAG_HYBRID", "1") != "0"
+# Five 800-character chunks: every labelled section was in the top 3 in our test,
+# so 5 leaves margin for multi-part questions while keeping the prompt small.
+TOP_K = int(os.getenv("RAG_TOP_K", "5"))
 
 _bm25_cache: dict[str, object] = {"count": -1, "index": None, "ids": [], "docs": [], "metas": []}
 
@@ -31,15 +35,17 @@ def get_vectorstore():
     return client.get_or_create_collection(name=COLLECTION_NAME)
 
 
-def _get_embeddings(openai_api_key: str | None = None) -> OpenAIEmbeddings:
+def _get_embeddings(openai_api_key: str | None = None):
     """Create the OpenAI embedding model.
 
     A UI-provided key is preferred, with .env as a local development fallback.
     """
     api_key = get_openai_api_key(openai_api_key)
+    local = llm.embeddings_are_local()
 
-    if not api_key:
-        raise ValueError("OpenAI API key is missing. Add one in the sidebar first.")
+    if not api_key and not local:
+        raise ValueError("API key is missing. Add one in the sidebar first.")
+    api_key = api_key or "local"
 
     return make_embeddings(api_key)
 
@@ -106,11 +112,12 @@ def delete_chunks_for_source(source: str) -> int:
 
 def retrieve_chunks(
     query: str,
-    k: int = 8,
+    k: int | None = None,
     openai_api_key: str | None = None,
     source_filters: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Retrieve the top chunks: semantic + BM25 keyword search fused with RRF."""
+    k = k or TOP_K
     semantic = semantic_retrieve(query, k, openai_api_key, source_filters)
     if not HYBRID_ENABLED:
         return semantic

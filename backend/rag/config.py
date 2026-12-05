@@ -32,8 +32,8 @@ def get_openai_api_key(ui_key: str | None = None) -> str | None:
 
     import os
 
-    # OpenAI first; a Gemini key works too (see rag/llm.py for how it is used).
-    for name in ("OPENAI_API_KEY", "GEMINI_API_KEY"):
+    # OpenAI first; a Groq or Gemini key works too (see rag/llm.py for how each is used).
+    for name in ("OPENAI_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY"):
         env_key = os.getenv(name)
         if env_key and env_key.strip():
             return env_key.strip()

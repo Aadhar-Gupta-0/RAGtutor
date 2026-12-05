@@ -2,7 +2,7 @@ from rag import llm
 
 
 def _clear(monkeypatch):
-    for name in ("OPENAI_API_KEY", "GEMINI_API_KEY", "RAG_PROVIDER", "RAG_BASE_URL", "RAG_CHAT_MODEL", "RAG_EMBEDDING_MODEL"):
+    for name in ("OPENAI_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY", "RAG_PROVIDER", "RAG_BASE_URL", "RAG_EMBED_BASE_URL", "RAG_EMBEDDINGS", "RAG_CHAT_MODEL", "RAG_EMBEDDING_MODEL"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -36,3 +36,23 @@ def test_config_falls_back_to_gemini_key(monkeypatch):
     _clear(monkeypatch)
     monkeypatch.setenv("GEMINI_API_KEY", "g-key")
     assert get_openai_api_key() == "g-key"
+
+
+def test_groq_key_uses_groq_chat_and_in_process_embeddings(monkeypatch):
+    _clear(monkeypatch)
+    monkeypatch.setenv("GROQ_API_KEY", "q")
+    assert llm.provider() == "groq"
+    assert llm.base_url() == llm.GROQ_BASE_URL
+    assert llm.embedding_backend() == "fastembed"
+    assert llm.embed_base_url() is None
+    assert llm.embedding_model_name() == llm.FASTEMBED_MODEL
+
+
+def test_embed_server_url_selects_prefixed_server_embeddings(monkeypatch):
+    _clear(monkeypatch)
+    monkeypatch.setenv("GROQ_API_KEY", "q")
+    monkeypatch.setenv("RAG_EMBED_BASE_URL", "http://127.0.0.1:8081/v1")
+    assert llm.embedding_backend() == "server"
+    emb = llm.make_embeddings("q")
+    assert isinstance(emb, llm.PrefixedEmbeddings)
+    assert emb.openai_api_key.get_secret_value() == "local"

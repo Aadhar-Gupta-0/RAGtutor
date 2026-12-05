@@ -1,39 +1,137 @@
 import html
+import os
 import re
+from pathlib import Path
 
+import httpx
 import streamlit as st
+from dotenv import load_dotenv
 
-from rag.chunking import chunk_documents
-from rag.config import get_openai_api_key
-from rag.dedup import compute_file_hash, is_file_indexed, mark_file_indexed
-from rag.ingest import extract_text_from_file, save_uploaded_file
-from rag.quiz import generate_quiz_question, grade_quiz_answer
-from rag.rag import run_agentic_rag
-from rag.vectorstore import delete_chunks_for_source, index_chunks
+load_dotenv()
+
+# Streamlit Community Cloud: keys pasted into the app's Secrets become env vars.
+try:
+    for _name, _value in st.secrets.items():
+        if isinstance(_value, str) and not os.getenv(_name):
+            os.environ[_name] = _value
+except Exception:  # noqa: BLE001 - no secrets file locally is fine
+    pass
+
+# Ship-with-the-repo index: the textbook is embedded once and committed, so the
+# hosted app answers immediately instead of re-indexing on every start.
+_PREBUILT = Path(__file__).resolve().parent / "index"
+if not os.getenv("RAG_DATA_DIR") and _PREBUILT.is_dir():
+    os.environ["RAG_DATA_DIR"] = str(_PREBUILT)
+
+from rag import llm  # noqa: E402
+from rag.chunking import chunk_documents  # noqa: E402
+from rag.config import get_openai_api_key  # noqa: E402
+from rag.dedup import compute_file_hash, is_file_indexed, mark_file_indexed  # noqa: E402
+from rag.graph import NOT_FOUND_ANSWER  # noqa: E402
+from rag.ingest import extract_text_from_file, save_uploaded_file  # noqa: E402
+from rag.quiz import generate_quiz_question, grade_quiz_answer  # noqa: E402
+from rag.rag import run_agentic_rag  # noqa: E402
+from rag.service import index_file  # noqa: E402
+from rag.vectorstore import delete_chunks_for_source, get_vectorstore, index_chunks  # noqa: E402
+
+DATASET_DIR = Path(__file__).resolve().parent / "course_data"
+PROVIDER_LABELS = {"groq": "Groq", "gemini": "Google Gemini", "openai": "OpenAI"}
+DOMAINS = [
+    ("1 · Trigonometric functions (Ch. 5)", "Angles and radians, the unit circle, the six functions, right-triangle trigonometry"),
+    ("2 · Periodic functions (Ch. 6)", "Graphs of sine, cosine and the others: amplitude, period, phase shift; inverse functions"),
+    ("3 · Identities and equations (Ch. 7)", "Verifying identities, sum/difference, double- and half-angle, product-to-sum, solving equations, modelling"),
+    ("4 · Applications of trigonometry (Ch. 8)", "Law of Sines and Cosines, polar coordinates and graphs, complex numbers in polar form, parametric equations, vectors"),
+]
+PROVIDER_ENV = {"groq": "GROQ_API_KEY", "gemini": "GEMINI_API_KEY", "openai": "OPENAI_API_KEY"}
 
 
 def _show_api_settings():
-    """Let users provide their own OpenAI key for this session."""
+    """Sidebar: which model provider answers, and a key if none is configured."""
     with st.sidebar:
-        st.header("API Settings")
-        entered_key = st.text_input(
-            "OpenAI API Key",
-            type="password",
-            help="Your key is used only for this session and is not stored.",
+        st.header("Settings")
+        providers = list(PROVIDER_LABELS)
+        current = llm.provider()
+        chosen = st.selectbox(
+            "Answer model provider",
+            providers,
+            index=providers.index(current) if current in providers else 0,
+            format_func=PROVIDER_LABELS.get,
         )
+        os.environ["RAG_PROVIDER"] = chosen
 
-        if entered_key:
-            st.session_state.openai_api_key = entered_key
+        if os.getenv(PROVIDER_ENV[chosen], "").strip():
+            st.caption(f"{PROVIDER_LABELS[chosen]} key loaded from backend/.env.")
+        else:
+            entered_key = st.text_input(
+                f"{PROVIDER_LABELS[chosen]} API key",
+                type="password",
+                help="Used only for this browser session and never stored.",
+            )
+            if entered_key:
+                st.session_state.openai_api_key = entered_key
+
+        st.caption(f"Model: {llm.chat_model_name()}  \nEmbeddings: {llm.embedding_model_name()}")
 
 
 def _get_active_openai_api_key():
-    """Return the session key first, then the local .env fallback."""
+    """Return the session key first, then the key from backend/.env."""
     return get_openai_api_key(st.session_state.get("openai_api_key"))
 
 
 def _warn_missing_api_key():
-    """Show one consistent warning when an OpenAI key is needed."""
-    st.warning("Please enter an OpenAI API key in the sidebar first.")
+    """Show one consistent message when no key is available."""
+    label = PROVIDER_LABELS.get(llm.provider(), "model provider")
+    st.warning(
+        f"No {label} API key found. Add it in the sidebar, or put "
+        f"{PROVIDER_ENV.get(llm.provider(), 'the key')} in backend/.env and restart the app."
+    )
+
+
+def _indexed_chunk_count():
+    try:
+        return get_vectorstore().count()
+    except Exception:
+        return 0
+
+
+def _embedding_server_ok():
+    """True when a local embedding server is configured and answering (or none is needed)."""
+    url = llm.embed_base_url()
+    if not url or not url.startswith("http://127.0.0.1"):
+        return True
+    try:
+        return httpx.get(url.rstrip("/") + "/models", timeout=2).status_code == 200
+    except httpx.HTTPError:
+        return False
+
+
+def _show_friendly_error(exc):
+    """Turn a failed model or database call into a message a student can act on."""
+    text = f"{type(exc).__name__}: {exc}"
+    lowered = text.lower()
+    if ("connection" in lowered or "127.0.0.1" in lowered) and not _embedding_server_ok():
+        st.error(
+            "The embedding server is not running, so the textbook cannot be searched. "
+            "Start it (see backend/README) and try again."
+        )
+    elif "401" in lowered or "invalid api key" in lowered or "authentication" in lowered:
+        st.error("The API key was rejected. Check the key in the sidebar or in backend/.env.")
+    elif "429" in lowered or "rate limit" in lowered:
+        st.error("The answer model's free-tier limit was reached. Wait a minute and ask again.")
+    elif "403" in lowered:
+        st.error("The model provider refused the request (403). This key may not have access to the model.")
+    else:
+        st.error("Something went wrong while answering. Please try again.")
+    with st.expander("Technical details"):
+        st.code(text)
+
+
+def _pretty_source(source):
+    """Precalculus2e_5.2_Unit-Circle-Sine.md -> Precalculus 2e, §5.2 Unit Circle Sine"""
+    match = re.match(r"Precalculus2e_(\d+\.\d+)_(.+)\.md$", str(source))
+    if not match:
+        return str(source)
+    return f"Precalculus 2e, §{match.group(1)} {match.group(2).replace('-', ' ')}"
 
 
 def _format_page(page):
@@ -167,11 +265,11 @@ def _show_retrieved_chunk(index, chunk, evidence_text=None):
     distance = _format_distance(chunk.get("distance"))
     text = chunk.get("text", "")
 
-    st.markdown(f"**Chunk {index}**")
-    st.write(f"Source: {source}")
-    st.write(f"Page: {page}")
-    st.write(f"Chunk ID: {chunk_id}")
-    st.write(f"Distance: {distance}")
+    st.markdown(f"**Source {index}: {_pretty_source(source)}**")
+    details = [f"chunk {chunk_id}", f"distance {distance}"]
+    if metadata.get("page") is not None:
+        details.insert(0, f"page {page}")
+    st.caption(" · ".join(details) + f" · file {source}")
 
     if evidence_text:
         st.markdown("**Relevant chunk**")
@@ -212,10 +310,10 @@ def _show_agent_trace(trace):
 
 def _show_cited_chunks(cited_chunks, evidence_text):
     """Show only the chunks cited by an answer or quiz evaluation."""
-    st.subheader("Cited Evidence")
+    st.subheader("Sources used for this answer")
 
     if not cited_chunks:
-        st.write("No cited chunk could be matched to the retrieved source chunks.")
+        st.info("No cited passage could be matched to the retrieved textbook passages.")
         return
 
     for index, chunk in enumerate(cited_chunks, start=1):
@@ -266,10 +364,14 @@ def _show_indexing_controls():
                     file_documents = extract_text_from_file(saved_path)
                     file_chunks = chunk_documents(file_documents)
                     delete_chunks_for_source(saved_path.name)
-                    file_indexed_count = index_chunks(
-                        file_chunks,
-                        openai_api_key=openai_api_key,
-                    )
+                    try:
+                        file_indexed_count = index_chunks(
+                            file_chunks,
+                            openai_api_key=openai_api_key,
+                        )
+                    except Exception as exc:  # noqa: BLE001
+                        _show_friendly_error(exc)
+                        return
 
                     # Only mark the file after Chroma accepts its chunk embeddings.
                     if file_indexed_count > 0:
@@ -341,39 +443,108 @@ def _show_indexing_controls():
                         st.write(preview)
 
 
-def _show_ask_questions_tab():
-    """Show the existing agentic RAG question-answering UI."""
-    question = st.text_input("Ask a question about your documents")
-
-    if st.button("Ask"):
-        openai_api_key = _get_active_openai_api_key()
-
-        if not openai_api_key:
-            _warn_missing_api_key()
-            return
-
-        if not question.strip():
-            st.warning("Please enter a question first.")
+def _show_dataset_controls():
+    """Sidebar: what is indexed, and one click to index the textbook dataset."""
+    with st.sidebar:
+        st.header("Dataset")
+        st.caption(
+            "OpenStax Precalculus 2e, Chapters 5–8 (trigonometry), CC BY-NC-SA 4.0. "
+            "Built by data_prep/build_dataset.py."
+        )
+        with st.expander("Topics covered (4 chapters)"):
+            for name, topics in DOMAINS:
+                st.markdown(f"**{name}**")
+                st.caption(topics)
+        count = _indexed_chunk_count()
+        files = sorted(DATASET_DIR.glob("Precalculus2e_*.md"))
+        if count:
+            st.success(f"{count:,} passages indexed and ready.")
         else:
-            with st.spinner("Running agentic retrieval and generating an answer..."):
-                result = run_agentic_rag(
-                    question,
-                    openai_api_key=openai_api_key,
-                )
+            st.warning("Nothing is indexed yet.")
+        if not _embedding_server_ok():
+            st.error("Embedding server not reachable at " + str(llm.embed_base_url()))
 
-            st.subheader("Answer")
-            st.write(result["answer"])
-            _show_cited_chunks(
-                _find_cited_chunks_in_trace(result["answer"], result["trace"]),
-                result["answer"],
-            )
+        if st.button(f"Index the textbook dataset ({len(files)} sections)", disabled=not files):
+            key = _get_active_openai_api_key()
+            progress = st.progress(0.0, text="Indexing sections…")
+            indexed = skipped = 0
+            try:
+                for n, path in enumerate(files, 1):
+                    result = index_file(path, key)
+                    indexed += result["status"] == "indexed"
+                    skipped += result["status"] == "skipped"
+                    progress.progress(n / len(files), text=f"Indexed {n}/{len(files)}: {path.stem}")
+            except Exception as exc:  # noqa: BLE001
+                _show_friendly_error(exc)
+                return
+            st.success(f"Done: {indexed} sections indexed, {skipped} already indexed.")
+            st.rerun()
 
-            _show_agent_trace(result["trace"])
+
+def _show_ask_questions_tab():
+    """Ask a question: answer, cited sources, agent trace, and every empty/error state."""
+    st.subheader("Ask a question")
+    if _indexed_chunk_count() == 0:
+        st.info(
+            "No documents are indexed yet. Click **Index the textbook dataset** in the "
+            "sidebar (or upload your own files below), then ask a question."
+        )
+        return
+
+    with st.form("ask_form"):
+        question = st.text_input(
+            "Your question about trigonometry",
+            placeholder="e.g. State the Law of Cosines.",
+        )
+        submitted = st.form_submit_button("Ask")
+
+    if not submitted:
+        st.caption(
+            "Answers come only from the textbook. Every claim is cited, and questions "
+            "the textbook cannot answer are declined."
+        )
+        return
+
+    if not question.strip():
+        st.warning("Please enter a question first.")
+        return
+
+    openai_api_key = _get_active_openai_api_key()
+    if not openai_api_key:
+        _warn_missing_api_key()
+        return
+
+    try:
+        with st.spinner("Searching the textbook, checking the evidence and writing an answer…"):
+            result = run_agentic_rag(question, openai_api_key=openai_api_key)
+    except Exception as exc:  # noqa: BLE001
+        _show_friendly_error(exc)
+        return
+
+    if NOT_FOUND_ANSWER in result["answer"]:
+        st.warning(
+            f"**Not in the textbook.** {NOT_FOUND_ANSWER} "
+            "Athenix only answers from the indexed trigonometry chapters, so it will not guess."
+        )
+        if result["trace"]:
+            st.caption(f"Reason: {result['trace'][-1].get('reason') or 'not enough supporting evidence.'}")
+    else:
+        st.subheader("Answer")
+        st.markdown(result["answer"])
+        _show_cited_chunks(
+            _find_cited_chunks_in_trace(result["answer"], result["trace"]),
+            result["answer"],
+        )
+
+    _show_agent_trace(result["trace"])
 
 
 def _show_quiz_mode_tab():
     """Show the beginner-friendly quiz workflow."""
     st.subheader("Quiz Mode")
+    if _indexed_chunk_count() == 0:
+        st.info("No documents are indexed yet. Index the textbook dataset in the sidebar first.")
+        return
 
     if "quiz_item" not in st.session_state:
         st.session_state.quiz_item = None
@@ -402,13 +573,17 @@ def _show_quiz_mode_tab():
             _warn_missing_api_key()
             return
 
-        with st.spinner("Generating a quiz question from your documents..."):
-            st.session_state.quiz_item = generate_quiz_question(
-                topic,
-                openai_api_key=openai_api_key,
-                source_filters=active_sources,
-            )
-            st.session_state.quiz_grade = None
+        try:
+            with st.spinner("Generating a quiz question from your documents..."):
+                st.session_state.quiz_item = generate_quiz_question(
+                    topic,
+                    openai_api_key=openai_api_key,
+                    source_filters=active_sources,
+                )
+                st.session_state.quiz_grade = None
+        except Exception as exc:  # noqa: BLE001
+            _show_friendly_error(exc)
+            return
 
     if not st.session_state.quiz_item:
         st.write("Generate a question when you are ready to practice.")
@@ -435,13 +610,17 @@ def _show_quiz_mode_tab():
         if not user_answer.strip():
             st.warning("Please enter an answer before submitting.")
         else:
-            with st.spinner("Grading your answer..."):
-                st.session_state.quiz_grade = grade_quiz_answer(
-                    quiz_item["question"],
-                    user_answer,
-                    quiz_item["source_chunks"],
-                    openai_api_key=openai_api_key,
-                )
+            try:
+                with st.spinner("Grading your answer..."):
+                    st.session_state.quiz_grade = grade_quiz_answer(
+                        quiz_item["question"],
+                        user_answer,
+                        quiz_item["source_chunks"],
+                        openai_api_key=openai_api_key,
+                    )
+            except Exception as exc:  # noqa: BLE001
+                _show_friendly_error(exc)
+                return
 
     if st.session_state.quiz_grade:
         grade = st.session_state.quiz_grade
@@ -458,20 +637,20 @@ def _show_quiz_mode_tab():
         )
 
 
-st.set_page_config(page_title="Athenix", layout="wide")
+st.set_page_config(page_title="Athenix · Trigonometry tutor", page_icon="📐", layout="wide")
 
 st.title("Athenix")
 st.caption(
-    "Start with Quiz Mode to practice from your documents, or use Ask Questions "
-    "for exploratory citation-grounded Q&A."
+    "Wisdom with receipts: a trigonometry tutor that answers only from the textbook, "
+    "shows the passage behind every answer, and declines when the textbook has no answer."
 )
 
 _show_api_settings()
-_show_indexing_controls()
+_show_dataset_controls()
 
 mode = st.radio(
     "Mode",
-    ["Quiz Mode", "Ask Questions"],
+    ["Ask Questions", "Quiz Mode"],
     horizontal=True,
     key="active_mode",
 )
@@ -480,3 +659,6 @@ if mode == "Quiz Mode":
     _show_quiz_mode_tab()
 else:
     _show_ask_questions_tab()
+
+with st.expander("Upload your own documents (optional)"):
+    _show_indexing_controls()

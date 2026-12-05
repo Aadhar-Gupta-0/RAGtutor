@@ -3,7 +3,8 @@ openai
 langgraph
 langchain
 langchain-openai
-chromadb
+chromadb==1.5.9  # pinned: the committed index in backend/index was built with it
+fastembed  # in-process embeddings (nomic-embed-text-v1.5-Q) when no embedding API is used
 pypdf
 python-docx
 python-dotenv
