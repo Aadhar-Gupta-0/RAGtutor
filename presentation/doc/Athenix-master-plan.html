@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Athenix: Master Plan</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 17mm 16mm; }
+  :root { --ink:#16211F; --board:#14302A; --green:#2E7D6B; --amber:#E89B2C; --red:#C8553D; --violet:#6B5BA8; --blue:#3F6FA8; --mist:#EEF3F0; --muted:#4A5A55; --line:#C9D6D0; }
+  * { box-sizing: border-box; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 10.7pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; color: var(--board); line-height: 1.2; }
+  h2 { font-size: 20pt; margin: 0 0 6pt; break-after: avoid; }
+  h3 { font-size: 13pt; margin: 13pt 0 4pt; color: var(--green); break-after: avoid; }
+  h4 { margin: 0 0 3pt; font-size: 11.3pt; color: var(--board); }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 17pt; }
+  li { margin-bottom: 3pt; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.4pt; background: var(--mist); padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.9pt; background: var(--mist); padding: 8pt 10pt; border-radius: 6px; white-space: pre-wrap; margin: 0 0 9pt; break-inside: avoid; line-height: 1.4; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.7pt; }
+  th { background: var(--board); color: #fff; text-align: left; padding: 5pt 7pt; font-weight: 600; }
+  td { border-bottom: 1px solid var(--line); padding: 5pt 7pt; vertical-align: top; }
+  tr { break-inside: avoid; }
+  section { break-before: page; }
+  .lead { font-size: 12pt; color: var(--muted); margin-bottom: 11pt; }
+  .callout { background: var(--mist); border-radius: 8px; padding: 9pt 12pt; margin: 6pt 0 11pt; break-inside: avoid; }
+  .callout.dark { background: var(--board); color: #fff; }
+  .callout.dark strong { color: #F2C27B; }
+  .callout.warn { background: #FBEDE9; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt; margin: 6pt 0 10pt; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 7pt; margin: 6pt 0 10pt; }
+  .card { background: var(--mist); border-radius: 8px; padding: 9pt 11pt; break-inside: avoid; }
+  .card p { margin: 0; font-size: 9.9pt; }
+  .tag { display: inline-block; font-size: 8.3pt; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 2pt; }
+  .m1 { color: var(--green); } .m2 { color: var(--amber); } .m3 { color: var(--violet); } .m4 { color: var(--blue); }
+  .hero { border: 2px solid var(--amber); }
+  .pill { display:inline-block; font-size:8pt; font-weight:700; padding:1pt 6pt; border-radius:9pt; color:#fff; margin-left:4pt; vertical-align: middle; }
+  .p-hero { background: var(--amber); color: var(--board); }
+  .p-built { background: var(--green); } .p-plan { background: var(--muted); }
+  .step { display: grid; grid-template-columns: 24pt 1fr; gap: 8pt; margin-bottom: 6pt; break-inside: avoid; }
+  .num { width: 21pt; height: 21pt; border-radius: 50%; background: var(--amber); color: var(--board); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 10pt; }
+  .step p { margin: 0; }
+  figure { margin: 6pt 0 11pt; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--muted); font-style: italic; margin-top: 3pt; }
+  .cover { height: 262mm; background: var(--board); color: #fff; margin: -17mm -16mm 0; padding: 36mm 22mm 20mm; display: flex; flex-direction: column; }
+  .cover .mark { font-family: Cambria, Georgia, serif; font-size: 13pt; letter-spacing: .3em; color: #F2C27B; margin-bottom: 20mm; }
+  .cover h1 { color: #fff; font-size: 54pt; margin: 0 0 4pt; }
+  .cover .tagline { font-size: 20pt; font-style: italic; color: #F2C27B; margin: 0 0 12mm; font-family: Cambria, Georgia, serif; }
+  .cover .sub { font-size: 14.5pt; color: #BFD8CE; max-width: 150mm; line-height: 1.4; margin: 0 0 16mm; }
+  .cover .mods { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; max-width: 160mm; }
+  .cover .mods div { border-top: 1px solid rgba(255,255,255,.25); padding-top: 3mm; font-size: 10.5pt; color: #DDEBE5; }
+  .cover .mods b { display: block; color: #fff; font-size: 12.5pt; }
+  .cover .meta { margin-top: auto; font-size: 10pt; color: #8FB9A8; }
+  .toc { columns: 2; column-gap: 14pt; font-size: 10.5pt; }
+  .toc div { break-inside: avoid; padding: 3pt 0; border-bottom: 1px dotted var(--line); }
+  .toc b { color: var(--green); display: inline-block; width: 18pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="mark">ATHENIX</div>
+  <h1>Athenix</h1>
+  <p class="tagline">Wisdom with receipts.</p>
+  <p class="sub">The master plan for a multi-agent AI learning platform: four specialist agents, four problems in learning, one shared memory of the course and of the student.</p>
+  <div class="mods">
+    <div><b>Board</b>Sees the idea: illustrated, step-by-step whiteboard lessons</div>
+    <div><b>Studio</b>Remembers the student: adaptive notes, flashcards and plans</div>
+    <div><b>Proof</b>Earns trust: agentic, cited answers and quizzes</div>
+    <div><b>Live</b>Thinks with you: a shared board for working problems together</div>
+  </div>
+  <p class="meta">Product and technical plan &nbsp;·&nbsp; December 2026</p>
+</div>
+
+<section>
+  <h2>Contents</h2>
+  <div class="toc">
+    <div><b>1</b> Athenix in one page</div>
+    <div><b>2</b> Four problems in learning</div>
+    <div><b>3</b> The four agents at a glance</div>
+    <div><b>4</b> Board: illustrated lessons</div>
+    <div><b>5</b> Studio: the adaptive workspace</div>
+    <div><b>6</b> Proof: agentic, cited answers</div>
+    <div><b>7</b> Live: the shared whiteboard</div>
+    <div><b>8</b> Athena Core: the orchestrator</div>
+    <div><b>9</b> The learning loop, end to end</div>
+    <div><b>10</b> Architecture</div>
+    <div><b>11</b> AI without an OpenAI key</div>
+    <div><b>12</b> Design language</div>
+    <div><b>13</b> Demo script</div>
+    <div><b>14</b> Evaluation plan</div>
+    <div><b>15</b> Build plan and status</div>
+    <div><b>16</b> Risks and how we handle them</div>
+    <div><b>17</b> Glossary</div>
+  </div>
+  <h3>How to use this document</h3>
+  <p>Sections 1–3 are the pitch: the problem, the idea and the four agents. Sections 4–7 explain each agent in depth, with what makes it different. Sections 8–12 explain how the agents work together and how the platform is built and designed. Sections 13–16 cover the demo, the evaluation, the build plan and the risks.</p>
+  <div class="callout warn"><strong>Status, stated honestly.</strong> Athenix is partly built. Proof and Live already run together in a deployed prototype. Board, Studio and Athena Core are designed in this document and are next to be built. Section 15 lists exactly what exists today. No results are claimed here that have not been measured.</div>
+</section>
+
+<section>
+  <h2>1. Athenix in one page</h2>
+  <p class="lead">Most AI tutors are one chatbot doing everything a little. Athenix is a team of four specialist agents, each built to solve one hard problem in learning, sharing one memory of the course and the student.</p>
+
+  <div class="callout dark"><strong>The one-line pitch.</strong> Athenix draws the idea, proves every fact, remembers what you’re about to forget, and works through problems beside you, using only your course materials.</div>
+
+  <div class="grid2">
+    <div class="card hero"><span class="tag m2">Agent 1 · Headline</span><h4>Board <span class="pill p-hero">HERO</span></h4><p>Ask “why does sin²θ + cos²θ = 1?” and watch a tutor draw the unit circle stroke by stroke, narrating each step. Interrupt it at any moment; it answers on the same board.</p></div>
+    <div class="card hero"><span class="tag m3">Agent 2 · Headline</span><h4>Studio <span class="pill p-hero">HERO</span></h4><p>Drop in a PDF and get notes, flashcards, quizzes and a study plan in one workspace that reshapes itself around how you learn, and schedules reviews just before you would forget.</p></div>
+    <div class="card"><span class="tag m1">Agent 3 · Foundation</span><h4>Proof</h4><p>An agentic retrieval pipeline that checks its evidence before answering, retries with better queries, cites file, page and chunk, and declines when the course doesn’t say.</p></div>
+    <div class="card"><span class="tag m4">Agent 4 · Companion</span><h4>Live</h4><p>A shared whiteboard where the tutor sees your work, places PDF pages, runs code cells and talks with you while you solve.</p></div>
+  </div>
+
+  <h3>What ties them together</h3>
+  <ul>
+    <li><strong>Athena Core</strong>, an orchestrator that reads each request and hands it to the right agent, or to several in sequence.</li>
+    <li><strong>One knowledge base</strong>: every document is indexed once and every agent draws from it, so boards, notes and quizzes are all grounded and cited.</li>
+    <li><strong>One learner model</strong>: a mastery map of concepts plus a spaced-repetition schedule, which every agent reads and updates.</li>
+    <li><strong>No OpenAI dependency</strong>: a provider layer runs on free or local models (section 11).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>2. Four problems in learning</h2>
+  <p class="lead">Each agent exists because of one specific way students fail with today’s tools.</p>
+  <table>
+    <tr><th style="width:17%">Problem</th><th style="width:37%">What goes wrong today</th><th style="width:13%">Agent</th><th>What Athenix does instead</th></tr>
+    <tr><td><strong>1. No intuition</strong></td><td>AI answers are walls of text. Geometry, graphs, forces and cycles are hard to grasp from words; a student memorises the formula without seeing why it is true.</td><td class="m2"><strong>Board</strong></td><td>Teaches visually: draws, labels and erases on a whiteboard in steps, in sync with narration, and lets the student interrupt and drag interactive figures.</td></tr>
+    <tr><td><strong>2. Forgetting and one-size-fits-all</strong></td><td>Students forget most new material within days unless they review it, and every tool explains at the same depth and pace for everyone.</td><td class="m3"><strong>Studio</strong></td><td>Turns material into notes, flashcards and quizzes; schedules reviews with spaced repetition; tracks mastery per concept; adapts depth and layout to the student.</td></tr>
+    <tr><td><strong>3. Untrustworthy answers</strong></td><td>Chatbots state invented facts confidently, without sources, and drift away from what the course actually teaches.</td><td class="m1"><strong>Proof</strong></td><td>Answers only from retrieved course passages, grades its own evidence first, verifies every citation in code, and declines when the materials don’t cover the question.</td></tr>
+    <tr><td><strong>4. Passive learning</strong></td><td>Students read answers instead of working problems; the tutor never sees their reasoning, so it cannot catch the actual mistake.</td><td class="m4"><strong>Live</strong></td><td>A shared board where the student works and the tutor watches, asks, points, runs code and records misconceptions as they happen.</td></tr>
+  </table>
+  <div class="callout">The forgetting point refers to the well-established forgetting-curve research behind spaced repetition; Athenix does not claim its own retention figures until they are measured (section 14).</div>
+</section>
+
+<section>
+  <h2>3. The four agents at a glance</h2>
+  <table>
+    <tr><th style="width:12%"></th><th style="width:22%" class="m2">Board</th><th style="width:22%">Studio</th><th style="width:22%">Proof</th><th>Live</th></tr>
+    <tr><td><strong>Question it answers</strong></td><td>“Show me why.”</td><td>“What should I study now, and do I still remember it?”</td><td>“What exactly does my course say?”</td><td>“Help me while I solve this.”</td></tr>
+    <tr><td><strong>Output</strong></td><td>An animated, narrated whiteboard lesson; interactive figures</td><td>Notes, flashcards, 7 quiz types, study plan, mastery map</td><td>A cited answer, a decline, or a graded quiz with highlighted evidence</td><td>Conversation plus drawings, PDF pages and code on a shared board</td></tr>
+    <tr><td><strong>Core technique</strong></td><td>Streaming JSON drawing protocol + handwriting player</td><td>Block workspace, FSRS spaced repetition, knowledge graph, cognitive-load signals</td><td>LangGraph agent loop: retrieve, grade, retry, answer or decline; citation verification</td><td>tldraw canvas + tool-calling tutor</td></tr>
+    <tr><td><strong>Signature moment</strong></td><td>The first stroke appears within seconds; the student interrupts and the lesson continues on the same board</td><td>The workspace rearranges itself and surfaces the three cards you are about to forget</td><td>“The answer is not found in the uploaded documents.”</td><td>The tutor circles the exact line where your working went wrong</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>4. Board: illustrated lessons <span class="pill p-hero">HERO</span></h2>
+  <p class="lead">A student asks a question; a tutor writes, draws and erases on a whiteboard while it explains, like a great teacher at a real board.</p>
+
+  <figure>
+    <svg viewBox="0 0 700 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe Print, Comic Sans MS, Calibri, sans-serif">
+      <rect x="0" y="0" width="700" height="300" rx="12" fill="#FBFAF6" stroke="#D9D4C7"/>
+      <text x="24" y="38" font-size="20" fill="#1F4E8C">Why is sin²θ + cos²θ = 1 ?</text>
+      <line x1="60" y1="190" x2="320" y2="190" stroke="#555" stroke-width="2"/>
+      <line x1="190" y1="300" x2="190" y2="62" stroke="#555" stroke-width="2"/>
+      <circle cx="190" cy="190" r="100" fill="none" stroke="#1F4E8C" stroke-width="3"/>
+      <line x1="190" y1="190" x2="270.9" y2="131.2" stroke="#C8553D" stroke-width="3.5"/>
+      <line x1="270.9" y1="131.2" x2="270.9" y2="190" stroke="#2E7D6B" stroke-width="3" stroke-dasharray="6 5"/>
+      <circle cx="270.9" cy="131.2" r="5" fill="#C8553D"/>
+      <path d="M 220 190 A 30 30 0 0 0 214.3 172.4" fill="none" stroke="#E89B2C" stroke-width="2.5"/>
+      <text x="224" y="182" font-size="14" fill="#E89B2C">θ</text>
+      <text x="212" y="152" font-size="15" fill="#C8553D">1</text>
+      <text x="278" y="166" font-size="14" fill="#2E7D6B">sin θ</text>
+      <text x="210" y="210" font-size="14" fill="#1F4E8C">cos θ</text>
+      <text x="370" y="110" font-size="17" fill="#333">Pythagoras on the right triangle:</text>
+      <text x="370" y="148" font-size="22" fill="#C8553D">(cos θ)² + (sin θ)² = 1²</text>
+      <rect x="362" y="168" width="255" height="44" rx="6" fill="none" stroke="#E89B2C" stroke-width="2.5"/>
+      <text x="372" y="198" font-size="22" fill="#1F4E8C">sin²θ + cos²θ = 1</text>
+      <text x="370" y="250" font-size="13" fill="#6b6b6b">Step 4 of 6 · “The radius is 1, so the</text>
+      <text x="370" y="268" font-size="13" fill="#6b6b6b">hypotenuse is 1, for every angle θ.”</text>
+      <rect x="560" y="262" width="122" height="26" rx="13" fill="#14302A"/><text x="621" y="280" text-anchor="middle" font-size="12" fill="#fff" font-family="Calibri, sans-serif">✋ Interrupt</text>
+    </svg>
+    <figcaption>Figure 1. Concept mock-up of a Board lesson (drawn for this plan, not a captured screen).</figcaption>
+  </figure>
+
+  <h3>4.1 How it works</h3>
+  <p>The language model never touches pixels. It writes a lesson as structured JSON, and a browser player turns it into handwriting:</p>
+  <pre>{ "title": "Unit circle", "steps": [
+  { "title": "Draw the circle", "say": "Take a circle of radius 1 centred at the origin.",
+    "ops": [ { "op": "ellipse", "id": "circle", "cx": 400, "cy": 480, "rx": 250, "ry": 250 },
+             { "op": "write", "id": "r", "x": 520, "y": 380, "text": "1", "color": "red" } ] } ] }</pre>
+  <ul>
+    <li><strong>Six drawing operations</strong>: <code>write</code>, <code>line</code>, <code>rect</code>, <code>ellipse</code>, <code>path</code> and <code>erase</code>, on a fixed 1600 × 900 board.</li>
+    <li><strong>Steps with narration</strong>: 5–8 steps per lesson, one idea per step, each with a spoken sentence that matches what is drawn.</li>
+    <li><strong>Streaming</strong>: operations are played as soon as each one arrives, so the first stroke appears within seconds instead of after the whole lesson is written.</li>
+    <li><strong>Interruptions</strong>: when the student cuts in, the stream stops and the model receives the question plus the board state (every object’s id, type, position and text). It continues on the same board, annotating or erasing objects by id instead of starting over.</li>
+    <li><strong>Interactive widgets</strong>: a <code>widget</code> operation places a figure that the player computes exactly, such as supply and demand curves or the Earth’s orbit. The student can drag it, or answer by dragging, and code judges the answer.</li>
+    <li><strong>Lesson export</strong>: any lesson can be saved as an A4 PDF with each step’s board and the full explanation.</li>
+  </ul>
+
+  <h3>4.2 What Athenix adds to make Board exceptional</h3>
+  <div class="grid2">
+    <div class="card"><h4>Grounded boards</h4><p>Before drawing, Board asks Proof for the course passages on the topic. The lesson follows the course’s notation, and a citation chip on the board (“Lecture 4, p. 12”) links to the source.</p></div>
+    <div class="card"><h4>Board Verifier</h4><p>Words on AI boards are usually right; figures are where they go wrong (a point beside the intersection, a label on the wrong object). A checker recomputes geometry from the operations and sends the model one fix request before the student sees an error.</p></div>
+    <div class="card"><h4>A bigger widget library</h4><p>New exact, draggable widgets for common course topics: unit circle and trig graphs, triangles and angles, function graphs with sliders, vectors, and probability trees. The model chooses a widget, code draws it correctly.</p></div>
+    <div class="card"><h4>Point and ask</h4><p>The student taps any object on the board (“this arrow?”) and asks about it. The selected object’s id travels with the question, so the answer is about exactly that thing.</p></div>
+    <div class="card"><h4>Voice narration</h4><p>Each step’s narration is read aloud with the browser’s built-in speech, in time with the strokes. No paid voice service is needed.</p></div>
+    <div class="card"><h4>Boards become flashcards</h4><p>One tap turns a finished board into a Studio flashcard whose answer is the replayed drawing, so visual explanations come back in review.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>5. Studio: the adaptive workspace <span class="pill p-hero">HERO</span></h2>
+  <p class="lead">Upload course material and get a complete, personal study workspace, which then adapts to the student over weeks, not just within one chat.</p>
+
+  <h3>5.1 From upload to workspace</h3>
+  <p>Studio takes PDF, DOCX or PPTX files, or imports a course from Canvas LMS. It produces structured notes by chapter, flashcards and quiz questions, then lays them out as blocks in a workspace.</p>
+
+  <h3>5.2 Twelve learning blocks</h3>
+  <table>
+    <tr><th style="width:24%">Block</th><th>What it gives the student</th></tr>
+    <tr><td>Chapter list · Notes · Summary</td><td>The material, restructured into chapters, AI-written notes (with maths rendered properly) and short summaries</td></tr>
+    <tr><td>Flashcards · Review</td><td>Cards scheduled by spaced repetition; a review queue of what is due today</td></tr>
+    <tr><td>Quiz · Wrong answers</td><td>Seven question types (multiple choice, short answer, fill-in-the-blank, true/false, matching, ordering, coding) and a log of mistakes with a diagnosis of each</td></tr>
+    <tr><td>Knowledge graph</td><td>A map of concepts, their prerequisites and the student’s mastery of each</td></tr>
+    <tr><td>Plan · Forecast · Progress</td><td>A study calendar with tasks and deadlines, a forecast of upcoming reviews and workload, and progress over time</td></tr>
+    <tr><td>Agent insight</td><td>Suggestions from the agents: what to review, what to learn next, when to take a break</td></tr>
+  </table>
+
+  <h3>5.3 The learning science inside</h3>
+  <div class="grid2">
+    <div class="card"><h4>FSRS spaced repetition</h4><p>A modern open scheduling algorithm (FSRS 4.5) predicts when each card will be forgotten and schedules its review just before then.</p></div>
+    <div class="card"><h4>Knowledge graph of mastery (LOOM)</h4><p>Concepts are extracted from the material and linked by prerequisites; mastery per concept rises with correct answers and decays over time.</p></div>
+    <div class="card"><h4>Semantic review (LECTOR)</h4><p>Review order follows the concept graph: prerequisites before what depends on them, and easily confused concepts reviewed together.</p></div>
+    <div class="card"><h4>Cognitive-load signals</h4><p>Behavioural signals such as error streaks, response time and very short replies indicate overload; the tutor then slows down, simplifies or suggests a break.</p></div>
+  </div>
+
+  <h3>5.4 Three cooperating agents</h3>
+  <p>Inside Studio, a <strong>Tutor</strong> agent teaches with adaptive depth and optional Socratic questioning, a <strong>Planner</strong> agent manages goals and deadlines, and a <strong>Layout</strong> agent reshapes the workspace to the current activity, unlocking advanced blocks as the student engages.</p>
+
+  <h3>5.5 What Athenix adds to make Studio exceptional</h3>
+  <ul>
+    <li><strong>Weak spot → visual lesson.</strong> When the mastery map shows a weak concept, Studio asks Board to generate an illustrated lesson for exactly that concept, then follows it with three targeted flashcards.</li>
+    <li><strong>Every note is cited.</strong> Generated notes and cards carry Proof citations back to the page they came from.</li>
+    <li><strong>One learner model for all agents.</strong> Answers in Proof quizzes, interruptions on Board and mistakes in Live all update the same mastery map.</li>
+    <li><strong>Exam mode.</strong> Given an exam date, the Planner works backwards: which chapters, which reviews, which practice quizzes, day by day.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Proof: agentic, cited answers</h2>
+  <p class="lead">The foundation every other agent stands on. Proof is a constrained agentic RAG workflow: it decides whether it has enough evidence before it answers.</p>
+
+  <div class="callout dark"><strong>The main idea.</strong> A normal chatbot answers every question. Proof first retrieves evidence from the course, then an evidence grader judges whether that evidence actually supports an answer. If not, it rewrites the search and tries again, up to three times. It only answers when the retrieved passages support the response, it cites every claim, and code checks every citation. Otherwise it says: “The answer is not found in the uploaded documents.”</div>
+
+  <h3>6.1 Is this really agentic?</h3>
+  <p>Yes, in a focused, constrained way. It is not a fully autonomous general-purpose agent. It is a LangGraph state machine in which the model makes real decisions at each step (answer, retry with a new query, or stop) and every decision is shown to the student in an <strong>Agent Trace</strong>. Constraining the agent this way is what makes it trustworthy for study.</p>
+
+  <h3>6.2 Quiz Mode: the main tutoring workflow</h3>
+  <div class="step"><div class="num">1</div><p><strong>Retrieve.</strong> Pull source chunks for a topic from the student’s documents.</p></div>
+  <div class="step"><div class="num">2</div><p><strong>Generate.</strong> Write one practice question and its expected answer, using only those chunks.</p></div>
+  <div class="step"><div class="num">3</div><p><strong>Grade.</strong> Score the student’s answer against the same chunks, not the model’s general knowledge: score, correct or not, feedback and a model answer.</p></div>
+  <div class="step"><div class="num">4</div><p><strong>Show the evidence.</strong> Display the cited source passage with the answer’s key terms highlighted, so the student sees exactly why.</p></div>
+
+  <h3>6.3 Ask mode: citation-grounded Q&amp;A</h3>
+  <ol>
+    <li><strong>Index</strong>: extract text (PDF page by page), split into 3,000-character chunks with 300 characters of overlap, deduplicate files by SHA-256, embed and store in ChromaDB with file, page and chunk id.</li>
+    <li><strong>Retrieve</strong>: semantic search plus BM25 keyword search, fused with Reciprocal Rank Fusion; 8 chunks per attempt.</li>
+    <li><strong>Grade evidence</strong>: answer, retry with a rewritten query, or stop; at most three attempts, also enforced in code.</li>
+    <li><strong>Answer</strong>: cite every claim as <code>[file, page N, chunk M]</code>.</li>
+    <li><strong>Verify</strong>: code checks each citation against the chunks actually retrieved; one repair attempt, otherwise decline.</li>
+  </ol>
+
+  <h3>6.4 Proof as a service to the other agents</h3>
+  <p>Board grounds its lessons in Proof’s passages; Studio cites its notes through Proof; Live’s tutor must call Proof for every course fact. One trustworthy retrieval layer serves the whole platform.</p>
+</section>
+
+<section>
+  <h2>7. Live: the shared whiteboard</h2>
+  <p class="lead">Where the student does the work and the tutor watches, asks and helps, instead of lecturing.</p>
+  <ul>
+    <li><strong>A shared canvas</strong> (tldraw) that both the student and the tutor draw on; the tutor can read what is on the board.</li>
+    <li><strong>Documents on the board</strong>: PDFs are placed as pages; the tutor can search them and open the page it cites.</li>
+    <li><strong>Runnable code cells</strong>: Python and JavaScript cells on the board; the tutor asks the student to predict the output before running it.</li>
+    <li><strong>Teaching tools</strong>: the tutor draws visual explanations, points at objects, maps a misconception trail and, at the end, creates a Learning Trace: the goal, the evidence the student demonstrated, the misconception that changed and one next challenge.</li>
+    <li><strong>Grounded</strong>: course facts come only through Proof, with citations.</li>
+  </ul>
+  <h3>What changes in Athenix</h3>
+  <ul>
+    <li><strong>Voice without OpenAI</strong>: the browser’s speech recognition hears the student and its speech synthesis speaks the reply; the tutor’s reasoning and tool calls run on the free model layer.</li>
+    <li><strong>Hand-off to Board</strong>: “show me properly” turns the current problem into a full Board lesson.</li>
+    <li><strong>Mistakes feed Studio</strong>: misconceptions found in Live become flashcards and lower mastery on that concept.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>8. Athena Core: the orchestrator</h2>
+  <p class="lead">One input box. Athena Core decides which agent should handle a request, or chains several.</p>
+
+  <table>
+    <tr><th style="width:32%">The student says…</th><th style="width:20%">Routed to</th><th>Why</th></tr>
+    <tr><td>“Why does the derivative of sin x equal cos x?”</td><td class="m2"><strong>Board</strong> (grounded by Proof)</td><td>A “why / show me” question about a visual concept</td></tr>
+    <tr><td>“What does lecture 5 say about the chain rule?”</td><td class="m1"><strong>Proof</strong></td><td>A factual question about the course text</td></tr>
+    <tr><td>“Quiz me on chapter 3.”</td><td class="m1"><strong>Proof</strong> Quiz Mode → <span class="m3">Studio</span></td><td>Questions from sources; results update mastery</td></tr>
+    <tr><td>“My exam is on the 20th, plan my week.”</td><td class="m3"><strong>Studio</strong> Planner</td><td>Goals, deadlines and reviews</td></tr>
+    <tr><td>“Can you check my working?”</td><td class="m4"><strong>Live</strong></td><td>The student wants to work and be watched</td></tr>
+    <tr><td>“Teach me integration by parts, then test me.”</td><td><strong>Board → Proof → Studio</strong></td><td>A chain: lesson, cited quiz, scheduled reviews</td></tr>
+  </table>
+  <h3>How routing works</h3>
+  <p>A small, fast model classifies the intent into one of the agent skills, with a confidence score. Low confidence leads to a one-line clarifying question rather than a guess. Each agent is a tool with a clear contract (input, output, which shared stores it reads and writes), so chaining is predictable and every hand-off appears in the trace.</p>
+</section>
+
+<section>
+  <h2>9. The learning loop, end to end</h2>
+  <p class="lead">One student, one evening, all four agents.</p>
+  <figure>
+    <svg viewBox="0 0 700 170" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Arial, sans-serif">
+      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4A5A55"/></marker></defs>
+      <g font-size="13">
+      <rect x="5" y="40" width="120" height="80" rx="12" fill="#6B5BA8"/><text x="65" y="72" text-anchor="middle" fill="#fff" font-weight="700">1. Upload</text><text x="65" y="92" text-anchor="middle" fill="#E7E2F7" font-size="11">Studio builds the</text><text x="65" y="106" text-anchor="middle" fill="#E7E2F7" font-size="11">workspace</text>
+      <rect x="150" y="40" width="120" height="80" rx="12" fill="#E89B2C"/><text x="210" y="72" text-anchor="middle" fill="#14302A" font-weight="700">2. See</text><text x="210" y="92" text-anchor="middle" fill="#14302A" font-size="11">Board draws the</text><text x="210" y="106" text-anchor="middle" fill="#14302A" font-size="11">weak concept</text>
+      <rect x="295" y="40" width="120" height="80" rx="12" fill="#2E7D6B"/><text x="355" y="72" text-anchor="middle" fill="#fff" font-weight="700">3. Prove</text><text x="355" y="92" text-anchor="middle" fill="#DDEFE8" font-size="11">Proof quizzes with</text><text x="355" y="106" text-anchor="middle" fill="#DDEFE8" font-size="11">cited evidence</text>
+      <rect x="440" y="40" width="120" height="80" rx="12" fill="#3F6FA8"/><text x="500" y="72" text-anchor="middle" fill="#fff" font-weight="700">4. Practise</text><text x="500" y="92" text-anchor="middle" fill="#DDE8F5" font-size="11">Live watches you</text><text x="500" y="106" text-anchor="middle" fill="#DDE8F5" font-size="11">solve a problem</text>
+      <rect x="585" y="40" width="110" height="80" rx="12" fill="#6B5BA8"/><text x="640" y="72" text-anchor="middle" fill="#fff" font-weight="700">5. Remember</text><text x="640" y="92" text-anchor="middle" fill="#E7E2F7" font-size="11">Studio schedules</text><text x="640" y="106" text-anchor="middle" fill="#E7E2F7" font-size="11">reviews</text>
+      </g>
+      <g stroke="#4A5A55" stroke-width="1.8"><line x1="125" y1="80" x2="148" y2="80" marker-end="url(#ar)"/><line x1="270" y1="80" x2="293" y2="80" marker-end="url(#ar)"/><line x1="415" y1="80" x2="438" y2="80" marker-end="url(#ar)"/><line x1="560" y1="80" x2="583" y2="80" marker-end="url(#ar)"/></g>
+      <path d="M640 120 V150 H210 V122" fill="none" stroke="#E89B2C" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+      <text x="425" y="165" text-anchor="middle" font-size="11.5" fill="#4A5A55">mastery map: next weak concept → next Board lesson</text>
+    </svg>
+    <figcaption>Figure 2. The Athenix learning loop.</figcaption>
+  </figure>
+  <div class="step"><div class="num">1</div><p><strong>Upload.</strong> Riya drops her trigonometry lecture PDFs into Athenix. Studio builds notes, flashcards and a concept map; Proof indexes every page.</p></div>
+  <div class="step"><div class="num">2</div><p><strong>See.</strong> The map shows “unit circle identities” as weak. Board draws a grounded lesson; she interrupts at step 3 (“why is the hypotenuse 1?”) and Board answers on the same board.</p></div>
+  <div class="step"><div class="num">3</div><p><strong>Prove.</strong> Proof’s Quiz Mode asks a question from her lecture, grades her answer and shows the highlighted lecture passage.</p></div>
+  <div class="step"><div class="num">4</div><p><strong>Practise.</strong> She works a problem on Live; the tutor spots that she treated sin(θ)² as sin(θ²) and records the misconception.</p></div>
+  <div class="step"><div class="num">5</div><p><strong>Remember.</strong> Studio turns the board and the misconception into flashcards and schedules them; the mastery map updates and the loop picks the next weak concept.</p></div>
+</section>
+
+<section>
+  <h2>10. Architecture</h2>
+  <figure>
+    <svg viewBox="0 0 700 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Arial, sans-serif">
+      <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4A5A55"/></marker></defs>
+      <rect x="5" y="5" width="690" height="55" rx="10" fill="#EEF3F0"/>
+      <text x="350" y="28" text-anchor="middle" font-weight="700" font-size="14" fill="#14302A">Athenix web app (Next.js) · one design system · command bar</text>
+      <text x="350" y="47" text-anchor="middle" font-size="11.5" fill="#4A5A55">Board player · Studio blocks · Proof panel · Live canvas (tldraw) · browser speech in/out</text>
+      <rect x="200" y="80" width="300" height="45" rx="10" fill="#14302A"/>
+      <text x="350" y="100" text-anchor="middle" font-weight="700" font-size="14" fill="#fff">Athena Core (orchestrator)</text>
+      <text x="350" y="116" text-anchor="middle" font-size="11" fill="#BFD8CE">intent routing · chaining · trace</text>
+      <g font-size="12.5" font-weight="700">
+        <rect x="5" y="150" width="160" height="55" rx="10" fill="#E89B2C"/><text x="85" y="182" text-anchor="middle" fill="#14302A">Board agent</text>
+        <rect x="180" y="150" width="160" height="55" rx="10" fill="#6B5BA8"/><text x="260" y="182" text-anchor="middle" fill="#fff">Studio agents</text>
+        <rect x="355" y="150" width="160" height="55" rx="10" fill="#2E7D6B"/><text x="435" y="182" text-anchor="middle" fill="#fff">Proof agent</text>
+        <rect x="530" y="150" width="165" height="55" rx="10" fill="#3F6FA8"/><text x="612" y="182" text-anchor="middle" fill="#fff">Live tutor</text>
+      </g>
+      <g font-size="11.5">
+        <rect x="5" y="230" width="225" height="60" rx="10" fill="#EEF3F0"/><text x="117" y="254" text-anchor="middle" font-weight="700" fill="#14302A">Knowledge base</text><text x="117" y="272" text-anchor="middle" fill="#4A5A55">ChromaDB vectors + BM25 · citations</text>
+        <rect x="240" y="230" width="225" height="60" rx="10" fill="#EEF3F0"/><text x="352" y="254" text-anchor="middle" font-weight="700" fill="#14302A">Learner model</text><text x="352" y="272" text-anchor="middle" fill="#4A5A55">mastery graph · FSRS schedule · events</text>
+        <rect x="475" y="230" width="220" height="60" rx="10" fill="#EEF3F0"/><text x="585" y="254" text-anchor="middle" font-weight="700" fill="#14302A">Model provider layer</text><text x="585" y="272" text-anchor="middle" fill="#4A5A55">Groq · Gemini · Ollama · any compatible API</text>
+      </g>
+      <g stroke="#4A5A55" stroke-width="1.5"><line x1="350" y1="60" x2="350" y2="78" marker-end="url(#ar2)"/>
+      <line x1="300" y1="125" x2="85" y2="148" marker-end="url(#ar2)"/><line x1="330" y1="125" x2="260" y2="148" marker-end="url(#ar2)"/><line x1="370" y1="125" x2="435" y2="148" marker-end="url(#ar2)"/><line x1="400" y1="125" x2="612" y2="148" marker-end="url(#ar2)"/></g>
+    </svg>
+    <figcaption>Figure 3. Planned architecture: one app, one orchestrator, four agents, three shared layers.</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:24%">Part</th><th>Technology</th><th style="width:26%">Hosting (plan)</th></tr>
+    <tr><td>Web app</td><td>Next.js, React, tldraw, the Board player, Studio blocks</td><td>Vercel</td></tr>
+    <tr><td>Proof + Board + Core services</td><td>FastAPI (Python), LangGraph, ChromaDB, BM25</td><td>Render (Docker)</td></tr>
+    <tr><td>Studio service</td><td>FastAPI, SQLAlchemy, SQLite, FSRS, knowledge graph</td><td>Render (second service)</td></tr>
+    <tr><td>Embeddings</td><td>A small open embedding model running inside the service</td><td>Same server; no external key</td></tr>
+    <tr><td>Language model</td><td>Provider layer (section 11)</td><td>Free tier or local</td></tr>
+  </table>
+  <h3>Security</h3>
+  <p>Model keys stay on servers; the browser reaches services only through an allow-listed proxy with a shared secret; inputs and uploads are size-limited; the whole site can sit behind a password.</p>
+</section>
+
+<section>
+  <h2>11. AI without an OpenAI key</h2>
+  <p class="lead">Athenix is designed to run entirely on free or local models.</p>
+  <table>
+    <tr><th style="width:20%">Need</th><th>Default (free)</th><th style="width:34%">Alternatives</th></tr>
+    <tr><td>Reasoning, grading, lessons</td><td>Open-weight models through Groq’s free tier, called with the OpenAI-compatible API format</td><td>Gemini, OpenRouter, DeepSeek, or a local Ollama model</td></tr>
+    <tr><td>Embeddings</td><td>A small open embedding model run on the server itself</td><td>Gemini embeddings</td></tr>
+    <tr><td>Voice in</td><td>Browser speech recognition (Chrome, Edge)</td><td>Typed input everywhere</td></tr>
+    <tr><td>Voice out</td><td>Browser speech synthesis</td><td>Text only</td></tr>
+  </table>
+  <h3>Why this works</h3>
+  <ul>
+    <li><strong>Structured outputs</strong>: Board’s JSON protocol, Proof’s grader JSON and Studio’s card format are strict and short, which smaller open models handle well; invalid output is caught and retried.</li>
+    <li><strong>Model per task</strong>: a fast small model for routing and grading, a stronger one for lessons, set per agent in configuration.</li>
+    <li><strong>One switch</strong>: changing provider is an environment setting; no code changes.</li>
+  </ul>
+  <div class="callout">Board’s drawing quality depends strongly on the model: figures are the hardest part. That is why Athenix adds the Board Verifier and exact, code-drawn widgets, so a free model can still produce correct figures.</div>
+</section>
+
+<section>
+  <h2>12. Design language</h2>
+  <p class="lead">Minimal, calm and elegant: the content is the interface.</p>
+  <div class="grid2">
+    <div class="card"><h4>Layout</h4><p>A slim left rail with the four agents; one central canvas; a command bar (Ctrl+K) that talks to Athena Core. No clutter: panels appear only when needed.</p></div>
+    <div class="card"><h4>Colour</h4><p>Deep chalkboard green and warm paper white, with one accent per agent: amber (Board), violet (Studio), green (Proof), blue (Live).</p></div>
+    <div class="card"><h4>Type</h4><p>A serif for headings, a clean sans for interface text, a handwriting face only on the Board, so the board feels like a real board.</p></div>
+    <div class="card"><h4>Motion</h4><p>Strokes draw in, cards flip, blocks glide into place; nothing moves without a reason. Every agent hand-off shows a small, readable trace.</p></div>
+  </div>
+  <h3>Key screens</h3>
+  <ol>
+    <li><strong>Home</strong>: a greeting, today’s reviews, the weakest concept, and the command bar.</li>
+    <li><strong>Board</strong>: full-screen whiteboard, narration line, interrupt button, citation chips, speed control.</li>
+    <li><strong>Studio</strong>: the block grid, rearranged per student.</li>
+    <li><strong>Proof</strong>: question, answer with citation chips, highlighted evidence, and the Agent Trace.</li>
+    <li><strong>Live</strong>: the shared canvas with voice controls.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>13. Demo script (5 minutes)</h2>
+  <div class="step"><div class="num">1</div><p><strong>0:00 Hook.</strong> Ask a plain chatbot a question the course doesn’t cover; it answers confidently. Ask Athenix: it declines. “Wisdom with receipts.”</p></div>
+  <div class="step"><div class="num">2</div><p><strong>0:40 Upload.</strong> Drop a trigonometry lecture into Studio; the workspace fills with notes, flashcards and the concept map.</p></div>
+  <div class="step"><div class="num">3</div><p><strong>1:30 Board.</strong> “Why is sin²θ + cos²θ = 1?” Strokes appear within seconds. Interrupt: “why is the radius 1?” The lesson continues on the same board. Drag the angle on the unit-circle widget.</p></div>
+  <div class="step"><div class="num">4</div><p><strong>2:45 Proof.</strong> Quiz Mode asks a question from the lecture; answer it; show the score and the highlighted evidence; open the Agent Trace to show the retry decision.</p></div>
+  <div class="step"><div class="num">5</div><p><strong>3:45 Studio.</strong> The mastery map updates; the board becomes a flashcard; the review is scheduled.</p></div>
+  <div class="step"><div class="num">6</div><p><strong>4:30 Close.</strong> Four problems, four agents, one memory. Questions.</p></div>
+</section>
+
+<section>
+  <h2>14. Evaluation plan</h2>
+  <p class="lead">Each agent is measured on the thing it claims to fix. Every number reported will come from a run; none are estimated in advance.</p>
+  <table>
+    <tr><th style="width:13%">Agent</th><th style="width:44%">Metric</th><th>Method</th></tr>
+    <tr><td class="m2"><strong>Board</strong></td><td>Share of boards with no factual error and a figure that agrees with the text; time to first stroke; interruption answered without wiping the board</td><td>Fixed scenario set; boards rendered and reviewed blind with a rubric; with and without the Board Verifier</td></tr>
+    <tr><td class="m3"><strong>Studio</strong></td><td>Recall on delayed quizzes; reviews completed on time; quiz accuracy over sessions</td><td>Small user study: spaced-review group vs. re-reading group</td></tr>
+    <tr><td class="m1"><strong>Proof</strong></td><td>Correct refusals, false refusals, retrieval hit rate, citation hit rate, unverified citations</td><td>Labelled question set incl. unanswerable questions; hybrid vs. semantic-only</td></tr>
+    <tr><td class="m4"><strong>Live</strong></td><td>Problems completed; misconceptions correctly identified</td><td>Scripted tutoring sessions reviewed afterwards</td></tr>
+    <tr><td><strong>Core</strong></td><td>Routing accuracy; clarifying questions asked when needed</td><td>Labelled set of student requests</td></tr>
+  </table>
+  <h3>Error analysis</h3>
+  <p>Every failure is labelled by stage: retrieval miss, wrong citation, hallucination, false refusal, extraction issue (Proof); figure–text mismatch, overlap, off-board drawing, protocol error (Board); wrong route (Core). The traces of each agent make the stage visible.</p>
+</section>
+
+<section>
+  <h2>15. Build plan and status</h2>
+  <table>
+    <tr><th style="width:22%">Component</th><th style="width:15%">Status</th><th>Details</th></tr>
+    <tr><td>Proof (Ask + Quiz)</td><td><span class="pill p-built">BUILT</span></td><td>Agentic loop, hybrid retrieval, citation verification, quiz; deployed service; 17 automated tests</td></tr>
+    <tr><td>Live (shared board)</td><td><span class="pill p-built">BUILT</span></td><td>Deployed web app with the Course panel; voice currently needs an OpenAI key → to be replaced</td></tr>
+    <tr><td>Board</td><td><span class="pill p-plan">NEXT</span></td><td>Bring in the protocol and player; generation endpoint on the free model; grounding; Verifier; new widgets</td></tr>
+    <tr><td>Studio</td><td><span class="pill p-plan">NEXT</span></td><td>Bring in the workspace and its service; connect to the shared knowledge base and learner model</td></tr>
+    <tr><td>Athena Core + new UI</td><td><span class="pill p-plan">NEXT</span></td><td>Router, command bar, unified design system across all four agents</td></tr>
+    <tr><td>No-OpenAI provider layer</td><td><span class="pill p-plan">NEXT</span></td><td>Free model + local embeddings + browser speech</td></tr>
+  </table>
+  <h3>Phases</h3>
+  <ol>
+    <li><strong>Foundation</strong>: provider layer on a free model; local embeddings; the new app shell and design system.</li>
+    <li><strong>Board</strong>: player, streaming generation, interruptions, grounding, Verifier, widgets.</li>
+    <li><strong>Studio</strong>: workspace and service; shared learner model; weak spot → Board lesson.</li>
+    <li><strong>Core and Live</strong>: routing and chaining; browser voice for Live.</li>
+    <li><strong>Evaluation and polish</strong>: run section 14, fix the top failure types, record the demo.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>16. Risks and how we handle them</h2>
+  <table>
+    <tr><th style="width:30%">Risk</th><th>Mitigation</th></tr>
+    <tr><td>Free models draw inaccurate figures</td><td>Board Verifier; exact code-drawn widgets for common topics; model choice per agent</td></tr>
+    <tr><td>Free tiers rate-limit during the demo</td><td>Cache demo lessons; recorded lessons replay without any model; fallback provider</td></tr>
+    <tr><td>Free servers sleep and lose disk</td><td>Wake services before demos; course folder re-indexed at start; persistent disk later</td></tr>
+    <tr><td>Four agents feel like four apps</td><td>One shell, one command bar, one learner model, visible hand-offs</td></tr>
+    <tr><td>Browser speech support varies</td><td>Chrome/Edge recommended; typed input always available</td></tr>
+    <tr><td>Scope is large</td><td>Phased plan; Board and Studio prioritised; each phase ships something demoable</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>17. Glossary</h2>
+  <table>
+    <tr><th style="width:26%">Term</th><th>Meaning</th></tr>
+    <tr><td>Agent</td><td>A component in which a language model makes decisions and uses tools toward a goal</td></tr>
+    <tr><td>Orchestrator</td><td>The component that routes each request to the right agent and chains agents</td></tr>
+    <tr><td>RAG</td><td>Retrieval-augmented generation: retrieve relevant passages, then answer from them</td></tr>
+    <tr><td>Agentic RAG</td><td>RAG in which the system judges its evidence and decides to answer, retry or stop</td></tr>
+    <tr><td>Agent Trace</td><td>The visible record of each decision: query, decision, reason, evidence</td></tr>
+    <tr><td>Drawing protocol</td><td>The JSON format in which a model describes a lesson as steps of drawing operations</td></tr>
+    <tr><td>Widget</td><td>A figure computed exactly by code (e.g. a unit circle) that the student can drag</td></tr>
+    <tr><td>FSRS</td><td>Free Spaced Repetition Scheduler: predicts forgetting and schedules reviews</td></tr>
+    <tr><td>Knowledge graph</td><td>Concepts linked by prerequisites, with the student’s mastery of each</td></tr>
+    <tr><td>Cognitive load</td><td>How much mental effort a task demands; signals of overload trigger simpler teaching</td></tr>
+    <tr><td>Embedding</td><td>Numbers representing a text’s meaning, used for semantic search</td></tr>
+    <tr><td>BM25 / RRF</td><td>Keyword ranking, and a rank-based way to merge two search result lists</td></tr>
+  </table>
+</section>
+
+</body>
+</html>

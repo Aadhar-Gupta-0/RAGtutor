@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Athenix: How the Chatbot Works</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  :root { --ink:#1B2B27; --board:#1F3B33; --green:#2E7D6B; --amber:#E89B2C; --red:#C8553D; --slate:#5C7A99; --mist:#EEF3F0; --muted:#4A5A55; --line:#C9D6D0; }
+  * { box-sizing: border-box; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 10.8pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; color: var(--board); line-height: 1.2; }
+  h2 { font-size: 19pt; margin: 0 0 8pt; padding-top: 2pt; break-after: avoid; }
+  h3 { font-size: 13pt; margin: 14pt 0 4pt; break-after: avoid; color: var(--green); }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.6pt; background: var(--mist); padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: var(--mist); padding: 8pt 10pt; border-radius: 6px; white-space: pre-wrap; margin: 0 0 9pt; break-inside: avoid; line-height: 1.4; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.8pt; break-inside: auto; }
+  th { background: var(--board); color: #fff; text-align: left; padding: 5pt 7pt; font-weight: 600; }
+  td { border-bottom: 1px solid var(--line); padding: 5pt 7pt; vertical-align: top; }
+  tr { break-inside: avoid; }
+  section { break-before: page; }
+  .lead { font-size: 12pt; color: var(--muted); margin-bottom: 12pt; }
+  .callout { background: var(--mist); border-radius: 8px; padding: 9pt 12pt; margin: 6pt 0 11pt; break-inside: avoid; }
+  .callout.dark { background: var(--board); color: #fff; }
+  .callout.dark strong { color: #F2C27B; }
+  .callout.warn { background: #FBEDE9; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt; margin: 6pt 0 10pt; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9pt; margin: 6pt 0 10pt; }
+  .card { background: var(--mist); border-radius: 8px; padding: 9pt 11pt; break-inside: avoid; }
+  .card h4 { margin: 0 0 3pt; font-size: 11.5pt; color: var(--board); }
+  .card p { margin: 0; font-size: 10pt; }
+  .tag { display: inline-block; font-size: 8.5pt; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--green); margin-bottom: 2pt; }
+  .fill { color: var(--red); font-style: italic; }
+  figure { margin: 6pt 0 12pt; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--muted); font-style: italic; margin-top: 3pt; }
+  .step { display: grid; grid-template-columns: 26pt 1fr; gap: 8pt; margin-bottom: 7pt; break-inside: avoid; }
+  .num { width: 22pt; height: 22pt; border-radius: 50%; background: var(--amber); color: var(--board); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 10.5pt; }
+  .step p { margin: 0; }
+
+  /* Cover */
+  .cover { height: 258mm; background: var(--board); color: #fff; margin: -18mm -17mm 0; padding: 40mm 22mm 20mm; display: flex; flex-direction: column; }
+  .cover .badge { width: 62px; height: 62px; border-radius: 50%; background: #F2A93B; display: flex; align-items: center; justify-content: center; margin-bottom: 28mm; }
+  .cover h1 { color: #fff; font-size: 46pt; margin: 0 0 6pt; }
+  .cover .sub { font-size: 17pt; color: #8FB9A8; margin: 0 0 20mm; max-width: 150mm; line-height: 1.35; }
+  .cover .kicker { font-size: 11.5pt; color: #fff; opacity: .9; }
+  .cover .meta { margin-top: auto; font-size: 10pt; color: #8FB9A8; }
+  .toc { columns: 2; column-gap: 14pt; font-size: 10.6pt; }
+  .toc div { break-inside: avoid; padding: 3pt 0; border-bottom: 1px dotted var(--line); }
+  .toc b { color: var(--green); display: inline-block; width: 18pt; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<div class="cover">
+  <div class="badge">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="#1F3B33"><path d="M4 3h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-6l1.5 4h-2.1L12 16h-.1l-1.4 4H8.4L10 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v9h14V5H5zm2 2h6v1.6H7V7zm0 3h9v1.6H7V10z"/></svg>
+  </div>
+  <h1>Athenix</h1>
+  <p class="sub">How the chatbot works: a complete guide to a course tutor that only teaches what your materials support</p>
+  <p class="kicker">Agentic retrieval-augmented generation &nbsp;·&nbsp; verified citations &nbsp;·&nbsp; honest refusals &nbsp;·&nbsp; whiteboard and quizzes</p>
+  <p class="meta">Technical guide &nbsp;·&nbsp; Live at ragtutor.vercel.app</p>
+</div>
+
+<!-- ================= CONTENTS ================= -->
+<section>
+  <h2>Contents</h2>
+  <div class="toc">
+    <div><b>1</b> Athenix in one page</div>
+    <div><b>2</b> The problem it solves</div>
+    <div><b>3</b> What a student can do</div>
+    <div><b>4</b> The life of a question</div>
+    <div><b>5</b> Building the knowledge base</div>
+    <div><b>6</b> Hybrid retrieval</div>
+    <div><b>7</b> The agent loop</div>
+    <div><b>8</b> Grounded answers and citations</div>
+    <div><b>9</b> Refusals: saying “I don’t know”</div>
+    <div><b>10</b> Quiz mode</div>
+    <div><b>11</b> The whiteboard and voice professor</div>
+    <div><b>12</b> System architecture and hosting</div>
+    <div><b>13</b> API reference</div>
+    <div><b>14</b> Configuration</div>
+    <div><b>15</b> Testing and evaluation</div>
+    <div><b>16</b> Error analysis</div>
+    <div><b>17</b> Security and privacy</div>
+    <div><b>18</b> Limitations and future work</div>
+    <div><b>19</b> Glossary</div>
+  </div>
+
+  <h3>How to read this guide</h3>
+  <p>Sections 1–3 describe Athenix from a student’s point of view. Sections 4–11 explain how each part of the pipeline works and why it is designed that way. Sections 12–17 cover the system around the pipeline: architecture, hosting, configuration, testing and security. Every setting quoted here matches the running code.</p>
+  <div class="callout warn"><strong>About the numbers in this guide.</strong> Text in <span class="fill">red italics</span> marks results that can only come from running the evaluation on the real course dataset. They are left blank on purpose rather than estimated.</div>
+</section>
+
+<!-- ================= 1 ================= -->
+<section>
+  <h2>1. Athenix in one page</h2>
+  <p class="lead">Athenix is a course chatbot that answers questions using only the course’s own documents. Every answer cites the file, page and chunk it came from, and the tutor openly declines questions the documents do not cover.</p>
+
+  <div class="grid2">
+    <div class="card"><span class="tag">What it is</span><h4>A grounded tutor</h4><p>A chatbot built on a complete retrieval-augmented generation (RAG) pipeline. It finds the relevant passages in the course materials first, and only then writes an answer from them.</p></div>
+    <div class="card"><span class="tag">Who it is for</span><h4>Students and instructors</h4><p>Students get answers they can check against the source. Instructors control exactly what the tutor knows by choosing the documents.</p></div>
+    <div class="card"><span class="tag">What makes it agentic</span><h4>It decides before it answers</h4><p>An evidence grader judges whether the retrieved passages are good enough. If not, the agent rewrites the search and tries again, up to three times.</p></div>
+    <div class="card"><span class="tag">What makes it trustworthy</span><h4>Checked citations</h4><p>Code, not the model, checks every citation against the passages that were actually retrieved. An answer that cites anything else is repaired or declined.</p></div>
+  </div>
+
+  <h3>Key facts</h3>
+  <table>
+    <tr><th style="width:34%">Aspect</th><th>Design</th></tr>
+    <tr><td>Knowledge source</td><td>Course documents only: PDF, DOCX, TXT, Markdown</td></tr>
+    <tr><td>Chunking</td><td>3,000 characters with 300 characters of overlap; page number kept for PDFs</td></tr>
+    <tr><td>Retrieval</td><td>Semantic vector search + BM25 keyword search, fused with Reciprocal Rank Fusion; 8 chunks per attempt</td></tr>
+    <tr><td>Agent loop</td><td>Retrieve → grade evidence → answer, retry with a rewritten query, or stop; at most 3 attempts</td></tr>
+    <tr><td>Citation format</td><td><code>[file name, page N, chunk M]</code>, each verified against the retrieved chunks</td></tr>
+    <tr><td>Refusal sentence</td><td>“The answer is not found in the uploaded documents.”</td></tr>
+    <tr><td>Language model</td><td>Google Gemini 3.5 Flash-Lite (grading, answering, quizzes); gemini-embedding-001 (embeddings)</td></tr>
+    <tr><td>Interface</td><td>Web app with a whiteboard, a Course panel (Ask, Quiz, Library) and an optional voice professor</td></tr>
+    <tr><td>Hosting</td><td>Web app on Vercel; RAG service in a Docker container on Render</td></tr>
+  </table>
+</section>
+
+<!-- ================= 2 ================= -->
+<section>
+  <h2>2. The problem it solves</h2>
+  <p class="lead">General-purpose chatbots are fluent and fast, but students cannot rely on them for coursework.</p>
+
+  <div class="grid3">
+    <div class="card"><h4>Made-up answers</h4><p>A language model can produce a confident answer that no lecture, textbook or slide supports. A student has no way to tell a correct answer from an invented one.</p></div>
+    <div class="card"><h4>No sources</h4><p>Answers rarely say where they came from, so a student cannot check them or go back to the original material to study it properly.</p></div>
+    <div class="card"><h4>Wrong scope</h4><p>Answers draw on the whole internet, not the course. Notation, definitions and depth often differ from what the course teaches and examines.</p></div>
+  </div>
+
+  <h3>Our goal</h3>
+  <p>Build a tutor whose every answer can be traced to the course materials, and which says so plainly when the materials do not cover a question. Three requirements follow from that goal:</p>
+  <ol>
+    <li><strong>Grounding.</strong> The model may only use passages retrieved from the course documents.</li>
+    <li><strong>Traceability.</strong> Every factual claim carries a citation a student can open, down to the page.</li>
+    <li><strong>Honesty.</strong> When the evidence is missing or weak, the tutor declines instead of guessing.</li>
+  </ol>
+
+  <h3>Why retrieval-augmented generation</h3>
+  <p>A language model on its own answers from what it learned during training. Retrieval-augmented generation changes that: before the model answers, the system searches a document collection and gives the model the most relevant passages. The model is told to answer from those passages alone. This keeps answers tied to the course, lets the course change without retraining any model, and makes citations possible, because the system knows exactly which passages the answer was built from.</p>
+  <p>A plain RAG pipeline still has two weaknesses: it answers even when retrieval found nothing useful, and it trusts the model to cite correctly. Athenix adds an agent step that judges the evidence before answering, and a code check on every citation after.</p>
+</section>
+
+<!-- ================= 3 ================= -->
+<section>
+  <h2>3. What a student can do</h2>
+  <p class="lead">The app opens on a shared whiteboard. A <strong>Course</strong> button opens the Course panel with three tabs.</p>
+
+  <h3>Ask</h3>
+  <p>The student types a question. The answer appears with its citations underneath. Each citation shows the file, page and chunk, and a check mark when it has been verified against the retrieved passages. Expanding <em>Evidence</em> shows the exact passage text. Expanding <em>How the agent decided</em> shows every retrieval attempt: the search query used, the grader’s decision and reason, and the chunks it saw, each labelled as found by semantic search, keyword search, or both.</p>
+  <p>Clicking a citation opens the cited page of the PDF on the whiteboard, if that PDF has been placed on the board.</p>
+
+  <h3>Quiz</h3>
+  <p>The student can enter a topic, or leave it empty. The tutor writes one question from the course materials. The student types an answer and gets a score out of 100, written feedback, a model answer and the citation the question was based on.</p>
+
+  <h3>Library</h3>
+  <p>Lists every indexed document, with the time it was indexed. Students or instructors can upload PDF, DOCX, TXT or Markdown files here, or remove a document from the knowledge base. A PDF dropped onto the whiteboard is added to the library automatically.</p>
+
+  <h3>Whiteboard and voice professor</h3>
+  <p>The whiteboard is a shared drawing canvas. With an OpenAI key configured, a voice professor can talk with the student, draw explanations on the board, point at objects, open PDF pages and create runnable code cells. For course facts it calls the same grounded pipeline as the Ask tab (see section 11). Without that key, everything else in the app still works.</p>
+
+  <div class="callout dark"><strong>The thread survives.</strong> The Ask conversation and the current quiz stay in place when the student switches tabs or closes and reopens the panel, so a study session is not lost by accident.</div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section>
+  <h2>4. The life of a question</h2>
+  <p class="lead">What happens between pressing Enter and seeing a cited answer.</p>
+
+  <figure>
+    <svg viewBox="0 0 700 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Arial, sans-serif">
+      <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4A5A55"/></marker>
+      <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#E89B2C"/></marker></defs>
+      <g font-size="13">
+        <rect x="5" y="40" width="100" height="70" rx="9" fill="#EEF3F0"/><text x="55" y="70" text-anchor="middle" font-weight="700" fill="#1F3B33">Question</text><text x="55" y="88" text-anchor="middle" font-size="11" fill="#4A5A55">from the student</text>
+        <rect x="140" y="40" width="110" height="70" rx="9" fill="#1F3B33"/><text x="195" y="70" text-anchor="middle" font-weight="700" fill="#fff">Retrieve</text><text x="195" y="88" text-anchor="middle" font-size="11" fill="#8FB9A8">semantic + BM25</text>
+        <rect x="285" y="40" width="120" height="70" rx="9" fill="#1F3B33"/><text x="345" y="70" text-anchor="middle" font-weight="700" fill="#fff">Grade evidence</text><text x="345" y="88" text-anchor="middle" font-size="11" fill="#8FB9A8">answer / retry / stop</text>
+        <rect x="445" y="5" width="115" height="62" rx="9" fill="#2E7D6B"/><text x="502" y="32" text-anchor="middle" font-weight="700" fill="#fff">Write answer</text><text x="502" y="50" text-anchor="middle" font-size="11" fill="#DDEFE8">with citations</text>
+        <rect x="445" y="88" width="115" height="62" rx="9" fill="#C8553D"/><text x="502" y="115" text-anchor="middle" font-weight="700" fill="#fff">Decline</text><text x="502" y="133" text-anchor="middle" font-size="11" fill="#FBE3DD">fixed sentence</text>
+        <rect x="595" y="5" width="100" height="62" rx="9" fill="#EEF3F0"/><text x="645" y="32" text-anchor="middle" font-weight="700" fill="#1F3B33">Check</text><text x="645" y="50" text-anchor="middle" font-size="11" fill="#4A5A55">citations</text>
+        <rect x="560" y="185" width="135" height="55" rx="9" fill="#EEF3F0"/><text x="627" y="209" text-anchor="middle" font-weight="700" fill="#1F3B33">Response</text><text x="627" y="226" text-anchor="middle" font-size="11" fill="#4A5A55">answer + citations + trace</text>
+      </g>
+      <g stroke="#4A5A55" stroke-width="1.6" fill="none">
+        <line x1="105" y1="75" x2="138" y2="75" marker-end="url(#a)"/>
+        <line x1="250" y1="75" x2="283" y2="75" marker-end="url(#a)"/>
+        <line x1="405" y1="62" x2="443" y2="40" marker-end="url(#a)"/>
+        <line x1="405" y1="90" x2="443" y2="115" marker-end="url(#a)"/>
+        <line x1="560" y1="36" x2="593" y2="36" marker-end="url(#a)"/>
+        <line x1="645" y1="67" x2="645" y2="183" marker-end="url(#a)"/>
+        <line x1="560" y1="130" x2="600" y2="183" marker-end="url(#a)"/>
+      </g>
+      <path d="M345 110 V165 H195 V112" stroke="#E89B2C" stroke-width="2" fill="none" marker-end="url(#b)"/>
+      <text x="270" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#E89B2C">retry: rewritten query (max 3 attempts)</text>
+    </svg>
+    <figcaption>Figure 1. The path of one question through Athenix. If a citation fails the check, the answer is repaired once, otherwise declined.</figcaption>
+  </figure>
+
+  <div class="step"><div class="num">1</div><p><strong>The question arrives.</strong> The browser sends it to the app’s own server, which forwards it to the RAG service with a secret token (section 12).</p></div>
+  <div class="step"><div class="num">2</div><p><strong>Retrieve.</strong> The question is embedded and compared with every stored chunk, and also searched by keywords. The two result lists are merged, and the 8 best chunks are kept (section 6).</p></div>
+  <div class="step"><div class="num">3</div><p><strong>Grade the evidence.</strong> The language model reads the question and the 8 chunks, and returns one decision: <em>answer</em>, <em>retry</em> or <em>stop</em>, with a reason (section 7).</p></div>
+  <div class="step"><div class="num">4</div><p><strong>Retry if needed.</strong> On <em>retry</em> the grader also writes a clearer search query, and the agent goes back to step 2 with it. After the third attempt, weak evidence means <em>stop</em>.</p></div>
+  <div class="step"><div class="num">5</div><p><strong>Answer or decline.</strong> On <em>answer</em>, the model writes a reply from the chunks, citing each claim. On <em>stop</em>, the tutor returns the fixed refusal sentence (section 9).</p></div>
+  <div class="step"><div class="num">6</div><p><strong>Check every citation.</strong> Code extracts each <code>[file, page, chunk]</code> and checks that it matches a retrieved chunk. If any does not, the model is asked once to repair the answer; if the repair still fails, the tutor declines (section 8).</p></div>
+  <div class="step"><div class="num">7</div><p><strong>Return the response.</strong> The reply carries the answer, whether it was a refusal, each citation with its evidence text and a verified flag, and the full trace of attempts.</p></div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section>
+  <h2>5. Building the knowledge base</h2>
+  <p class="lead">Indexing runs once per document. Its job is to make every passage searchable while remembering exactly where it came from.</p>
+
+  <h3>5.1 Getting documents in</h3>
+  <p>There are three ways to add a document, and all three use the same indexing code:</p>
+  <ul>
+    <li><strong>Course folder.</strong> Files placed in the service’s course folder are indexed automatically when the service starts. This is how the official course dataset is loaded, and it rebuilds the index after a restart on hosting without a persistent disk.</li>
+    <li><strong>Library upload.</strong> Files uploaded in the Library tab (up to 50 MB each at the service; the hosting platform limits a single upload request to about 4.5 MB).</li>
+    <li><strong>Whiteboard drop.</strong> A PDF dropped on the whiteboard is uploaded and indexed in the background.</li>
+  </ul>
+
+  <h3>5.2 Extraction</h3>
+  <p>PDFs are read page by page, so every passage keeps the number of the page it came from. Word documents, plain text and Markdown files are read as a whole and have no page number. Text inside images (for example scanned pages) is not read; see section 18.</p>
+
+  <h3>5.3 Deduplication</h3>
+  <p>The service computes a SHA-256 fingerprint of each file’s contents. If a file with the same fingerprint is already indexed, it is skipped. Uploading a changed version of a file with the same name replaces the older entry, so stale passages do not linger.</p>
+
+  <h3>5.4 Chunking</h3>
+  <p>The text is cut into chunks of 3,000 characters, with 300 characters of overlap between neighbouring chunks.</p>
+  <div class="grid2">
+    <div class="card"><h4>Why 3,000 characters</h4><p>Large enough to hold a full definition, worked example or argument, so the grader sees enough context to judge the evidence. Small enough that 8 chunks fit comfortably in one model request.</p></div>
+    <div class="card"><h4>Why 300 characters of overlap</h4><p>An idea that crosses a chunk boundary appears whole in at least one chunk, so a split sentence does not make the answer unfindable.</p></div>
+  </div>
+
+  <h3>5.5 Embedding and storage</h3>
+  <p>Each chunk is turned into a vector, a list of numbers that captures its meaning, using the <code>gemini-embedding-001</code> model. The vector, the chunk text and its metadata are stored in ChromaDB, a vector database kept on disk.</p>
+  <table>
+    <tr><th style="width:28%">Metadata field</th><th>Purpose</th></tr>
+    <tr><td><code>source</code></td><td>File name; shown in citations and used to filter or delete a document</td></tr>
+    <tr><td><code>page</code></td><td>PDF page number; empty for formats without pages</td></tr>
+    <tr><td><code>chunk_id</code></td><td>Position of the chunk within its document; the “chunk M” in a citation</td></tr>
+    <tr><td>file hash</td><td>SHA-256 fingerprint used for deduplication and the document registry</td></tr>
+  </table>
+  <p>The page and chunk fields are what make precise citations possible later: the answer step is shown each chunk’s file, page and chunk id, and must cite them exactly.</p>
+</section>
+
+<!-- ================= 6 ================= -->
+<section>
+  <h2>6. Hybrid retrieval</h2>
+  <p class="lead">Retrieval runs two different searches and merges them, because each one finds things the other misses.</p>
+
+  <div class="grid2">
+    <div class="card"><span class="tag">Search 1</span><h4>Semantic search</h4><p>The question is embedded with the same model as the chunks, and ChromaDB returns the 8 chunks whose vectors are closest. It finds passages with the same meaning even when the wording differs, for example “cost rises” versus “price increases”.</p></div>
+    <div class="card"><span class="tag">Search 2</span><h4>BM25 keyword search</h4><p>A classic ranking function that scores chunks by the question’s words, giving more weight to rare words and less to very long chunks. Text is lower-cased, split into letters and digits, and common stop-words are removed. It finds exact terms that embeddings can miss: symbols, acronyms, names, formula labels.</p></div>
+  </div>
+
+  <h3>Reciprocal Rank Fusion</h3>
+  <p>The two searches score chunks on different scales, so their scores cannot be added directly. Reciprocal Rank Fusion (RRF) uses only each chunk’s rank in each list:</p>
+  <pre>RRF score(chunk) = Σ over both lists of  1 / (60 + rank of the chunk in that list)</pre>
+  <p>A chunk that ranks high in either list gets a high score, and a chunk found by both gets the highest. The constant 60 is the standard value; it stops the top one or two ranks from dominating. The 8 chunks with the highest fused score go to the grader. Each one records whether it was found by semantic search, keyword search, or both, and the trace shows this.</p>
+
+  <h3>Worked example</h3>
+  <p>Suppose chunk A is 1st in semantic search and absent from keyword search, while chunk B is 3rd in both:</p>
+  <pre>A: 1/(60+1)            = 0.0164
+B: 1/(60+3) + 1/(60+3)  = 0.0317   → B ranks above A</pre>
+  <p>Agreement between two independent searches is strong evidence that a chunk is relevant, and RRF rewards it.</p>
+
+  <div class="callout"><strong>Switching it off for comparison.</strong> Setting <code>RAG_HYBRID=0</code> makes the service use semantic search only. Running the evaluation both ways measures what keyword search adds on this dataset (section 15).</div>
+</section>
+
+<!-- ================= 7 ================= -->
+<section>
+  <h2>7. The agent loop</h2>
+  <p class="lead">The step that makes Athenix agentic: before answering, it decides whether it has enough evidence to answer at all.</p>
+
+  <p>The loop is a small state machine built with LangGraph. Its state holds the original question, the current search query, the chunks retrieved so far, the attempt count and the trace. Each attempt runs <em>retrieve</em> and then <em>grade evidence</em>; the grader’s decision chooses the next step.</p>
+
+  <table>
+    <tr><th style="width:15%">Decision</th><th style="width:40%">When the grader chooses it</th><th>What happens next</th></tr>
+    <tr><td><strong>answer</strong></td><td>A retrieved chunk directly states what the question asks. A short phrase, list item or table row counts if it answers the question.</td><td>The answer step writes a cited reply from the chunks.</td></tr>
+    <tr><td><strong>retry</strong></td><td>The chunks are weak, incomplete or only partly related, and fewer than 3 attempts have been made.</td><td>The grader writes a clearer search query that keeps the student’s intent; retrieval runs again with it.</td></tr>
+    <tr><td><strong>stop</strong></td><td>Three attempts have been made, or the chunks are completely unrelated and a new query is unlikely to help.</td><td>The tutor returns the refusal sentence.</td></tr>
+  </table>
+
+  <h3>The grader’s rules</h3>
+  <p>The grader is the language model given a strict prompt. It must return JSON with three fields: <code>decision</code>, <code>reason</code> and <code>rewritten_query</code>. Its main rules:</p>
+  <ul>
+    <li>Choose <em>answer</em> only when the chunks directly support the question, and do not demand extra background for a simple factual question.</li>
+    <li>Do not choose <em>retry</em> just because the supporting text is brief.</li>
+    <li>With weak evidence, attempts 1 and 2 must be <em>retry</em> and attempt 3 must be <em>stop</em>.</li>
+    <li>Always explain the decision in <code>reason</code>; this is what students see in the trace.</li>
+  </ul>
+  <p>The attempt limit is also enforced in code: even if the model asks for a retry after the third attempt, the loop stops.</p>
+
+  <h3>Why query rewriting helps</h3>
+  <p>Students rarely use the words the textbook uses. A question like “why do prices go up when lots of people want something?” may retrieve poorly, while a rewritten query such as “demand increase effect on equilibrium price” matches the course’s language. The rewrite keeps the original intent; only the search wording changes, and the final answer still addresses the student’s original question.</p>
+
+  <h3>The trace</h3>
+  <p>Every response includes one trace entry per attempt: the query used, the decision, the reason, and the chunks retrieved with how each was found. In the app this appears under <em>How the agent decided</em>. It makes the agent’s behaviour inspectable during a demo and is the starting point for error analysis.</p>
+</section>
+
+<!-- ================= 8 ================= -->
+<section>
+  <h2>8. Grounded answers and citations</h2>
+  <p class="lead">When the grader says <em>answer</em>, the model writes a reply from the retrieved chunks, and code then checks every citation.</p>
+
+  <h3>8.1 The answer prompt</h3>
+  <p>The model receives the question and the retrieved chunks, each labelled with its file, page and chunk id. Its instructions include:</p>
+  <ul>
+    <li>Answer only with facts supported by the retrieved chunks.</li>
+    <li>Cite every factual claim in the exact format <code>[source filename, page N, chunk M]</code>.</li>
+    <li>Cite a chunk only when its text directly supports the sentence; when the answer combines several chunks, cite each one.</li>
+    <li>If the chunks do not contain the answer, reply with the refusal sentence.</li>
+    <li>Never invent facts, sources, page numbers or chunk ids.</li>
+    <li>Keep the answer clear for a beginner.</li>
+  </ul>
+
+  <h3>8.2 Citation verification</h3>
+  <p>A model can still produce a citation that looks right but points to a chunk it was never shown. Athenix does not trust the model on this:</p>
+  <div class="step"><div class="num">1</div><p>Code extracts every citation from the answer and normalises it (file name, page, chunk number).</p></div>
+  <div class="step"><div class="num">2</div><p>It builds the set of allowed citations from the chunks that were actually retrieved.</p></div>
+  <div class="step"><div class="num">3</div><p>If every citation is allowed, the answer is accepted.</p></div>
+  <div class="step"><div class="num">4</div><p>If not, the model gets one repair request listing the allowed citations, and must rewrite the answer using only those.</p></div>
+  <div class="step"><div class="num">5</div><p>If the repaired answer still cites anything outside the allowed set, the tutor declines instead of showing it.</p></div>
+
+  <h3>8.3 What the student sees</h3>
+  <p>The service resolves each accepted citation back to its chunk and returns the chunk’s text with a <code>verified</code> flag. The app shows a check mark on verified citations and lets the student expand the evidence. A citation that cannot be matched is shown without a check mark and styled differently, so the student is never misled.</p>
+  <pre>Answer:   Price elasticity measures how strongly demand responds to a change
+          in price [lecture3.pdf, page 12, chunk 4].
+Citation: lecture3.pdf, p. 12 · chunk 4   ✓ verified   ▸ Evidence</pre>
+  <p style="font-size:9pt;color:#4A5A55;font-style:italic">Illustrative example of the format, not real output.</p>
+</section>
+
+<!-- ================= 9 ================= -->
+<section>
+  <h2>9. Refusals: saying “I don’t know”</h2>
+  <p class="lead">Declining a question is a feature, not a failure. A tutor that guesses teaches students wrong things.</p>
+
+  <div class="callout dark"><strong>The refusal sentence:</strong> “The answer is not found in the uploaded documents.”</div>
+
+  <h3>When the tutor declines</h3>
+  <ul>
+    <li>The grader decides <em>stop</em>: the materials are unrelated to the question, or three attempts found no good evidence.</li>
+    <li>The answer model itself finds the chunks do not contain the answer.</li>
+    <li>The answer’s citations fail verification even after one repair.</li>
+    <li>No documents have been indexed yet.</li>
+  </ul>
+
+  <h3>Why one fixed sentence</h3>
+  <p>Using exactly the same sentence every time has two benefits. Students learn to recognise it instantly, and the app marks it with “Not covered by the course materials”. And refusals become measurable: the evaluation can count correct refusals and false refusals exactly, instead of judging free-form text.</p>
+
+  <h3>Two kinds of mistakes</h3>
+  <table>
+    <tr><th style="width:22%">Mistake</th><th>What it means</th><th style="width:34%">How the design limits it</th></tr>
+    <tr><td><strong>Hallucination</strong></td><td>The tutor answers a question the materials do not support.</td><td>Evidence grader, strict answer prompt, citation verification.</td></tr>
+    <tr><td><strong>False refusal</strong></td><td>The tutor declines although the answer is in the materials.</td><td>Hybrid retrieval, up to three attempts with rewritten queries, grader told not to demand extra detail.</td></tr>
+  </table>
+  <p>The two pull in opposite directions: a stricter grader means fewer hallucinations but more false refusals. Athenix leans towards refusing, because for a tutor a wrong answer does more harm than an honest gap. The evaluation in section 15 measures both so the balance can be checked on real data.</p>
+</section>
+
+<!-- ================= 10 ================= -->
+<section>
+  <h2>10. Quiz mode</h2>
+  <p class="lead">Quizzes use the same retrieval and the same grounding rules as answers, so they test what the course actually teaches.</p>
+
+  <h3>Generating a question</h3>
+  <p>The student may type a topic. The service retrieves chunks for that topic, or for a general query about key concepts and definitions when the topic is empty. The model must write one clear, beginner-friendly question and an expected answer, both supported by those chunks and nothing else, returned as JSON. The source chunks are kept with the question.</p>
+
+  <h3>Grading an answer</h3>
+  <p>The student’s answer is graded against the same source chunks, not against the model’s general knowledge. The grader returns:</p>
+  <table>
+    <tr><th style="width:24%">Field</th><th>Meaning</th></tr>
+    <tr><td><code>score</code></td><td>0–100</td></tr>
+    <tr><td><code>is_correct</code></td><td>Whether the answer is acceptable</td></tr>
+    <tr><td><code>feedback</code></td><td>What was right, what was missing or wrong</td></tr>
+    <tr><td><code>ideal_answer</code></td><td>A model answer drawn from the sources</td></tr>
+    <tr><td><code>citation</code></td><td>The source the question was based on, in <code>[source, page X, chunk Y]</code> form</td></tr>
+  </table>
+  <p>If the source chunks do not actually support the question, the grader must say so in the feedback rather than grade from outside knowledge.</p>
+</section>
+
+<!-- ================= 11 ================= -->
+<section>
+  <h2>11. The whiteboard and voice professor</h2>
+  <p class="lead">The whiteboard turns answers into something a student can see and work with.</p>
+
+  <h3>The board</h3>
+  <p>A full drawing canvas built on tldraw. Students and the professor share it: they can write, draw, place PDFs and images, and add code cells. Study sessions, including the board, are saved on the server so a student can return to one.</p>
+
+  <h3>Citations on the board</h3>
+  <p>When a student clicks a citation in the Ask tab, and the cited PDF has been placed on the board, the board jumps to the cited page. The student reads the source in context instead of trusting a snippet.</p>
+
+  <h3>The voice professor</h3>
+  <p>With an OpenAI key configured, the student can talk to a professor in real time. The professor acts through tools, and three of them connect it to the grounded pipeline:</p>
+  <table>
+    <tr><th style="width:32%">Course tool</th><th>What it does</th></tr>
+    <tr><td><code>ask_course_knowledge</code></td><td>Sends a question through the full agent pipeline and returns the answer, citations and refusal flag. The professor must use it for every course fact.</td></tr>
+    <tr><td><code>list_course_documents</code></td><td>Lists the documents in the knowledge base.</td></tr>
+    <tr><td><code>show_course_source</code></td><td>Opens a page cited by <code>ask_course_knowledge</code> on the board.</td></tr>
+  </table>
+  <p>The professor is instructed to state course facts only from <code>ask_course_knowledge</code> results, to mention the source, and to tell the student plainly when the tool declines, instead of filling the gap from general knowledge.</p>
+  <p>Its other tools work on the board: reading what is on it, searching and showing PDF pages, drawing visual explanations and learning traces, mapping common misconceptions, pointing at objects, creating and running Python or JavaScript code cells, generating images, and tidying the board.</p>
+  <div class="callout">The voice professor needs an OpenAI key because it uses OpenAI’s real-time voice service. The grounded pipeline, the Course panel and the board work without it.</div>
+</section>
+
+<!-- ================= 12 ================= -->
+<section>
+  <h2>12. System architecture and hosting</h2>
+  <p class="lead">Two services: a web app the student uses, and a RAG service that does the retrieval and reasoning.</p>
+
+  <figure>
+    <svg viewBox="0 0 700 190" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Arial, sans-serif">
+      <defs><marker id="c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4A5A55"/></marker></defs>
+      <rect x="5" y="15" width="150" height="160" rx="10" fill="#EEF3F0"/>
+      <text x="80" y="42" text-anchor="middle" font-weight="700" font-size="14" fill="#1F3B33">Browser</text>
+      <text x="80" y="66" text-anchor="middle" font-size="11.5" fill="#1B2B27">Whiteboard (tldraw)</text>
+      <text x="80" y="84" text-anchor="middle" font-size="11.5" fill="#1B2B27">Course panel</text>
+      <text x="80" y="102" text-anchor="middle" font-size="11.5" fill="#1B2B27">Voice professor</text>
+      <rect x="185" y="15" width="160" height="160" rx="10" fill="#EEF3F0"/>
+      <text x="265" y="42" text-anchor="middle" font-weight="700" font-size="14" fill="#1F3B33">Web app server</text>
+      <text x="265" y="66" text-anchor="middle" font-size="11.5" fill="#1B2B27">Next.js</text>
+      <text x="265" y="84" text-anchor="middle" font-size="11.5" fill="#1B2B27">RAG proxy (allow-list)</text>
+      <text x="265" y="102" text-anchor="middle" font-size="11.5" fill="#1B2B27">adds secret token</text>
+      <text x="265" y="120" text-anchor="middle" font-size="11.5" fill="#1B2B27">session storage</text>
+      <text x="265" y="160" text-anchor="middle" font-size="11" font-style="italic" fill="#4A5A55">Vercel</text>
+      <rect x="375" y="15" width="170" height="160" rx="10" fill="#1F3B33"/>
+      <text x="460" y="42" text-anchor="middle" font-weight="700" font-size="14" fill="#fff">RAG service</text>
+      <text x="460" y="66" text-anchor="middle" font-size="11.5" fill="#CFE3DA">FastAPI (Python)</text>
+      <text x="460" y="84" text-anchor="middle" font-size="11.5" fill="#CFE3DA">LangGraph agent</text>
+      <text x="460" y="102" text-anchor="middle" font-size="11.5" fill="#CFE3DA">ChromaDB + BM25</text>
+      <text x="460" y="120" text-anchor="middle" font-size="11.5" fill="#CFE3DA">quiz generation</text>
+      <text x="460" y="160" text-anchor="middle" font-size="11" font-style="italic" fill="#F2C27B">Docker on Render</text>
+      <rect x="575" y="15" width="120" height="160" rx="10" fill="#EEF3F0"/>
+      <text x="635" y="42" text-anchor="middle" font-weight="700" font-size="14" fill="#1F3B33">Gemini API</text>
+      <text x="635" y="66" text-anchor="middle" font-size="11.5" fill="#1B2B27">3.5 Flash-Lite</text>
+      <text x="635" y="84" text-anchor="middle" font-size="11.5" fill="#1B2B27">embedding-001</text>
+      <text x="635" y="160" text-anchor="middle" font-size="11" font-style="italic" fill="#4A5A55">Google</text>
+      <g stroke="#4A5A55" stroke-width="1.8"><line x1="155" y1="95" x2="183" y2="95" marker-end="url(#c)"/><line x1="345" y1="95" x2="373" y2="95" marker-end="url(#c)"/><line x1="545" y1="95" x2="573" y2="95" marker-end="url(#c)"/></g>
+    </svg>
+    <figcaption>Figure 2. The browser never talks to the RAG service or the model provider directly.</figcaption>
+  </figure>
+
+  <h3>12.1 The web app</h3>
+  <p>A Next.js application. It serves the whiteboard and Course panel, stores study sessions in a small SQLite database, and contains a proxy route for the RAG service. The proxy forwards only a fixed list of routes and methods (health, list/upload/delete documents, ask, quiz, grade), adds the shared secret token, and passes the response back. Anything else is rejected before it leaves the server.</p>
+
+  <h3>12.2 The RAG service</h3>
+  <p>A FastAPI application in Python, packaged as a Docker image. It owns the whole pipeline: ingestion, the vector store, BM25, the LangGraph agent and quizzes. Long-running work (indexing, answering) runs in a worker thread so the server stays responsive. At start-up it indexes the course folder in the background.</p>
+
+  <h3>12.3 Hosting</h3>
+  <table>
+    <tr><th style="width:22%">Part</th><th style="width:26%">Platform</th><th>Notes</th></tr>
+    <tr><td>Web app</td><td>Vercel</td><td>Built from the project’s <code>frontend</code> folder; redeploys on every push to the main branch. Live at ragtutor.vercel.app.</td></tr>
+    <tr><td>RAG service</td><td>Render (Docker, free plan, Singapore region)</td><td>Sleeps after a period without traffic; the first request then takes about 30–60 seconds while it wakes. The local disk is temporary, so the index is rebuilt from the course folder after a restart.</td></tr>
+    <tr><td>Language model</td><td>Google Gemini API</td><td>Reached through Gemini’s OpenAI-compatible endpoint, so the same client code can also use OpenAI models.</td></tr>
+  </table>
+
+  <h3>12.4 Choice of model provider</h3>
+  <p>The service picks the provider from the keys it has: OpenAI when <code>OPENAI_API_KEY</code> is set, otherwise Gemini when <code>GEMINI_API_KEY</code> is set. With OpenAI it defaults to <code>gpt-4o-mini</code> and <code>text-embedding-3-small</code>. Models can be overridden with environment variables. Changing the embedding model requires re-indexing, because vectors from different models cannot be compared.</p>
+</section>
+
+<!-- ================= 13 ================= -->
+<section>
+  <h2>13. API reference</h2>
+  <p class="lead">Routes of the RAG service. The web app reaches them through <code>/api/rag/…</code>.</p>
+  <table>
+    <tr><th style="width:12%">Method</th><th style="width:25%">Route</th><th>Purpose and response</th></tr>
+    <tr><td>GET</td><td><code>/health</code></td><td>Service status: whether a model key is configured, the provider, chat and embedding model names, and the state of course-folder indexing.</td></tr>
+    <tr><td>GET</td><td><code>/documents</code></td><td>List indexed documents with file name, fingerprint and time indexed.</td></tr>
+    <tr><td>POST</td><td><code>/documents</code></td><td>Upload one or more files (multipart). Returns a per-file result: indexed, skipped as duplicate, rejected (type or size) or error, with the number of chunks.</td></tr>
+    <tr><td>DELETE</td><td><code>/documents/{filename}</code></td><td>Remove a document’s chunks and uploaded file; returns how many chunks were removed.</td></tr>
+    <tr><td>POST</td><td><code>/ask</code></td><td>Body <code>{"question": "…"}</code>, up to 2,000 characters. Returns <code>answer</code>, <code>refused</code>, <code>citations</code> (source, page, chunk id, text, verified) and <code>trace</code>.</td></tr>
+    <tr><td>POST</td><td><code>/quiz</code></td><td>Body <code>{"topic": "…"}</code>, optional. Returns a question, expected answer and source chunks.</td></tr>
+    <tr><td>POST</td><td><code>/quiz/grade</code></td><td>Body with the question, the student’s answer and the source chunks. Returns score, is_correct, feedback, ideal_answer and citation.</td></tr>
+  </table>
+  <p>Every route requires the <code>X-RAG-Token</code> header when the service has a token configured; requests without the correct token get <code>401</code>. Routes that need the model return <code>503</code> when no model key is configured.</p>
+
+  <h3>Example response from <code>/ask</code></h3>
+  <pre>{
+  "answer": "… [lecture3.pdf, page 12, chunk 4]",
+  "refused": false,
+  "citations": [
+    { "source": "lecture3.pdf", "page": "12", "chunk_id": 4,
+      "text": "…passage text…", "verified": true }
+  ],
+  "trace": [
+    { "attempt": 1, "query": "…", "decision": "answer", "reason": "…",
+      "retrieved": [ { "source": "lecture3.pdf", "page": "12",
+                       "matched_by": ["semantic", "keyword"] } ] }
+  ]
+}</pre>
+  <p style="font-size:9pt;color:#4A5A55;font-style:italic">Shape of the response with values shortened; not real output.</p>
+</section>
+
+<!-- ================= 14 ================= -->
+<section>
+  <h2>14. Configuration</h2>
+  <table>
+    <tr><th style="width:27%">Variable</th><th style="width:14%">Where</th><th>Purpose</th></tr>
+    <tr><td><code>GEMINI_API_KEY</code></td><td>RAG service</td><td>Use Gemini for answering, grading, quizzes and embeddings</td></tr>
+    <tr><td><code>OPENAI_API_KEY</code></td><td>both</td><td>Use OpenAI models instead (service); enables the voice professor (web app)</td></tr>
+    <tr><td><code>RAG_CHAT_MODEL</code></td><td>RAG service</td><td>Override the chat model</td></tr>
+    <tr><td><code>RAG_EMBEDDING_MODEL</code></td><td>RAG service</td><td>Override the embedding model; re-index afterwards</td></tr>
+    <tr><td><code>RAG_HYBRID</code></td><td>RAG service</td><td><code>0</code> turns off keyword search (default <code>1</code>)</td></tr>
+    <tr><td><code>RAG_SEED_DIR</code></td><td>RAG service</td><td>Course folder indexed at start-up</td></tr>
+    <tr><td><code>RAG_DATA_DIR</code></td><td>RAG service</td><td>Where the vector store and uploads are kept</td></tr>
+    <tr><td><code>RAG_API_TOKEN</code></td><td>both</td><td>Shared secret between the web app and the service</td></tr>
+    <tr><td><code>RAG_API_URL</code></td><td>web app</td><td>Address of the RAG service</td></tr>
+    <tr><td><code>SITE_PASSWORD</code></td><td>web app</td><td>Optional password for the whole site</td></tr>
+    <tr><td><code>TRACE_DATABASE_PATH</code></td><td>web app</td><td>Location of the session database</td></tr>
+  </table>
+
+  <h3>Running it locally</h3>
+  <pre># RAG service (terminal 1)
+cd backend
+python -m venv .venv &amp;&amp; .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn api:app --port 8000
+
+# Web app (terminal 2)
+cd frontend
+npm install
+npm run dev            # then open http://localhost:3000</pre>
+</section>
+
+<!-- ================= 15 ================= -->
+<section>
+  <h2>15. Testing and evaluation</h2>
+  <p class="lead">Two levels: automated tests that check each component in isolation, and an evaluation that measures the whole pipeline on the real dataset.</p>
+
+  <h3>15.1 Automated tests</h3>
+  <p>17 tests in 5 files run with <code>python -m pytest -q</code> from the <code>backend</code> folder. They replace the language model with fixed stand-ins, so they are fast, free and repeatable.</p>
+  <table>
+    <tr><th style="width:26%">File</th><th>What it checks</th></tr>
+    <tr><td><code>test_chunking.py</code></td><td>File, page and chunk metadata are kept; empty text is skipped; invalid overlap settings are rejected</td></tr>
+    <tr><td><code>test_hybrid.py</code></td><td>Tokenising and stop-words, BM25 ranking, Reciprocal Rank Fusion, merging without duplicates</td></tr>
+    <tr><td><code>test_service.py</code></td><td>Citations are marked verified only when retrieved; refusals are reported; citations without page numbers (DOCX) still match</td></tr>
+    <tr><td><code>test_api.py</code></td><td>The token check, open access when no token is set, course-folder indexing</td></tr>
+    <tr><td><code>test_llm.py</code></td><td>Provider, endpoint and model selection from environment variables</td></tr>
+  </table>
+
+  <h3>15.2 Pipeline evaluation</h3>
+  <p>The evaluation script runs a labelled question set through the real pipeline and scores every answer. Each line of the question file holds the question, whether the materials can answer it, and optionally the expected source file, pages and keywords. The set must include questions the materials do <strong>not</strong> answer, to test refusals.</p>
+  <pre>cd backend
+python -m eval.run_eval eval/questions.jsonl          # hybrid retrieval
+set RAG_HYBRID=0 &amp;&amp; python -m eval.run_eval eval/questions.jsonl   # semantic only</pre>
+  <p>Results are written to <code>eval/results/</code> as CSV and JSON, one row per question plus a summary.</p>
+
+  <table>
+    <tr><th style="width:26%">Metric</th><th>Definition</th><th style="width:15%">Hybrid</th><th style="width:15%">Semantic only</th></tr>
+    <tr><td>Correct refusals</td><td>Share of unanswerable questions the tutor declined</td><td class="fill">from run</td><td class="fill">from run</td></tr>
+    <tr><td>False refusals</td><td>Share of answerable questions the tutor declined</td><td class="fill">from run</td><td class="fill">from run</td></tr>
+    <tr><td>Retrieval hit rate</td><td>Expected page among the retrieved chunks</td><td class="fill">from run</td><td class="fill">from run</td></tr>
+    <tr><td>Citation hit rate</td><td>Expected page among the answer’s citations</td><td class="fill">from run</td><td class="fill">from run</td></tr>
+    <tr><td>Unverified citations</td><td>Citations that do not match a retrieved chunk</td><td class="fill">from run</td><td class="fill">from run</td></tr>
+  </table>
+  <p>Two columns in the results are filled in by hand after reading each answer: <code>manual_correct</code> (is the answer actually right?) and <code>error_category</code> (section 16). Automatic metrics show whether the right page was found and cited; only a human check shows whether the answer is correct.</p>
+</section>
+
+<!-- ================= 16 ================= -->
+<section>
+  <h2>16. Error analysis</h2>
+  <p class="lead">Every wrong or unhelpful response is labelled with the pipeline stage where it went wrong. The trace makes this possible: it shows what was retrieved and why the grader decided what it did.</p>
+
+  <table>
+    <tr><th style="width:16%">Category</th><th style="width:24%">Symptom</th><th style="width:26%">Where to look in the trace</th><th>Possible fix</th></tr>
+    <tr><td><strong>Retrieval miss</strong></td><td>The right page never appears among the retrieved chunks</td><td>All attempts: is the expected page missing from every list?</td><td>Better rewrites, smaller chunks, a reranker, more chunks per attempt</td></tr>
+    <tr><td><strong>Wrong citation</strong></td><td>Correct answer, but cites the wrong page or chunk</td><td>Was the right chunk retrieved alongside similar ones?</td><td>Stricter citation rules; cite every supporting chunk</td></tr>
+    <tr><td><strong>Hallucination</strong></td><td>A claim no retrieved chunk supports</td><td>Compare each sentence with the evidence text</td><td>Tighter prompt; claim-level checking</td></tr>
+    <tr><td><strong>False refusal</strong></td><td>Declined although the answer is in the materials</td><td>Was the evidence retrieved but judged weak by the grader?</td><td>Adjust grader rules; better rewrites</td></tr>
+    <tr><td><strong>Extraction issue</strong></td><td>Text missing or garbled in the stored chunk</td><td>Read the evidence text itself</td><td>OCR for scans; better table and equation handling</td></tr>
+  </table>
+
+  <h3>Results</h3>
+  <table>
+    <tr><th>Category</th><th style="width:20%">Count</th><th>Example question (from the run)</th></tr>
+    <tr><td>Retrieval miss</td><td class="fill">from run</td><td class="fill">from run</td></tr>
+    <tr><td>Wrong citation</td><td class="fill">from run</td><td class="fill">from run</td></tr>
+    <tr><td>Hallucination</td><td class="fill">from run</td><td class="fill">from run</td></tr>
+    <tr><td>False refusal</td><td class="fill">from run</td><td class="fill">from run</td></tr>
+    <tr><td>Extraction issue</td><td class="fill">from run</td><td class="fill">from run</td></tr>
+  </table>
+
+  <h3>How to write up one error</h3>
+  <ol>
+    <li>Quote the question and the tutor’s response.</li>
+    <li>From the trace: list the queries tried, the grader’s decisions and the chunks retrieved.</li>
+    <li>Name the category and the stage that failed.</li>
+    <li>Propose a fix and, where possible, rerun the question with the fix to show its effect.</li>
+  </ol>
+</section>
+
+<!-- ================= 17 ================= -->
+<section>
+  <h2>17. Security and privacy</h2>
+  <ul>
+    <li><strong>Keys stay on servers.</strong> Model API keys live only in the hosting platforms’ environment settings. The browser never receives them.</li>
+    <li><strong>Locked RAG service.</strong> The service rejects any request without the shared secret token, compared in constant time. Only the web app’s proxy knows the token.</li>
+    <li><strong>Allow-listed proxy.</strong> The proxy forwards only the known routes and methods, so the browser cannot reach anything else on the service.</li>
+    <li><strong>Input limits.</strong> Questions are limited to 2,000 characters, quiz answers to 4,000, and uploads to supported file types and 50 MB.</li>
+    <li><strong>Optional site password.</strong> Setting <code>SITE_PASSWORD</code> puts the whole site behind a password, which stops strangers from using up the model quota.</li>
+    <li><strong>What leaves the system.</strong> Questions and document passages are sent to the model provider to produce answers and embeddings. Course materials should not contain personal data that may not be shared with that provider.</li>
+  </ul>
+</section>
+
+<!-- ================= 18 ================= -->
+<section>
+  <h2>18. Limitations and future work</h2>
+  <div class="grid2">
+    <div class="card"><span class="tag">Limitations</span>
+      <ul style="margin:4pt 0 0; font-size:10pt">
+        <li>Scanned PDFs have no extractable text and need OCR; tables and equations extract poorly.</li>
+        <li>Word, text and Markdown files have no page numbers, so their citations give only the chunk.</li>
+        <li>On the free hosting plan the disk is temporary: uploaded files are lost on restart, while course-folder files are re-indexed.</li>
+        <li>The free RAG service sleeps when idle; the first request after a pause is slow.</li>
+        <li>The grader is itself a language model and can misjudge evidence.</li>
+        <li>Each question is answered on its own; follow-up questions do not use earlier turns.</li>
+        <li>The voice professor needs a separate OpenAI key.</li>
+      </ul></div>
+    <div class="card"><span class="tag">Future work</span>
+      <ul style="margin:4pt 0 0; font-size:10pt">
+        <li>Persistent storage so uploads survive restarts.</li>
+        <li>A reranking model after hybrid retrieval.</li>
+        <li>OCR and table-aware extraction.</li>
+        <li>Conversation memory for follow-up questions, with retrieval still grounded.</li>
+        <li>Claim-by-claim verification of answers, not only of citations.</li>
+        <li>A larger evaluation set with results per topic and question type.</li>
+        <li>Student accounts and progress tracking from quiz scores.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ================= 19 ================= -->
+<section>
+  <h2>19. Glossary</h2>
+  <table>
+    <tr><th style="width:27%">Term</th><th>Meaning</th></tr>
+    <tr><td>RAG</td><td>Retrieval-augmented generation: retrieving relevant passages first and having a language model answer from them</td></tr>
+    <tr><td>Agentic RAG</td><td>RAG in which the system decides what to do next, here whether to answer, search again or stop</td></tr>
+    <tr><td>Chunk</td><td>A piece of a document (here up to 3,000 characters) that is indexed and retrieved as a unit</td></tr>
+    <tr><td>Embedding</td><td>A list of numbers representing a text’s meaning; similar texts have nearby embeddings</td></tr>
+    <tr><td>Vector database</td><td>A store that finds the embeddings closest to a query; here ChromaDB</td></tr>
+    <tr><td>BM25</td><td>A keyword ranking function that rewards matching rare words and adjusts for text length</td></tr>
+    <tr><td>Reciprocal Rank Fusion</td><td>A way to merge ranked lists using only ranks: score = Σ 1 / (60 + rank)</td></tr>
+    <tr><td>Evidence grader</td><td>The step that decides whether retrieved chunks are enough to answer</td></tr>
+    <tr><td>Query rewriting</td><td>Rephrasing the search query to match the documents’ wording while keeping the question’s intent</td></tr>
+    <tr><td>Grounding</td><td>Restricting answers to facts supported by the retrieved passages</td></tr>
+    <tr><td>Hallucination</td><td>A generated claim that the sources do not support</td></tr>
+    <tr><td>False refusal</td><td>Declining a question the sources can answer</td></tr>
+    <tr><td>Trace</td><td>The record of each attempt: query, decision, reason and retrieved chunks</td></tr>
+    <tr><td>LangGraph</td><td>A library for building language-model workflows as state machines</td></tr>
+    <tr><td>FastAPI / Next.js</td><td>The web frameworks used for the RAG service and the web app</td></tr>
+  </table>
+</section>
+
+</body>
+</html>
