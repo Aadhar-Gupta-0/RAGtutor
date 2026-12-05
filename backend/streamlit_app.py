@@ -297,8 +297,10 @@ def _show_retrieved_chunk(index, chunk, evidence_text=None):
 
     if evidence_text:
         st.markdown("**Relevant chunk**")
+        # Textbook headings inside a passage stay small (bold), not page-sized.
+        excerpt = re.sub(r"^#{1,6} +(.+)$", r"**\1**", text, flags=re.M)
         st.markdown(
-            _highlight_relevant_excerpt(text, evidence_text),
+            _highlight_relevant_excerpt(excerpt, evidence_text),
             unsafe_allow_html=True,
         )
     else:
