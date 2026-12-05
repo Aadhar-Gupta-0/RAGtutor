@@ -25,7 +25,9 @@ DEFAULTS = {
     # Stable models recommended in Google's model list as of Dec 2026; override with env vars.
     "gemini": {"chat": "gemini-3.5-flash-lite", "embedding": "gemini-embedding-001"},
     # Groq serves open-weight chat models only; embeddings run locally.
-    "groq": {"chat": "llama-3.3-70b-versatile", "embedding": "nomic-embed-text-v1.5"},
+    # gpt-oss-120b is Groq's strongest model on the free developer plan (Dec 2026);
+    # llama-3.3-70b-versatile moved to Enterprise-only and now returns 404.
+    "groq": {"chat": "openai/gpt-oss-120b", "embedding": "nomic-embed-text-v1.5"},
 }
 
 
