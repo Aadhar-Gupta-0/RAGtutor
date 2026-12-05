@@ -137,6 +137,27 @@ def _pretty_source(source):
     return f"Precalculus 2e, §{match.group(1)} {match.group(2).replace('-', ' ')}"
 
 
+_CITATION = re.compile(r"\[(?P<source>[^\[\]]*?),\s*page\s*(?P<page>[^,\]]*?),\s*chunk\s*(?P<chunk>\d+)\]")
+
+
+def _display_answer(text):
+    """Readable answer: short citations and headings no bigger than the page's own.
+
+    [Precalculus2e_8.2_Law-of-Cosines.md, page None, chunk 5] -> [§8.2, passage 5].
+    Only the display changes; citation checking uses the raw answer.
+    """
+
+    def short(match):
+        section = re.match(r"Precalculus2e_(\d+\.\d+)_", match.group("source").strip())
+        name = f"§{section.group(1)}" if section else match.group("source").strip()
+        page = match.group("page").strip()
+        page_part = f", p. {page}" if page and page.lower() not in ("none", "n/a", "null") else ""
+        return f"[{name}{page_part}, passage {match.group('chunk')}]"
+
+    text = _CITATION.sub(short, text)
+    return re.sub(r"^#{1,3} ", "#### ", text, flags=re.M)
+
+
 def _format_page(page):
     """Show missing page numbers in a friendly way."""
     return page or "N/A"
@@ -533,7 +554,7 @@ def _show_ask_questions_tab():
             st.caption(f"Reason: {result['trace'][-1].get('reason') or 'not enough supporting evidence.'}")
     else:
         st.subheader("Answer")
-        st.markdown(result["answer"])
+        st.markdown(_display_answer(result["answer"]))
         _show_cited_chunks(
             _find_cited_chunks_in_trace(result["answer"], result["trace"]),
             result["answer"],
