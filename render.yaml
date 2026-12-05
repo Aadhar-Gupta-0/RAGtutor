@@ -18,8 +18,9 @@ services:
         generateValue: true # random secret; the frontend reads the same value below
       - key: RAG_SEED_DIR
         value: course_data # files committed in backend/course_data are indexed at startup
-      - key: RAG_CHAT_MODEL
-        value: gpt-4o-mini
+      # Set OPENAI_API_KEY, or leave it empty and set GEMINI_API_KEY instead (models then default to Gemini).
+      - key: GEMINI_API_KEY
+        sync: false
     # Free instances lose the index on restart; course_data rebuilds it. To keep
     # uploads made in the app, switch to a paid plan and uncomment this disk:
     # disk:

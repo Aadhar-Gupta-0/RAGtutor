@@ -21,7 +21,7 @@ from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile  #
 from fastapi.concurrency import run_in_threadpool  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
-from rag import service  # noqa: E402
+from rag import llm, service  # noqa: E402
 from rag.config import UPLOAD_DIR, get_openai_api_key  # noqa: E402
 from rag.ingest import SUPPORTED_EXTENSIONS  # noqa: E402
 from rag.quiz import generate_quiz_question, grade_quiz_answer  # noqa: E402
@@ -86,7 +86,7 @@ class GradeRequest(BaseModel):
 def _require_key() -> str:
     key = get_openai_api_key()
     if not key:
-        raise HTTPException(503, "OPENAI_API_KEY is not set for the backend (backend/.env).")
+        raise HTTPException(503, "No API key: set GEMINI_API_KEY or OPENAI_API_KEY for the backend.")
     return key
 
 
@@ -94,7 +94,11 @@ def _require_key() -> str:
 def health() -> dict[str, Any]:
     return {
         "ok": True,
-        "openai_key_configured": bool(get_openai_api_key()),
+        "openai_key_configured": bool(get_openai_api_key()),  # kept for older frontends
+        "key_configured": bool(get_openai_api_key()),
+        "provider": llm.provider(),
+        "chat_model": llm.chat_model_name(),
+        "embedding_model": llm.embedding_model_name(),
         "seed": {"state": seed_status["state"], "files": len(seed_status["results"])},
     }
 

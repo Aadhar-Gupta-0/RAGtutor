@@ -13,7 +13,7 @@ The website is password-protected, and the API only answers the website. That wa
 
 1. **Course files.** Put the PDFs the tutor should know in `backend/course_data/`, for example OpenStax chapters. Commit and push them. The API indexes them every time it starts.
    - Keep the total under about 100 MB. Commit only material you're allowed to share. OpenStax is CC BY 4.0, which allows sharing with attribution.
-2. **OpenAI API key** with billing turned on. Indexing a full textbook with `text-embedding-3-small` usually costs a few cents. Check the actual charges on your OpenAI usage page.
+2. **An API key.** OpenAI makes everything work. A **Gemini** key works for the backend (Q&A, quiz, citations) but not the voice professor; set `GEMINI_API_KEY` on the API and leave `OPENAI_API_KEY` empty everywhere. For OpenAI, billing must be on. Indexing a full textbook with `text-embedding-3-small` usually costs a few cents. Check the actual charges on your OpenAI usage page.
 3. **tldraw license key** (free trial) from https://tldraw.dev. Without it, the production whiteboard shows a license warning.
 4. **A site password** that you'll share with your professor and group.
 

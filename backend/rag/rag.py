@@ -4,17 +4,15 @@ This file exposes both the simple answer helper and the higher-level agentic
 RAG entry point used by the Streamlit app.
 """
 
-import os
 import re
 from typing import Any
 
-from langchain_openai import ChatOpenAI
+from rag.llm import make_chat_model
 
 from rag.config import get_openai_api_key
 from rag.prompts import ANSWER_PROMPT, ANSWER_REPAIR_PROMPT
 
 
-CHAT_MODEL = os.getenv("RAG_CHAT_MODEL", "gpt-4o-mini")
 
 
 def answer_question(
@@ -34,7 +32,7 @@ def answer_question(
     context = _format_chunks_for_context(retrieved_chunks)
     prompt = ANSWER_PROMPT.format(question=question, context=context)
 
-    llm = ChatOpenAI(model=CHAT_MODEL, temperature=0, api_key=api_key)
+    llm = make_chat_model(api_key)
     response = llm.invoke(prompt)
     answer = str(response.content)
 

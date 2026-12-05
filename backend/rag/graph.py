@@ -6,10 +6,11 @@ If they are related but weak, the graph retries with a rewritten query.
 """
 
 import json
-import os
 from typing import Any
 
 from langchain_openai import ChatOpenAI
+
+from rag.llm import make_chat_model
 from langgraph.graph import END, StateGraph
 
 from rag.prompts import EVIDENCE_GRADER_PROMPT
@@ -20,7 +21,6 @@ from rag.config import get_openai_api_key
 
 
 MAX_ATTEMPTS = 3
-CHAT_MODEL = os.getenv("RAG_CHAT_MODEL", "gpt-4o-mini")
 NOT_FOUND_ANSWER = "The answer is not found in the uploaded documents."
 
 
@@ -197,7 +197,7 @@ def _get_chat_model(openai_api_key: str | None = None) -> ChatOpenAI:
     if not api_key:
         raise ValueError("OpenAI API key is missing. Add one in the sidebar first.")
 
-    return ChatOpenAI(model=CHAT_MODEL, temperature=0, api_key=api_key)
+    return make_chat_model(api_key)
 
 
 def _parse_grader_json(content: str) -> dict[str, str]:

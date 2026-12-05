@@ -46,7 +46,7 @@ flowchart LR
 
 ## Run it locally
 
-You need Python 3.11+, Node.js 22+ and an OpenAI API key.
+You need Python 3.11+, Node.js 22+ and an API key: **OpenAI** for everything, or **Google Gemini** for everything except the voice professor. With `GEMINI_API_KEY` set and no OpenAI key, the backend uses Gemini through Google's OpenAI-compatible endpoint, with `gemini-3.5-flash-lite` for answers and `gemini-embedding-001` for embeddings. Voice uses OpenAI's Realtime API and stays off without an OpenAI key.
 
 **1. Backend** (terminal 1):
 
@@ -99,8 +99,9 @@ Report only numbers that come from these runs.
 | Variable | Where | Default | Purpose |
 |---|---|---|---|
 | `OPENAI_API_KEY` | `backend/.env`, `frontend/.env.local` | — | Embeddings, grading and answers (backend); Realtime voice and visuals (frontend) |
-| `RAG_CHAT_MODEL` | backend | `gpt-4o-mini` | Model for grading, answering and quizzes |
-| `RAG_EMBEDDING_MODEL` | backend | `text-embedding-3-small` | Embedding model; re-index after changing it |
+| `GEMINI_API_KEY` | backend | — | Use Gemini instead of OpenAI for the RAG pipeline |
+| `RAG_CHAT_MODEL` | backend | `gpt-4o-mini` / `gemini-3.5-flash-lite` | Model for grading, answering and quizzes |
+| `RAG_EMBEDDING_MODEL` | backend | `text-embedding-3-small` / `gemini-embedding-001` | Embedding model; re-index after changing it |
 | `RAG_HYBRID` | backend | `1` | `0` turns off BM25 and uses semantic search only |
 | `RAG_API_URL` | frontend | `http://127.0.0.1:8000` | Where the Next.js proxy finds the backend |
 | `RAG_API_TOKEN` | both | — | Shared secret between frontend and backend (set it when hosting) |

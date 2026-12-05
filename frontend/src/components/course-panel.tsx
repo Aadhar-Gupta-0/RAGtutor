@@ -46,7 +46,7 @@ export function CoursePanel({
     if (!open) return;
     courseHealth()
       .then((health) =>
-        setStatus(health.openai_key_configured ? null : "Backend is running but OPENAI_API_KEY is not set."),
+        setStatus(health.openai_key_configured ? null : "The backend is running but has no API key (GEMINI_API_KEY or OPENAI_API_KEY)."),
       )
       .catch((error) => setStatus(errorText(error)));
   }, [open]);
