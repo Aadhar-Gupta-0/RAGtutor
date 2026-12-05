@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { Caveat, Fraunces, Inter } from "next/font/google";
 import "tldraw/tldraw.css";
 import "./globals.css";
+
+const serif = Fraunces({ subsets: ["latin"], variable: "--ax-serif", display: "swap" });
+const sans = Inter({ subsets: ["latin"], variable: "--ax-sans", display: "swap" });
+const hand = Caveat({ subsets: ["latin"], variable: "--ax-hand", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Athenix — Wisdom with receipts",
   description:
-    "Learn out loud with an AI professor that sees, draws, reads, and runs code on a shared whiteboard.",
+    "A course-grounded AI tutor: cited answers, a chalkboard professor, a study studio with spaced repetition, and a live voice tutor.",
 };
 
 export default function RootLayout({
@@ -14,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${hand.variable}`}>
       <body>{children}</body>
     </html>
   );

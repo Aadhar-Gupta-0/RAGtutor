@@ -1,13 +1,22 @@
 # Athenix
 
-**A voice-first whiteboard professor that only teaches what your course materials support.**
+**A course-grounded AI tutor: every answer, lesson and flashcard points at the passage it came from.**
 
-Athenix combines two projects:
+Load a course and Athenix runs four agents over it, all in the Next.js app (`frontend/`, deployed on Vercel) on top of one Python RAG backend (`backend/`, deployed on Render):
 
-- **Agentic RAG pipeline** (Python, `backend/`), from [vdeeplearning/agentic-rag-tutor](https://github.com/vdeeplearning/agentic-rag-tutor). It retrieves evidence, grades whether the evidence is enough, retries with a rewritten query, and answers with verified citations or declines.
-- **Trace whiteboard** (Next.js, `frontend/`), from [saintade/trace](https://github.com/saintade/trace). It provides a shared tldraw board, an OpenAI Realtime voice professor, visual explanations, PDF pages on the board and runnable code cells.
+| Module | Route | What it does |
+|---|---|---|
+| **Proof** | `/proof` | Ask a question; the LangGraph agent retrieves, grades the evidence, retries or declines, and answers with verified citations and a visible trace. |
+| **Board** | `/board` | A chalkboard professor. `POST /board/lesson` returns a lesson as JSON drawing steps (write, line, rect, ellipse, plot, erase, clear) with narration and passage citations; the browser draws and speaks it step by step. *Raise hand* sends the question plus what is on the board and splices the answer into the lesson. |
+| **Studio** | `/studio` | `POST /studio/generate` writes cited notes, flashcards or a quiz for a section or topic. Flashcards are scheduled with FSRS-4.5; quiz results and flashcard recall give a mastery score per section, a knowledge map, a wrong-answer log and weak spots that open on the Board. Study data stays in the browser (localStorage). |
+| **Live** | `/live` | The original voice professor on a shared tldraw whiteboard (OpenAI Realtime), which calls Proof for every course fact. |
 
-The voice professor calls the RAG pipeline for every course fact. A **Course** panel provides the same grounded Q&A as text, plus a quiz and a document library. PDFs dropped on the board are indexed into the knowledge base automatically, and clicking a citation opens the cited page on the board.
+Model output is checked in code before it reaches the student (`backend/rag/tutor.py`): board coordinates are clamped, plot expressions are whitelisted, citations must point at retrieved passages, and anything ungrounded becomes a decline.
+
+The two original projects it grew from:
+
+- **Agentic RAG pipeline** (`backend/`), from [vdeeplearning/agentic-rag-tutor](https://github.com/vdeeplearning/agentic-rag-tutor).
+- **Trace whiteboard** (`frontend/`, now the Live module), from [saintade/trace](https://github.com/saintade/trace).
 
 ## Architecture
 
@@ -125,6 +134,7 @@ Report only numbers that come from these runs.
 | `RAG_API_URL` | frontend | `http://127.0.0.1:8000` | Where the Next.js proxy finds the backend |
 | `RAG_API_TOKEN` | both | — | Shared secret between frontend and backend (set it when hosting) |
 | `SITE_PASSWORD` | frontend | — | Password-protects the whole site (set it when hosting) |
+| `ANTHROPIC_API_KEY` | backend | — | Use Claude Sonnet 5.5 for answers, lessons and study material (embeddings run in-app) |
 | `RAG_SEED_DIR` | backend | — | Folder of course files indexed at startup, e.g. `course_data` |
 | `RAG_DATA_DIR` | backend | `backend/data` | Where the index and uploads are stored |
 

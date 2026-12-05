@@ -14,6 +14,8 @@ const ALLOWED: Array<{ method: string; pattern: RegExp }> = [
   { method: "POST", pattern: /^ask$/ },
   { method: "POST", pattern: /^quiz$/ },
   { method: "POST", pattern: /^quiz\/grade$/ },
+  { method: "POST", pattern: /^board\/lesson$/ },
+  { method: "POST", pattern: /^studio\/generate$/ },
 ];
 
 type RouteContext = { params: Promise<{ path: string[] }> };
