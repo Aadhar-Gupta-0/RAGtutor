@@ -60,7 +60,7 @@ def _show_api_settings():
         os.environ["RAG_PROVIDER"] = chosen
 
         if os.getenv(PROVIDER_ENV[chosen], "").strip():
-            st.caption(f"{PROVIDER_LABELS[chosen]} key loaded from backend/.env.")
+            st.caption(f"{PROVIDER_LABELS[chosen]} key loaded from the app settings (Streamlit secrets or backend/.env).")
         else:
             entered_key = st.text_input(
                 f"{PROVIDER_LABELS[chosen]} API key",
