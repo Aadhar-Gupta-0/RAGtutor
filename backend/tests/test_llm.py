@@ -64,7 +64,7 @@ def test_anthropic_key_selects_claude_with_local_embeddings(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "groq-key")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "claude-key")
     assert llm.provider() == "anthropic"
-    assert llm.chat_model_name() == "claude-opus-5-5"
+    assert llm.chat_model_name() == "claude-sonnet-5-5"
     assert llm.embedding_backend() == "fastembed"
     assert get_openai_api_key() == "claude-key"
 
@@ -83,7 +83,7 @@ def test_claude_chat_sends_effort_and_returns_only_text(monkeypatch):
     assert isinstance(model, llm.ClaudeChat)
     monkeypatch.setattr(model._client.beta.messages, "create", fake_create)
     assert model.invoke("grade this").content == '{"decision": "answer"}'
-    assert calls["model"] == "claude-opus-5-5"
+    assert calls["model"] == "claude-sonnet-5-5"
     assert calls["output_config"] == {"effort": "medium"}
     assert calls["fallbacks"] == "default"
     assert "temperature" not in calls and "thinking" not in calls

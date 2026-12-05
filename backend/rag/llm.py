@@ -29,7 +29,7 @@ DEFAULTS = {
     # llama-3.3-70b-versatile moved to Enterprise-only and now returns 404.
     "groq": {"chat": "openai/gpt-oss-120b", "embedding": "nomic-embed-text-v1.5"},
     # Anthropic has no embedding model either; embeddings run locally.
-    "anthropic": {"chat": "claude-opus-5-5", "embedding": "nomic-embed-text-v1.5"},
+    "anthropic": {"chat": "claude-sonnet-5-5", "embedding": "nomic-embed-text-v1.5"},
 }
 
 
@@ -110,7 +110,7 @@ class ClaudeChat:
     """Claude through the official anthropic SDK, with the one method the pipeline uses.
 
     The pipeline only calls ``model.invoke(prompt)`` and reads ``.content``.
-    Claude Opus 5.5 always thinks (adaptive) and rejects temperature, so neither is
+    Claude Sonnet 5.5 thinks adaptively by default and rejects temperature, so neither is
     sent; effort is set explicitly. On a safety refusal the API re-runs the request
     on a fallback model (``fallbacks: "default"``).
     """
