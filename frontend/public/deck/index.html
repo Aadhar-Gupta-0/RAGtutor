@@ -6,7 +6,7 @@
 <title>Athenix: end-term presentation</title>
 <!--
   Athenix presentation deck. One self-contained page: open this file in a browser, no internet needed.
-  Keys: → or Space next slide · ← back · F full screen · O all slides · T timer
+  Keys: → or Space next slide · ← back · F full screen · O all slides · T timer · B demo video and back (on that slide: Space plays or pauses, drag the bar to move)
   Every number on these slides comes from a script in backend/eval or from dataset_manifest.json.
 -->
 <style>
@@ -108,13 +108,18 @@ h2 em, h1 em { color: var(--tone); font-style: normal; }
 .pair p { margin: 0; color: var(--soft); font-size: 23px; line-height: 1.45; } .pair b { display: block; margin-bottom: 6px; color: var(--ink); font-family: "Gabarito", sans-serif; font-size: 28px; font-weight: 650; letter-spacing: -.02em; }
 
 /* ------------------------------------------------------------ 3 dataset */
-.stats { display: grid; grid-template-columns: 1.15fr 1.5fr 1fr 1.25fr 1fr; gap: 16px; margin-top: 46px; }
-.stat { padding: 26px 26px 24px; border-radius: 26px; background: color-mix(in srgb, var(--c) 18%, var(--card)); }
-.stat b { display: block; font-family: "Gabarito", sans-serif; font-size: 78px; font-weight: 700; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--c); }
+.stats { display: grid; grid-template-columns: 1.15fr 1.5fr 1fr 1.25fr 1fr; gap: 16px; margin-top: 32px; }
+.stat { padding: 20px 24px 18px; border-radius: 26px; background: color-mix(in srgb, var(--c) 18%, var(--card)); }
+.stat b { display: block; font-family: "Gabarito", sans-serif; font-size: 68px; font-weight: 700; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--c); }
 .stat > span { display: block; margin-top: 10px; color: var(--soft); font-size: 20px; line-height: 1.3; }
 .chapters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
-.chapter { display: flex; align-items: center; gap: 16px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 22px; font-size: 21px; line-height: 1.25; }
+.chapter { display: flex; align-items: center; gap: 16px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 22px; font-size: 21px; line-height: 1.25; }
 .chapter b { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 16px; background: var(--c); color: #131316; font-family: "Gabarito", sans-serif; font-size: 28px; }
+.fixrow { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.fixrow > div { padding: 18px 24px 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); font-family: "Mono", monospace; font-size: 21px; line-height: 1.6; }
+.fixrow small { display: block; margin-bottom: 4px; font-family: "Plex", sans-serif; font-size: 16px; font-weight: 600; }
+.fixrow .is-bad small { color: var(--bad); } .fixrow .is-good small { color: var(--proof); }
+.fixrow .is-good .hole { background: color-mix(in srgb, var(--proof) 26%, transparent); color: var(--proof); box-shadow: inset 0 0 0 2px var(--proof); animation: none; }
 .note { margin: 30px 0 0; color: var(--soft); font-size: 24px; line-height: 1.45; max-width: 1250px; } .note b { color: var(--ink); }
 
 /* ------------------------------------------------------------ 4 the PDF problem */
@@ -154,7 +159,7 @@ h2 em, h1 em { color: var(--tone); font-style: normal; }
 .why p { margin: 0; color: var(--soft); font-size: 18px; line-height: 1.42; } .why p b { color: var(--ink); }
 
 /* ------------------------------------------------------------ 6 charts */
-.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; flex: 1; min-height: 0; margin-top: 40px; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; flex: 1; min-height: 0; margin-top: 26px; }
 .chart { display: flex; flex-direction: column; padding: 30px 34px 26px; }
 .chart h3 { margin: 0; font-family: "Gabarito", sans-serif; font-size: 30px; font-weight: 650; letter-spacing: -.02em; }
 .chart > p { margin: 6px 0 0; color: var(--muted); font-size: 18px; }
@@ -225,7 +230,7 @@ kbd { padding: 2px 9px; border: 1px solid var(--line-2); border-bottom-width: 3p
 .results .stat > span { font-size: 21px; }
 
 /* ------------------------------------------------------------ 11 errors */
-.errors { display: grid; grid-template-columns: 1.08fr 1fr; gap: 26px; flex: 1; min-height: 0; margin-top: 34px; }
+.errors { display: grid; grid-template-columns: 1.08fr 1fr; gap: 26px; flex: 1; min-height: 0; margin-top: 20px; }
 .ranks { padding: 22px 26px; font-size: 17.5px; }
 .ranks .head, .ranks .r { display: grid; grid-template-columns: 1fr 62px 62px 62px; gap: 10px; align-items: center; }
 .ranks .head { padding-bottom: 10px; color: var(--muted); font-family: "Mono", monospace; font-size: 13.5px; text-align: center; } .ranks .head span:first-child { text-align: left; }
@@ -233,14 +238,14 @@ kbd { padding: 2px 9px; border: 1px solid var(--line-2); border-bottom-width: 3p
 .ranks .r b { display: grid; place-items: center; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--proof) 26%, transparent); color: var(--proof); font-family: "Mono", monospace; font-size: 15px; }
 .ranks .r b.miss { background: color-mix(in srgb, var(--board) 24%, transparent); color: var(--board); } .ranks .r b.far { background: color-mix(in srgb, var(--bad) 26%, transparent); color: var(--bad); }
 .fixes { display: grid; gap: 10px; align-content: start; }
-.fix { padding: 14px 20px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); }
+.fix { padding: 12px 20px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); }
 .fix b { display: block; font-size: 19.5px; line-height: 1.3; } .fix span { display: block; margin-top: 5px; color: var(--proof); font-size: 18.5px; line-height: 1.35; } .fix span::before { content: "Fix: "; color: var(--muted); }
 
 /* ------------------------------------------------------------ 12 platform */
-.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; flex: 1; min-height: 0; margin-top: 40px; perspective: 1600px; }
+.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; flex: 1; min-height: 0; margin-top: 30px; perspective: 1600px; }
 .mode { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 28px; background: var(--card); border: 1px solid var(--line); transition: transform 500ms var(--ease), border-color 300ms ease; }
 .mode:hover { transform: translateY(-10px) rotateX(3deg); border-color: var(--c); }
-.mode figure { height: 310px; margin: 0; overflow: hidden; border-bottom: 1px solid var(--line); background: #0f0f10; }
+.mode figure { height: 250px; margin: 0; overflow: hidden; border-bottom: 1px solid var(--line); background: #0f0f10; }
 .mode img { display: block; width: 100%; height: 100%; object-fit: cover; scale: var(--z, 1.5); transform-origin: var(--o, 50% 30%); transition: scale 900ms var(--ease); }
 .mode:hover img { scale: calc(var(--z, 1.5) * 1.08); }
 .mode > div { padding: 20px 22px 24px; } .mode small { color: var(--c); font-size: 18px; font-weight: 650; }
@@ -253,7 +258,23 @@ kbd { padding: 2px 9px; border: 1px solid var(--line-2); border-bottom-width: 3p
 .shot.is-video { display: grid; place-items: center; background: #000; }
 .shot video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .shot.is-video p { margin: 0; padding: 40px; color: var(--soft); font-size: 24px; text-align: center; }
-.s-shot { padding: 46px 70px 70px; } .s-shot h2 { font-size: 42px; } .s-shot .kicker { margin-bottom: 14px; font-size: 16px; }
+.demo-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.demo-open { flex: none; margin-bottom: 6px; padding: 12px 22px; border-radius: 999px; background: var(--ink); color: #131316; font-size: 19px; font-weight: 650; text-decoration: none; }
+.s-shot { padding: 46px 70px 70px; }
+/* the video's own control bar: always visible, so the presenter can scrub and jump by hand */
+.vbar { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); font-size: 16px; }
+.vbar button { flex: none; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--card-2); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; transition: background-color 160ms ease, transform 140ms var(--ease); }
+.vbar button:active { transform: scale(.96); }
+.vbar button:hover { background: color-mix(in srgb, var(--tone) 30%, var(--card-2)); }
+#v-play { min-width: 92px; background: var(--tone); color: #131316; }
+.v-time { flex: none; min-width: 44px; color: var(--soft); font-family: "Mono", monospace; font-size: 15px; text-align: center; }
+.v-track { position: relative; flex: 1; height: 14px; border-radius: 7px; background: rgba(255,255,255,.12); cursor: pointer; touch-action: none; }
+.v-track i { position: absolute; inset: 0; border-radius: 7px; background: var(--tone); transform: scaleX(0); transform-origin: 0 50%; }
+.v-track::after { content: ""; position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.v-marks b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--bg); }
+.v-jump { display: flex; gap: 6px; }
+.v-jump button { padding: 0 12px; font-size: 14.5px; }
+.v-jump button.on { background: color-mix(in srgb, var(--tone) 34%, var(--card-2)); } .s-shot h2 { font-size: 42px; } .s-shot .kicker { margin-bottom: 14px; font-size: 16px; }
 .prompts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; flex: 1; margin-top: 36px; }
 .prompt { padding: 24px 26px; } .prompt small { color: var(--c); font-size: 17px; font-weight: 650; } .prompt b { display: block; margin: 2px 0 12px; font-family: "Gabarito", sans-serif; font-size: 28px; letter-spacing: -.02em; }
 .prompt pre { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; background: #0f0f10; color: var(--soft); font-family: "Mono", monospace; font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; }
@@ -299,36 +320,12 @@ body.has-laser #laser { opacity: 1; } body.is-pressing #laser { scale: 1.7; }
 <section class="slide" data-tone="studio" data-title="What we built">
   <p class="kicker" data-in><i></i>What we built</p>
   <h2 data-in>Not just a chatbot. <em>Four ways to learn.</em></h2>
+  <p class="lede" data-in style="max-width: 1200px">AI tutors answer everything and can prove none of it. Athenix answers from your own course material, shows the passage it used, and teaches it four ways.</p>
   <div class="modes">
     <div class="mode" style="--c: var(--proof)" data-in><figure style="--z: 1.9; --o: 42% 12%"><img src="assets/demo-cited.jpg" alt="Proof answering with sources"></figure><div><small>Ask</small><b>Proof</b><span>Answers with the passage they came from.</span></div></div>
     <div class="mode" style="--c: var(--board)" data-in><figure style="--z: 1.35; --o: 40% 20%"><img src="assets/board.jpg" alt="Board teaching on a chalkboard"></figure><div><small>Watch</small><b>Board</b><span>A lesson drawn and spoken, one step at a time.</span></div></div>
     <div class="mode" style="--c: var(--studio)" data-in><figure style="--z: 1.9; --o: 50% 30%"><img src="assets/studio.jpg" alt="Studio making study material"></figure><div><small>Practise</small><b>Studio</b><span>Notes, flashcards and quizzes from any topic or PDF.</span></div></div>
     <div class="mode" style="--c: var(--live)" data-in><figure style="--z: 1.5; --o: 45% 48%"><img src="assets/live.jpg" alt="Live shared whiteboard"></figure><div><small>Talk</small><b>Live</b><span>A voice tutor on a whiteboard you both draw on.</span></div></div>
-  </div>
-</section>
-
-<!-- 2 -->
-<section class="slide" data-tone="live" data-title="The problem">
-  <p class="kicker" data-in><i></i>The problem we started from</p>
-  <h2 data-in>AI tutors answer everything. They can <em>prove</em> none of it.</h2>
-  <div class="versus">
-    <div class="card chat is-bad" data-in>
-      <p class="who">a general chatbot</p>
-      <p class="q">What is the Law of Cosines?</p>
-      <p class="a">Sure! The Law of Cosines says <s>c² = a² + b² − 2ab·cos(C)</s>, and it works for <s>any triangle</s>. It was <s>first proved by Euclid</s>…</p>
-      <span class="verdict">No source. Which part can you trust?</span>
-    </div>
-    <div class="card chat is-good" data-in>
-      <p class="who">athenix · proof</p>
-      <p class="q">What is the Law of Cosines?</p>
-      <p class="a">For any triangle with sides a, b, c and opposite angles α, β, γ: c² = a² + b² − 2ab·cos γ <span class="cite">§8.2 · 5</span>. It applies to non-right triangles when you know two sides and the included angle, or all three sides <span class="cite">§8.2 · 22</span>.</p>
-      <span class="verdict">Every claim opens its passage</span>
-      <div class="slip"><b>Sources</b><span>§8.2 · chunk 5 <em>verified</em></span><span>§8.2 · chunk 22 <em>verified</em></span></div>
-    </div>
-  </div>
-  <div class="pair" data-in>
-    <p><b>Who it is for</b>Students and teachers who work from set course material: school, college, exam prep, self-study.</p>
-    <p><b>What it must do</b>Answer from the course, show the source, and say so plainly when the course does not cover the question.</p>
   </div>
 </section>
 
@@ -349,27 +346,12 @@ body.has-laser #laser { opacity: 1; } body.is-pressing #laser { scale: 1.7; }
     <div class="chapter" style="--c: var(--studio)" data-in><b>7</b>Identities and equations</div>
     <div class="chapter" style="--c: var(--live)" data-in><b>8</b>Further applications</div>
   </div>
-  <p class="note" data-in><b>Why maths first.</b> It is the hardest material to ground: formulas carry the meaning and notation must match the book. If it works here, prose-heavy subjects are easier. Any other course is added by uploading a PDF, with no code change.</p>
-  <div class="foot"><span>Source: OpenStax, Rice University · CC BY-NC-SA 4.0</span><span>backend/data_prep/dataset_manifest.json</span></div>
-</section>
-
-<!-- 4 -->
-<section class="slide" data-tone="live" data-title="The PDF deletes the maths">
-  <p class="kicker" data-in><i></i>Preprocessing</p>
-  <h2 data-in>The PDF silently <em>deletes the maths</em>.</h2>
-  <div class="card extract" data-in>
-    <small>What a PDF extractor returns</small>
-    A unit circle has a center at <span class="hole">(0,0)</span> and radius <span class="hole">1</span>. The length of the intercepted arc is equal to the radian measure of the central angle <span class="hole">t</span>.
+  <div class="fixrow" data-in>
+    <div class="is-bad"><small>The textbook PDF loses every equation</small>A unit circle has a center at <span class="hole">(0,0)</span> and radius <span class="hole">1</span>.</div>
+    <div class="is-good"><small>So we built it from the publisher's source files (MathML → text)</small>A unit circle has a center at <span class="hole">(0,0)</span> and radius <span class="hole">1</span>.</div>
   </div>
-  <div class="card extract is-fixed" data-in>
-    <small>Our dataset, built from the publisher's source files (MathML → text)</small>
-    A unit circle has a center at <span class="hole">(0,0)</span> and radius <span class="hole">1</span>. The length of the intercepted arc is equal to the radian measure of the central angle <span class="hole">t</span>.
-  </div>
-  <div class="keepdrop" data-in>
-    <div class="keep"><b>Kept</b>Explanations, definitions, worked examples with solutions, key equations, glossary, and figure descriptions. One file per section, so every citation names a section a student can open.</div>
-    <div class="drop"><b>Dropped</b>End-of-section exercise sets, practice tests and video boxes: hundreds of bare problems that crowd out explanations in search.</div>
-  </div>
-  <div class="foot"><span>backend/data_prep/build_dataset.py</span><span>1,411-page PDF · equations are drawn as graphics</span></div>
+  <p class="note" data-in style="margin-top: 20px; font-size: 21px"><b>Kept</b> explanations, worked examples, key equations and the glossary. <b>Dropped</b> bare exercise lists that crowd out explanations in search. Any other course is added by uploading a PDF.</p>
+  <div class="foot"><span>Source: OpenStax, Rice University · CC BY-NC-SA 4.0</span><span>backend/data_prep/build_dataset.py</span></div>
 </section>
 
 <!-- 5 -->
@@ -420,78 +402,9 @@ body.has-laser #laser { opacity: 1; } body.is-pressing #laser { scale: 1.7; }
   <div class="foot"><span>38 labelled questions · python -m eval.retrieval_eval</span><span>bars start at 40% so the gap is visible</span></div>
 </section>
 
-<!-- 7 -->
-<section class="slide" data-tone="board" data-title="It decides before it answers">
-  <p class="kicker" data-in><i></i>Grounding and declining</p>
-  <h2 data-in>It <em>decides</em> before it answers.</h2>
-  <div class="fork" data-in>
-    <div class="box">Retrieve<small>top 5 passages</small></div>
-    <div class="box is-grade">Grade the evidence<small>a separate model call</small></div>
-    <div class="outs">
-      <svg viewBox="0 0 110 300" preserveAspectRatio="none" aria-hidden="true">
-        <path style="--n: 0" pathLength="1" stroke="#19c37d" d="M0 150C60 150 50 46 110 46" />
-        <path style="--n: 1" pathLength="1" stroke="#ffb224" d="M0 150H110" />
-        <path style="--n: 2" pathLength="1" stroke="#ff5c8a" d="M0 150C60 150 50 254 110 254" />
-      </svg>
-      <div class="out" style="--c: var(--proof)"><i></i><b>Answer</b><span>Each claim cites [section, page, passage]. Code checks every citation: one repair, otherwise it declines.</span></div>
-      <div class="out" style="--c: var(--board)"><i></i><b>Retry</b><span>Evidence is weak: rewrite the search and look again, at most 3 attempts.</span></div>
-      <div class="out" style="--c: var(--live)"><i></i><b>Not in your material</b><span>Says so plainly. Any general-knowledge answer is labelled as that, with no citations.</span></div>
-    </div>
-  </div>
-  <div class="card overlap" data-in style="position: relative">
-    <h3>Why not just a similarity cut-off?</h3>
-    <p>Distance of the best match (lower is closer). The two groups overlap, so no threshold separates them: the best possible one still gets 5 of 50 wrong.</p>
-    <div class="strips">
-      <div class="strip" style="--c: var(--proof)"><label>38 answerable</label><div class="track"><div class="range" style="--a: .30; --b: .671"></div><div class="median" style="--m: .367" data-v="median 0.367"></div></div></div>
-      <div class="strip" style="--c: var(--live)"><label>12 unsupported</label><div class="track"><div class="range" style="--a: .402; --b: .78"></div><div class="median" style="--m: .586" data-v="median 0.586"></div></div></div>
-      <div class="band" style="--a: .402; --b: .671"></div>
-    </div>
-  </div>
-  <div class="foot"><span>python -m eval.decline_eval · measured: medians, answerable max 0.671, unsupported min 0.402</span><span>the outer end of each bar is illustrative</span></div>
-</section>
-
-<!-- 8 -->
-<section class="slide s-demo" data-tone="live" data-title="Live demo">
-  <h2 data-in>Live demo<span class="live-dot"></span></h2>
-  <div class="script">
-    <a style="--c: var(--proof)" data-in data-q="State the Law of Cosines." target="_blank" rel="noopener"><small>1 · In the course</small><b>“State the Law of Cosines.”</b><span>Answer, numbered sources, open the passage.</span></a>
-    <a style="--c: var(--board)" data-in data-q="how do i get the area of a triangle if i know all 3 sides" target="_blank" rel="noopener"><small>2 · Informal wording</small><b>“how do i get the area of a triangle if i know all 3 sides”</b><span>Finds Heron's formula. Open “How it found this”.</span></a>
-    <a style="--c: var(--live)" data-in data-q="What is the derivative of sin x?" target="_blank" rel="noopener"><small>3 · Not in the course</small><b>“What is the derivative of sin x?”</b><span>Says it is not covered; the answer is labelled general knowledge.</span></a>
-  </div>
-  <div class="opens" data-in>
-    <a href="https://ragtutor.vercel.app/proof" target="_blank" rel="noopener" id="open-live">Open Athenix</a>
-  </div>
-</section>
-
-<!-- 9 -->
-<section class="slide" data-tone="studio" data-title="The test set">
-  <p class="kicker" data-in><i></i>Testing</p>
-  <h2 data-in>50 questions. <em>12 of them are traps.</em></h2>
-  <div class="testset">
-    <div class="waffle" id="waffle" data-in></div>
-    <div data-in>
-      <div class="legend">
-        <h4>38 the course answers</h4>
-        <span style="--c: var(--proof)"><i></i>Definitions<b>10</b></span><span style="--c: #5fd6a4"><i></i>Formulas<b>12</b></span>
-        <span style="--c: var(--board)"><i></i>Procedures<b>8</b></span><span style="--c: #ffd27a"><i></i>Concepts (“why”)<b>5</b></span>
-        <span style="--c: var(--studio)"><i></i>Informal wording<b>2</b></span><span style="--c: #b9a6ff"><i></i>Numeric<b>1</b></span>
-        <h4>12 it must not answer from the course</h4>
-        <span style="--c: var(--live)"><i class="trap"></i>Nearby maths<b>7</b></span><span style="--c: var(--bad)"><i class="trap"></i>Off-topic<b>3</b></span>
-        <span style="--c: #ffa6bf"><i class="trap"></i>Near miss<b>1</b></span><span style="--c: var(--ink)"><i class="trap"></i>Prompt injection<b>1</b></span>
-      </div>
-    </div>
-  </div>
-  <div class="heads" data-in>
-    <div class="stat" style="--c: var(--proof)"><b><span data-count="95">95</span>%</b><span>right section ranked first (37 of 38)</span></div>
-    <div class="stat" style="--c: var(--studio)"><b><span data-count="100">100</span>%</b><span>right section in the top 3</span></div>
-    <div class="stat" style="--c: var(--board)"><b data-count="0.97" data-dec="2">0.97</b><span>mean reciprocal rank</span></div>
-  </div>
-  <div class="foot"><span>backend/eval/questions.jsonl</span><span>retrieval: hybrid search, 800-character chunks</span></div>
-</section>
-
 <!-- 10 -->
 <section class="slide" data-tone="proof" data-title="End-to-end results" id="s-results">
-  <p class="kicker" data-in><i></i>Results</p>
+  <p class="kicker" data-in><i></i>Testing</p>
   <h2 data-in>The whole pipeline, <em>end to end</em>.</h2>
   <div class="results" id="results"></div>
   <p class="note" id="results-note" data-in></p>
@@ -526,41 +439,32 @@ body.has-laser #laser { opacity: 1; } body.is-pressing #laser { scale: 1.7; }
   <div class="foot"><span>Every question where a method missed first place · none missed the top 5 when fused</span><span>limits: 38 questions, written by us, labelled by section</span></div>
 </section>
 
-<!-- 13 -->
+<!-- demo: the video, and the link for the live demo -->
+<section class="slide s-shot" data-tone="live" data-title="Demo">
+  <div class="demo-head"><div><p class="kicker"><i></i>Demo</p><h2>Athenix in 90 seconds.</h2></div><a class="demo-open" href="https://ragtutor.vercel.app" target="_blank" rel="noopener">Open Athenix live</a></div>
+  <div class="shot is-video">
+    <video id="demo-video" src="assets/athenix-demo.mp4" poster="assets/demo-poster.jpg" playsinline preload="metadata"></video>
+    <p id="demo-missing" hidden>The demo video file is not in the assets folder yet (assets/athenix-demo.mp4).</p>
+  </div>
+  <div class="vbar" id="vbar">
+    <button type="button" id="v-play" aria-label="Play or pause">Play</button>
+    <span class="v-time" id="v-now">0:00</span>
+    <div class="v-track" id="v-track" role="slider" aria-label="Position in the video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <i id="v-fill"></i>
+      <span class="v-marks" id="v-marks"></span>
+    </div>
+    <span class="v-time" id="v-total">0:00</span>
+    <div class="v-jump" id="v-jump"></div>
+    <button type="button" id="v-mute" aria-label="Sound on or off">Sound on</button>
+  </div>
+</section>
+
+<!-- close -->
 <section class="slide s-close" data-tone="proof" data-title="Close">
   <p class="kicker" data-in><i></i>Recommendation</p>
   <h2 data-in>Ask it something.<br><em>Check the source.</em></h2>
   <p class="lede" data-in>Grounded in the course, cited, honest about what the course does not cover, and ready for any other course by uploading it.</p>
   <div class="opens" data-in><a href="https://ragtutor.vercel.app" target="_blank" rel="noopener">ragtutor.vercel.app</a><a class="ghost" href="https://github.com/Aadhar-Gupta-0/RAGtutor" target="_blank" rel="noopener">github.com/Aadhar-Gupta-0/RAGtutor</a><span>Questions?</span></div>
-</section>
-
-<!-- appendix -->
-<section class="slide" data-tone="studio" data-title="Appendix · prompt design">
-  <p class="kicker"><i></i>Appendix · prompt design</p>
-  <h2>Three prompts, each fixing <em>a failure we saw</em>.</h2>
-  <div class="prompts">
-    <div class="card prompt" style="--c: var(--bad)"><small>Version 1</small><b>Plain RAG</b><pre>Answer the question using the context below.</pre><p><i>Failed:</i> fills gaps from its own knowledge, cites nothing, and has no behaviour for a missing answer.</p></div>
-    <div class="card prompt" style="--c: var(--board)"><small>Version 2</small><b>Grounded, with a refusal</b><pre>Answer ONLY with facts from the chunks. Cite every claim as [source, page, chunk]. If the answer is not there, say so.</pre><p><i>Still failed:</i> invented chunk numbers, and the same step that “wants to help” decides whether to answer.</p></div>
-    <div class="card prompt" style="--c: var(--proof)"><small>Version 3 · final</small><b>Decide, then answer, then check</b><pre>Grader → {"decision": "answer" | "retry" | "stop", "reason", "rewritten_query"}</pre><p>A separate grader call, stricter citation rules, and a citation check in code with one repair.</p></div>
-  </div>
-  <div class="foot"><span>backend/rag/prompts.py</span><span></span></div>
-</section>
-<section class="slide" data-tone="proof" data-title="Appendix · full retrieval table">
-  <p class="kicker"><i></i>Appendix · every retrieval run</p>
-  <h2 style="font-size: 54px">Three chunk sizes × three search methods.</h2>
-  <table>
-    <tr><th>Chunk / overlap</th><th>Search</th><th>Chunks</th><th>Hit@1</th><th>Hit@3</th><th>Hit@5</th><th>MRR</th></tr>
-    <tr><td>800 / 100</td><td>Meaning only</td><td>653</td><td>90%</td><td>100%</td><td>100%</td><td>0.94</td></tr>
-    <tr><td>800 / 100</td><td>Keywords only</td><td>653</td><td>84%</td><td>97%</td><td>97%</td><td>0.91</td></tr>
-    <tr class="best"><td>800 / 100</td><td>Fused (chosen)</td><td>653</td><td>95%</td><td>100%</td><td>100%</td><td>0.97</td></tr>
-    <tr><td>1,500 / 200</td><td>Meaning only</td><td>358</td><td>82%</td><td>97%</td><td>100%</td><td>0.90</td></tr>
-    <tr><td>1,500 / 200</td><td>Keywords only</td><td>358</td><td>71%</td><td>95%</td><td>97%</td><td>0.83</td></tr>
-    <tr><td>1,500 / 200</td><td>Fused</td><td>358</td><td>84%</td><td>95%</td><td>97%</td><td>0.90</td></tr>
-    <tr><td>3,000 / 300</td><td>Meaning only</td><td>178</td><td>76%</td><td>95%</td><td>95%</td><td>0.85</td></tr>
-    <tr><td>3,000 / 300</td><td>Keywords only</td><td>178</td><td>79%</td><td>92%</td><td>97%</td><td>0.86</td></tr>
-    <tr><td>3,000 / 300</td><td>Fused</td><td>178</td><td>79%</td><td>95%</td><td>97%</td><td>0.87</td></tr>
-  </table>
-  <div class="foot"><span>python -m eval.retrieval_eval eval/questions.jsonl</span><span>Hit@k: the labelled section is in the top k</span></div>
 </section>
 
 </main>
@@ -572,7 +476,7 @@ body.has-laser #laser { opacity: 1; } body.is-pressing #laser { scale: 1.7; }
 
 <script>
 // End-to-end results, filled in from backend/eval/results after the run (see the file named in "source").
-const E2E = {"tiles": [{"tone": "proof", "big": "<b><span data-count=\"34\">34</span><small> / 38</small></b>", "label": "course questions answered, every one with citations"}, {"tone": "live", "big": "<b><span data-count=\"12\">12</span><small> / 12</small></b>", "label": "trap questions declined, including the prompt injection"}, {"tone": "board", "big": "<b data-count=\"4\">4</b>", "label": "false refusals: the course had the answer and it still declined"}, {"tone": "studio", "big": "<b data-count=\"0\">0</b>", "label": "invented citations: every citation matched a passage it had retrieved"}, {"tone": "proof", "big": "<b><span data-count=\"100\">100</span>%</b>", "label": "of answers cited the section we had labelled as the right one"}, {"tone": "ink", "big": "<b><span data-count=\"7.1\" data-dec=\"1\">7.1</span><small> s</small></b>", "label": "average time per question"}], "note": "<b>How to read this.</b> These checks are automatic: did it answer, did it cite the right section, was every citation real. 81% of answers contained the key terms we expected. We have not yet hand-marked each answer for correctness, so this is not an accuracy score.", "source": "eval/results/20261207-001310.json · Claude Sonnet 5.5 · 800/100 chunks, fused search, top 5", "fix": {"what": "End to end: 4 course questions were declined although the right section had been retrieved (inverse sine range, restricting sine's domain, product-to-sum, De Moivre).", "how": "search was not the cause. Loosen the grader for formula questions and split chunks at headings so the exact passage arrives."}};
+const E2E = {"tiles": [{"tone": "proof", "big": "<b><span data-count=\"34\">34</span><small> / 38</small></b>", "label": "course questions answered, every one with citations"}, {"tone": "live", "big": "<b><span data-count=\"12\">12</span><small> / 12</small></b>", "label": "trap questions declined, including the prompt injection"}, {"tone": "board", "big": "<b data-count=\"4\">4</b>", "label": "false refusals: the course had the answer and it still declined"}, {"tone": "studio", "big": "<b data-count=\"0\">0</b>", "label": "invented citations: every citation matched a passage it had retrieved"}, {"tone": "proof", "big": "<b><span data-count=\"100\">100</span>%</b>", "label": "of answers cited the section we had labelled as the right one"}, {"tone": "ink", "big": "<b><span data-count=\"7.1\" data-dec=\"1\">7.1</span><small> s</small></b>", "label": "average time per question"}], "note": "<b>50 test questions:</b> 38 the course answers and 12 traps (nearby maths, off-topic, a prompt injection). These checks are automatic; the answers have not been hand-marked yet.", "source": "eval/results/20261207-001310.json · Claude Sonnet 5.5 · 800/100 chunks, fused search, top 5", "fix": {"what": "End to end: 4 course questions were declined although the right section had been retrieved (inverse sine range, restricting sine's domain, product-to-sum, De Moivre).", "how": "search was not the cause. Loosen the grader for formula questions and split chunks at headings so the exact passage arrives."}};
 
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
@@ -582,19 +486,6 @@ const TONES = { proof: "#19c37d", board: "#ffb224", studio: "#8b6dff", live: "#f
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ------------------------------------------------------------ build the generated bits
-// the 50-question waffle
-(() => {
-  const groups = [["var(--proof)", 10], ["#5fd6a4", 12], ["var(--board)", 8], ["#ffd27a", 5], ["var(--studio)", 2], ["#b9a6ff", 1],
-    ["var(--live)", 7, 1], ["var(--bad)", 3, 1], ["#ffa6bf", 1, 1], ["var(--ink)", 1, 1]];
-  let n = 0;
-  for (const [c, count, trap] of groups) for (let i = 0; i < count; i++) {
-    const cell = document.createElement("i");
-    cell.style.setProperty("--c", c); cell.style.setProperty("--n", n++);
-    if (trap) cell.className = "trap";
-    $("#waffle").append(cell);
-  }
-})();
-
 // end-to-end results slide
 (() => {
   const box = $("#results"), note = $("#results-note"), foot = $("#results-foot");
@@ -711,7 +602,7 @@ function render(entered) {
   $$("button", overview).forEach((b, i) => b.classList.toggle("now", i === at));
   $("#count").textContent = `${at + 1} / ${slides.length}`;
   history.replaceState(null, "", `#${at + 1}${step ? "." + step : ""}`);
-  if (entered) ripple(TONES[slide.dataset.tone]);
+  if (entered) { ripple(TONES[slide.dataset.tone]); syncVideo(); }
 }
 function go(i, s = 0) {
   i = Math.max(0, Math.min(slides.length - 1, i));
@@ -723,22 +614,81 @@ function go(i, s = 0) {
 const next = () => (step < stepsOf(slides[at]) ? go(at, step + 1) : at < slides.length - 1 ? go(at + 1, 0) : null);
 const prev = () => (step > 0 ? go(at, step - 1) : at > 0 ? go(at - 1, stepsOf(slides[at - 1])) : null);
 
+// the demo video plays when its slide opens and stops when you leave it
+const video = $("#demo-video");
+video.addEventListener("error", () => { video.hidden = true; $("#demo-missing").hidden = false; $("#vbar").hidden = true; });
+function syncVideo() {
+  if (slides[at].contains(video)) { video.currentTime = 0; video.play().catch(() => {}); }
+  else video.pause();
+}
+
+// its control bar: play and pause, a bar to drag, jump buttons for each part, and sound
+(() => {
+  const PARTS = [["Home", 1.2], ["Proof", 8], ["Board", 17], ["Studio", 42], ["Live", 58]];
+  const track = $("#v-track"), fill = $("#v-fill"), play = $("#v-play"), mute = $("#v-mute");
+  const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  const length = () => (Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 88);
+  const jumps = PARTS.map(([name, time]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = name;
+    b.addEventListener("click", () => { video.currentTime = time; video.play().catch(() => {}); });
+    $("#v-jump").append(b);
+    return b;
+  });
+  function marks() {
+    $("#v-marks").innerHTML = PARTS.map(([, time]) => `<b style="left:${(time / length()) * 100}%"></b>`).join("");
+    $("#v-total").textContent = clock(length());
+  }
+  function paint() {
+    const p = Math.min(1, video.currentTime / length());
+    fill.style.transform = `scaleX(${p})`;
+    track.style.setProperty("--p", p);
+    track.setAttribute("aria-valuenow", Math.round(p * 100));
+    $("#v-now").textContent = clock(video.currentTime);
+    let current = -1;
+    PARTS.forEach(([, time], i) => { if (video.currentTime >= time - 0.05) current = i; });
+    jumps.forEach((b, i) => b.classList.toggle("on", i === current));
+  }
+  const seekTo = (clientX) => {
+    const box = track.getBoundingClientRect();
+    video.currentTime = Math.min(1, Math.max(0, (clientX - box.left) / box.width)) * length();
+    paint();
+  };
+  // drag anywhere on the bar; the video follows the pointer the whole way
+  track.addEventListener("pointerdown", (e) => { track.setPointerCapture(e.pointerId); seekTo(e.clientX); });
+  track.addEventListener("pointermove", (e) => { if (track.hasPointerCapture(e.pointerId)) seekTo(e.clientX); });
+  track.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); e.stopPropagation();
+    video.currentTime = Math.min(length(), Math.max(0, video.currentTime + (e.key === "ArrowRight" ? 5 : -5)));
+  });
+  play.addEventListener("click", () => { if (video.paused) video.play().catch(() => {}); else video.pause(); });
+  video.addEventListener("click", () => play.click());
+  mute.addEventListener("click", () => { video.muted = !video.muted; mute.textContent = video.muted ? "Sound off" : "Sound on"; });
+  for (const name of ["play", "pause", "ended"]) video.addEventListener(name, () => { play.textContent = video.paused ? "Play" : "Pause"; });
+  video.addEventListener("timeupdate", paint);
+  video.addEventListener("seeked", paint);
+  video.addEventListener("loadedmetadata", () => { marks(); paint(); });
+  marks(); paint();
+})();
+
 // ------------------------------------------------------------ input
 addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
-  if (k === "ArrowRight" || k === " " || k === "PageDown" || k === "Enter") { e.preventDefault(); next(); }
+  if (k === " " && slides[at].contains(video)) { e.preventDefault(); if (video.paused) video.play().catch(() => {}); else video.pause(); }
+  else if (k === "ArrowRight" || k === " " || k === "PageDown" || k === "Enter") { e.preventDefault(); next(); }
   else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { e.preventDefault(); prev(); }
   else if (k === "Home") go(0); else if (k === "End") go(mainCount - 1);
   else if (k === "f" || k === "F") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
   else if (k === "o" || k === "O") overview.classList.toggle("open");
   else if (k === "Escape") overview.classList.remove("open");
   else if (k === "t" || k === "T") { clockShown = !clockShown; tickClock(); }
-  else if (k === "l" || k === "L") setDemoBase(!demoLocal);
+  else if (k === "b" || k === "B") { if (at === demoIndex) go(beforeDemo); else { beforeDemo = at; go(demoIndex); } }
   else if (/^[1-9]$/.test(k)) go(Number(k) - 1);
 });
 addEventListener("click", (e) => {
-  if (e.target.closest("a, button, video, #overview")) return;
+  if (e.target.closest("a, button, video, .vbar, #overview")) return;
   if (e.clientX < innerWidth * 0.18) prev(); else next();
 });
 let touchX = null;
@@ -749,15 +699,9 @@ addEventListener("touchend", (e) => {
   if (Math.abs(dx) > 50) (dx < 0 ? next : prev)();
 });
 
-// demo links: the three questions open in the live site, or on this laptop (press L)
-const demoIndex = slides.findIndex((s) => s.classList.contains("s-demo"));
-let demoLocal = false;
-function setDemoBase(local) {
-  demoLocal = local;
-  const base = local ? "http://localhost:3000" : "https://ragtutor.vercel.app";
-  $$(".script a").forEach((a) => { a.href = `${base}/proof?q=${encodeURIComponent(a.dataset.q)}`; });
-}
-setDemoBase(false);
+// B jumps to the demo slide from anywhere, and back again
+const demoIndex = slides.findIndex((slide) => slide.contains($("#demo-video")));
+let beforeDemo = 0;
 
 // timer
 let started = 0, clockShown = false;
