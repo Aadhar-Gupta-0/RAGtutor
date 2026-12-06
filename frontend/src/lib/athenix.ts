@@ -17,7 +17,15 @@ export type TraceStep = {
 /** general_answer is set when the course did not cover the question: an uncited, general-knowledge answer. */
 export type Answer = {
   question: string; answer: string; refused: boolean; citations: Citation[]; trace: TraceStep[]; general_answer?: string | null;
+  /** "chat": small talk answered from the conversation; "course": searched in the textbook. */
+  mode?: "chat" | "course";
+  /** The follow-up rewritten as a standalone question, when it differs from what was typed. */
+  query?: string | null;
+  /** Facts about the student to keep in memory. */
+  remember?: string[];
 };
+
+export type ChatTurn = { role: "user" | "assistant"; content: string };
 
 export type Health = {
   ok: boolean;
@@ -101,7 +109,8 @@ const post = (payload: unknown): RequestInit => ({
 });
 
 export const health = () => call<Health>("health");
-export const ask = (question: string) => call<Answer>("ask", post({ question }));
+export const ask = (question: string, history: ChatTurn[] = [], memory: string[] = []) =>
+  call<Answer>("ask", post({ question, history, memory }));
 export const listDocuments = () => call<{ documents: CourseDocument[] }>("documents").then((r) => r.documents);
 
 export const boardLesson = (

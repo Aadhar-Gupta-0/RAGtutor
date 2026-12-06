@@ -395,14 +395,19 @@ def board_lesson(
     return lesson
 
 
-def general_answer(question: str, api_key: str) -> str:
-    """A plain answer from the model's general knowledge, for questions the course does not cover."""
+def general_answer(question: str, api_key: str, context: str = "") -> str:
+    """A plain answer from the model's general knowledge, for questions the course does not cover.
+
+    context is the conversation so far and what Athenix remembers about the student, so the
+    answer can follow on naturally (for example use their name); it is never a source of facts.
+    """
     prompt = (
         "You are Athenix, a friendly tutor. The student's course materials do not cover this question, "
         "so answer it from your general knowledge: clear, accurate and concise (under 250 words), "
         "using short Markdown paragraphs or a list where it helps. Do not invent citations or sources. "
         "If you are not sure of a fact, say so. Decline only if the request is harmful.\n\n"
-        f"Question: {question}"
+        + (f"{context}\n\n" if context else "")
+        + f"Question: {question}"
     )
     return str(make_chat_model(api_key).invoke(prompt).content).strip()
 

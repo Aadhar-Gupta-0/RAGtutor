@@ -38,6 +38,7 @@ from pydantic import BaseModel, Field  # noqa: E402
 
 from rag import llm, service  # noqa: E402
 from rag.config import UPLOAD_DIR, get_openai_api_key  # noqa: E402
+from rag.conversation import clean_history, clean_memory, history_block, memory_block, route_turn  # noqa: E402
 from rag.ingest import SUPPORTED_EXTENSIONS  # noqa: E402
 from rag.quiz import generate_quiz_question, grade_quiz_answer  # noqa: E402
 from rag.tutor import board_lesson, general_answer, general_fallback_enabled, studio_generate  # noqa: E402
@@ -88,8 +89,16 @@ def require_token(x_rag_token: str = Header(default="")) -> None:
 app = FastAPI(title="Athenix API", version="1.1.0", lifespan=lifespan, dependencies=[Depends(require_token)])
 
 
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=8000)
+
+
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
+    # Conversation memory: recent turns of this chat and facts the student asked Athenix to keep.
+    history: list[ChatTurn] = Field(default_factory=list, max_length=60)
+    memory: list[str] = Field(default_factory=list, max_length=40)
 
 
 class QuizRequest(BaseModel):
@@ -173,13 +182,38 @@ def delete_document(filename: str) -> dict[str, Any]:
 @app.post("/ask")
 async def ask(request: AskRequest) -> dict[str, Any]:
     key = _require_key()
-    question = request.question.strip()
-    result = await run_in_threadpool(service.ask, question, key)
+    message = request.question.strip()
+    history = clean_history([t.model_dump() for t in request.history])
+    memory = clean_memory(request.memory)
+
+    # One call reads the conversation: small talk is answered directly; anything else is
+    # rewritten into a standalone question for the grounded pipeline below.
+    try:
+        turn = await run_in_threadpool(route_turn, message, history, memory, key)
+    except Exception:  # the router is a convenience: never let it block an answer
+        log.exception("Conversation router failed; answering the message as a question")
+        turn = {"mode": "course", "reply": "", "query": message, "remember": []}
+
+    if turn["mode"] == "chat":
+        return {
+            "question": message, "answer": turn["reply"], "refused": False, "citations": [], "trace": [],
+            "general_answer": None, "mode": "chat", "query": None, "remember": turn["remember"],
+        }
+
+    query = turn["query"]
+    result = await run_in_threadpool(service.ask, query, key)
     # The course comes first. When it does not cover the question, add a general-knowledge
     # answer that the app labels as such; the grounded refusal itself is kept.
     result["general_answer"] = None
     if result["refused"] and general_fallback_enabled():
-        result["general_answer"] = await run_in_threadpool(general_answer, question, key)
+        context = ""
+        if history or memory:
+            context = (
+                f"What you know about the student:\n{memory_block(memory)}\n\n"
+                f"Conversation so far:\n{history_block(history)}"
+            )
+        result["general_answer"] = await run_in_threadpool(general_answer, query, key, context)
+    result.update(question=message, mode="course", query=query if query != message else None, remember=turn["remember"])
     return result
 
 
