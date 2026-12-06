@@ -90,20 +90,24 @@ h2 em, h1 em { color: var(--tone); font-style: normal; }
 .team { margin: 34px 0 0; color: var(--ink); font-family: "Gabarito", sans-serif; font-size: 25px; font-weight: 550; letter-spacing: -.01em; }
 
 /* ------------------------------------------------------------ 2 problem */
-.versus { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 44px; }
-.chat { position: relative; padding: 30px 32px 34px; }
-.chat .who { margin: 0 0 16px; color: var(--muted); font-family: "Mono", monospace; font-size: 16px; }
-.chat .q { display: inline-block; margin: 0 0 16px; padding: 10px 18px; border-radius: 20px; background: var(--card-2); font-size: 22px; }
-.chat .a { margin: 0; color: var(--soft); font-size: 23px; line-height: 1.5; }
+.versus { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 26px; }
+.chat { position: relative; padding: 22px 28px 24px; }
+.chat .who { margin: 0 0 10px; color: var(--muted); font-family: "Mono", monospace; font-size: 16px; }
+.chat .q { display: inline-block; margin: 0 0 12px; padding: 8px 16px; border-radius: 20px; background: var(--card-2); font-size: 20px; }
+.chat .a { margin: 0; color: var(--soft); font-size: 21px; line-height: 1.45; }
 .chat .a s { text-decoration: none; background: linear-gradient(transparent 62%, color-mix(in srgb, var(--bad) 45%, transparent) 0); }
-.chat .verdict { display: inline-flex; margin-top: 22px; padding: 6px 14px; border-radius: 999px; font-size: 18px; font-weight: 650; }
+.chat .verdict { display: inline-flex; margin-top: 14px; padding: 6px 14px; border-radius: 999px; font-size: 18px; font-weight: 650; }
 .chat.is-bad { border-color: color-mix(in srgb, var(--bad) 55%, transparent); } .chat.is-bad .verdict { background: color-mix(in srgb, var(--bad) 22%, transparent); color: var(--bad); }
 .chat.is-good { border-color: color-mix(in srgb, var(--proof) 60%, transparent); } .chat.is-good .verdict { background: var(--proof); color: #131316; }
 .cite { display: inline-block; margin: 0 2px; padding: 1px 9px; border-radius: 8px; background: color-mix(in srgb, var(--proof) 24%, transparent); color: var(--proof); font-family: "Mono", monospace; font-size: 15px; font-weight: 600; white-space: nowrap; vertical-align: 2px; }
-.slip { position: absolute; right: -26px; bottom: -34px; display: grid; gap: 7px; width: 310px; padding: 16px 18px; border-radius: 8px; background: #fff; color: #1b1b1f; font-family: "Mono", monospace; font-size: 14px; rotate: 3deg; box-shadow: 0 30px 60px -20px rgba(0,0,0,.7); }
+.slip { position: absolute; right: -22px; bottom: -30px; display: grid; gap: 7px; width: 310px; padding: 16px 18px; border-radius: 8px; background: #fff; color: #1b1b1f; font-family: "Mono", monospace; font-size: 14px; rotate: 3deg; box-shadow: 0 30px 60px -20px rgba(0,0,0,.7); }
 .slip b { padding-bottom: 8px; border-bottom: 1px dashed rgba(0,0,0,.3); letter-spacing: .06em; text-transform: uppercase; }
 .slip span { display: flex; justify-content: space-between; }
 .slip em { padding: 0 6px; border: 2px solid #0a8551; border-radius: 4px; color: #0a8551; font-size: 11px; font-style: normal; font-weight: 700; text-transform: uppercase; rotate: -4deg; }
+.gap3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 50px; }
+.gap3 p { margin: 0; padding: 16px 22px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); color: var(--soft); font-size: 19.5px; line-height: 1.4; }
+.gap3 b { display: block; margin-bottom: 4px; color: var(--ink); font-family: "Gabarito", sans-serif; font-size: 24px; font-weight: 650; letter-spacing: -.02em; }
+.gap3 p:nth-child(2) { border-color: color-mix(in srgb, var(--proof) 55%, transparent); background: color-mix(in srgb, var(--proof) 12%, var(--card)); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 70px; }
 .pair p { margin: 0; color: var(--soft); font-size: 23px; line-height: 1.45; } .pair b { display: block; margin-bottom: 6px; color: var(--ink); font-family: "Gabarito", sans-serif; font-size: 28px; font-weight: 650; letter-spacing: -.02em; }
 
@@ -252,6 +256,14 @@ kbd { padding: 2px 9px; border: 1px solid var(--line-2); border-bottom-width: 3p
 .mode b { display: block; margin: 2px 0 8px; font-family: "Gabarito", sans-serif; font-size: 38px; font-weight: 700; letter-spacing: -.03em; } .mode span { color: var(--soft); font-size: 19px; line-height: 1.4; }
 
 /* ------------------------------------------------------------ close, backup, appendix */
+.reco { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; flex: 1; min-height: 0; margin-top: 34px; }
+.rc { display: flex; flex-direction: column; padding: 26px 28px; border-top: 6px solid var(--c); }
+.rc small { color: var(--c); font-size: 18px; font-weight: 650; }
+.rc > b { display: block; margin: 4px 0 14px; font-family: "Gabarito", sans-serif; font-size: 31px; font-weight: 650; line-height: 1.08; letter-spacing: -.025em; }
+.rc ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.rc li { padding: 12px 0; border-top: 1px solid var(--line); color: var(--soft); font-size: 20px; line-height: 1.38; }
+.rc li strong { color: var(--c); font-family: "Gabarito", sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin-right: 4px; }
+.opens .ask { margin-left: auto; color: var(--ink); font-family: "Gabarito", sans-serif; font-size: 34px; font-weight: 650; letter-spacing: -.02em; }
 .s-close { justify-content: center; } .s-close h2 { font-size: 150px; font-weight: 750; letter-spacing: -.055em; }
 .shot { flex: 1; min-height: 0; margin-top: 24px; overflow: hidden; border: 1px solid var(--line-2); border-radius: 22px; background: #0f0f10; }
 .shot img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; scale: 1.5; transform-origin: var(--o, 50% 0); }
@@ -275,6 +287,17 @@ kbd { padding: 2px 9px; border: 1px solid var(--line-2); border-bottom-width: 3p
 .v-jump { display: flex; gap: 6px; }
 .v-jump button { padding: 0 12px; font-size: 14.5px; }
 .v-jump button.on { background: color-mix(in srgb, var(--tone) 34%, var(--card-2)); } .s-shot h2 { font-size: 42px; } .s-shot .kicker { margin-bottom: 14px; font-size: 16px; }
+.iter { display: grid; grid-template-columns: 1fr 1.05fr 1.2fr; gap: 18px; flex: 1; min-height: 0; margin-top: 30px; }
+.it { display: flex; flex-direction: column; padding: 24px 26px; border-top: 6px solid var(--c); }
+.it small { color: var(--c); font-size: 18px; font-weight: 650; }
+.it blockquote { flex: 1; margin: 12px 0 16px; padding: 16px 18px; border-radius: 16px; background: #0f0f10; color: var(--soft); font-family: "Mono", monospace; font-size: 16.5px; line-height: 1.55; }
+.it.is-final blockquote { font-family: "Plex", sans-serif; font-size: 19px; line-height: 1.5; } .it blockquote b { color: var(--ink); } .it blockquote i { color: var(--ink); }
+.it ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.it li { display: grid; grid-template-columns: 30px 1fr; align-items: start; padding: 11px 0; border-top: 1px solid var(--line); font-size: 19px; line-height: 1.35; }
+.it li::before { font-family: "Gabarito", sans-serif; font-size: 21px; font-weight: 700; line-height: 1.2; }
+.it li.no::before { content: "✗"; color: var(--bad); } .it li.yes::before { content: "✓"; color: var(--proof); }
+.it li.no { color: var(--soft); }
+.it.is-final { background: color-mix(in srgb, var(--proof) 10%, var(--card)); border-color: color-mix(in srgb, var(--proof) 50%, transparent); border-top-color: var(--proof); }
 .prompts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; flex: 1; margin-top: 36px; }
 .prompt { padding: 24px 26px; } .prompt small { color: var(--c); font-size: 17px; font-weight: 650; } .prompt b { display: block; margin: 2px 0 12px; font-family: "Gabarito", sans-serif; font-size: 28px; letter-spacing: -.02em; }
 .prompt pre { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; background: #0f0f10; color: var(--soft); font-family: "Mono", monospace; font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; }
@@ -320,12 +343,38 @@ body.has-laser #laser { opacity: 1; } body.is-pressing #laser { scale: 1.7; }
 <section class="slide" data-tone="studio" data-title="What we built">
   <p class="kicker" data-in><i></i>What we built</p>
   <h2 data-in>Not just a chatbot. <em>Four ways to learn.</em></h2>
-  <p class="lede" data-in style="max-width: 1200px">AI tutors answer everything and can prove none of it. Athenix answers from your own course material, shows the passage it used, and teaches it four ways.</p>
+  <p class="lede" data-in style="max-width: 1200px">Athenix answers from your own course material, shows the passage it used, and teaches it four ways.</p>
   <div class="modes">
     <div class="mode" style="--c: var(--proof)" data-in><figure style="--z: 1.9; --o: 42% 12%"><img src="assets/demo-cited.jpg" alt="Proof answering with sources"></figure><div><small>Ask</small><b>Proof</b><span>Answers with the passage they came from.</span></div></div>
     <div class="mode" style="--c: var(--board)" data-in><figure style="--z: 1.35; --o: 40% 20%"><img src="assets/board.jpg" alt="Board teaching on a chalkboard"></figure><div><small>Watch</small><b>Board</b><span>A lesson drawn and spoken, one step at a time.</span></div></div>
     <div class="mode" style="--c: var(--studio)" data-in><figure style="--z: 1.9; --o: 50% 30%"><img src="assets/studio.jpg" alt="Studio making study material"></figure><div><small>Practise</small><b>Studio</b><span>Notes, flashcards and quizzes from any topic or PDF.</span></div></div>
     <div class="mode" style="--c: var(--live)" data-in><figure style="--z: 1.5; --o: 45% 48%"><img src="assets/live.jpg" alt="Live shared whiteboard"></figure><div><small>Talk</small><b>Live</b><span>A voice tutor on a whiteboard you both draw on.</span></div></div>
+  </div>
+</section>
+
+<!-- the gap we found -->
+<section class="slide" data-tone="live" data-title="The gap we found">
+  <p class="kicker" data-in><i></i>The gap we found</p>
+  <h2 data-in>Students learn from chatbots that can <em>prove</em> nothing.</h2>
+  <div class="versus">
+    <div class="card chat is-bad" data-in>
+      <p class="who">a general chatbot</p>
+      <p class="q">What is the Law of Cosines?</p>
+      <p class="a">Sure! The Law of Cosines says <s>c² = a² + b² − 2ab·cos(C)</s>, and it works for <s>any triangle</s>. It was <s>first proved by Euclid</s>…</p>
+      <span class="verdict">No source. Which part can you trust?</span>
+    </div>
+    <div class="card chat is-good" data-in>
+      <p class="who">athenix · proof</p>
+      <p class="q">What is the Law of Cosines?</p>
+      <p class="a">For any triangle with sides a, b, c and opposite angles α, β, γ: c² = a² + b² − 2ab·cos γ <span class="cite">§8.2 · 5</span>. It applies to non-right triangles when you know two sides and the included angle, or all three sides <span class="cite">§8.2 · 22</span>.</p>
+      <span class="verdict">Every claim opens its passage</span>
+      <div class="slip"><b>Sources</b><span>§8.2 · chunk 5 <em>verified</em></span><span>§8.2 · chunk 22 <em>verified</em></span></div>
+    </div>
+  </div>
+  <div class="gap3" data-in>
+    <p><b>What students have</b>General chatbots: fluent, uncited, and not tied to the course they are examined on.</p>
+    <p><b>What is missing</b>A tutor that answers only from the course, shows the passage, and says so when the course does not cover it.</p>
+    <p><b>Who needs it</b>Students and teachers working from set material: school, college, exam prep, self-study.</p>
   </div>
 </section>
 
@@ -402,6 +451,42 @@ body.has-laser #laser { opacity: 1; } body.is-pressing #laser { scale: 1.7; }
   <div class="foot"><span>38 labelled questions · python -m eval.retrieval_eval</span><span>bars start at 40% so the gap is visible</span></div>
 </section>
 
+<!-- prompt design -->
+<section class="slide" data-tone="studio" data-title="Prompt design">
+  <p class="kicker" data-in><i></i>Prompt design</p>
+  <h2 data-in>Three prompts, <em>each fixing the last one’s failure</em>.</h2>
+  <div class="iter">
+    <div class="card it" style="--c: var(--bad)" data-in>
+      <small>Version 1 · Baseline</small>
+      <blockquote>“Answer the question using the context below.”</blockquote>
+      <ul>
+        <li class="no">Fills gaps from its own knowledge</li>
+        <li class="no">No citations</li>
+        <li class="no">No rule for a missing answer</li>
+      </ul>
+    </div>
+    <div class="card it" style="--c: var(--board)" data-in>
+      <small>Version 2 · Cite or decline</small>
+      <blockquote>“Answer ONLY from the chunks. Cite every claim as [source, page, chunk]. If the answer isn’t there, say: <i>The answer is not found in the uploaded documents.</i>”</blockquote>
+      <ul>
+        <li class="yes">Answers become checkable; declines can be counted</li>
+        <li class="no">Sometimes cites chunks it never saw</li>
+        <li class="no">Still answers when it “wants to help”</li>
+      </ul>
+    </div>
+    <div class="card it is-final" style="--c: var(--proof)" data-in>
+      <small>Version 3 · Final</small>
+      <blockquote><b>A separate grader decides first:</b> answer, retry with a rewritten query, or stop (3 attempts at most). <b>Stricter citation rules:</b> cite only chunks that directly support the sentence, and never invent sources. <b>Code checks every citation:</b> one repair, then decline.</blockquote>
+      <ul>
+        <li class="yes">12 / 12 traps declined</li>
+        <li class="yes">0 invented citations</li>
+        <li class="yes">The trace shows every decision and its reason</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>backend/rag/prompts.py</span><span>version 3 numbers: the 50-question end-to-end run</span></div>
+</section>
+
 <!-- 10 -->
 <section class="slide" data-tone="proof" data-title="End-to-end results" id="s-results">
   <p class="kicker" data-in><i></i>Testing</p>
@@ -459,12 +544,40 @@ body.has-laser #laser { opacity: 1; } body.is-pressing #laser { scale: 1.7; }
   </div>
 </section>
 
-<!-- close -->
-<section class="slide s-close" data-tone="proof" data-title="Close">
+<!-- recommendation -->
+<section class="slide" data-tone="proof" data-title="Recommendation">
   <p class="kicker" data-in><i></i>Recommendation</p>
-  <h2 data-in>Ask it something.<br><em>Check the source.</em></h2>
-  <p class="lede" data-in>Grounded in the course, cited, honest about what the course does not cover, and ready for any other course by uploading it.</p>
-  <div class="opens" data-in><a href="https://ragtutor.vercel.app" target="_blank" rel="noopener">ragtutor.vercel.app</a><a class="ghost" href="https://github.com/Aadhar-Gupta-0/RAGtutor" target="_blank" rel="noopener">github.com/Aadhar-Gupta-0/RAGtutor</a><span>Questions?</span></div>
+  <h2 data-in>Ground the tutor in the course. <em>Make it show the source.</em></h2>
+  <div class="reco">
+    <div class="card rc" style="--c: var(--proof)" data-in>
+      <small>Works today</small>
+      <b>A full course, answered with sources</b>
+      <ul>
+        <li><strong>34 / 38</strong> course questions answered, each cited</li>
+        <li><strong>12 / 12</strong> trap questions declined</li>
+        <li><strong>0</strong> invented citations</li>
+      </ul>
+    </div>
+    <div class="card rc" style="--c: var(--board)" data-in>
+      <small>Fix next</small>
+      <b>Fewer wrong refusals</b>
+      <ul>
+        <li>Loosen the grader for formula questions</li>
+        <li>Split chunks at headings, with the section title in each</li>
+        <li>Hand-mark the answers and add student-written questions</li>
+      </ul>
+    </div>
+    <div class="card rc" style="--c: var(--studio)" data-in>
+      <small>Where it goes</small>
+      <b>Any course, four ways to learn it</b>
+      <ul>
+        <li>A new course is an upload, with no code change</li>
+        <li>The same grounded core runs Proof, Board, Studio and Live</li>
+        <li>What the course does not cover is answered and labelled</li>
+      </ul>
+    </div>
+  </div>
+  <div class="opens" data-in><a href="https://ragtutor.vercel.app" target="_blank" rel="noopener">ragtutor.vercel.app</a><a class="ghost" href="https://github.com/Aadhar-Gupta-0/RAGtutor" target="_blank" rel="noopener">github.com/Aadhar-Gupta-0/RAGtutor</a><span class="ask">Questions?</span></div>
 </section>
 
 </main>
