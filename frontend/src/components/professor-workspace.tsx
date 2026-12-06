@@ -45,6 +45,12 @@ const CANVAS_TOOLS: ToolButton[] = [
 
 const SHAPE_UTILS = [CodeCellShapeUtil, PdfShapeUtil];
 
+// tldraw licence (free trial, valid until 2027-03-16). Not a secret: tldraw keys are checked in
+// the browser, so every visitor receives it anyway. Kept in code so a clipped Vercel value can't
+// hide the board.
+const TLDRAW_LICENSE_KEY =
+  "tldraw-2027-03-16/WyJaQnZ5S0p2UyIsWyIqIl0sMTYsIjIwMjctMDMtMTYiXQ.dODks7qfv4bCgNoQmznA041pWVwmJv5GhfGi7PwsQyEqPIb772ETO9RbIQyjJNeq+AmK9HloIagNQLI4l2lmKQ";
+
 export function ProfessorWorkspace() {
   const activeEditorRef = useRef<Editor | null>(null);
   const [mountedEditor, setMountedEditor] = useState<{
@@ -201,9 +207,7 @@ export function ProfessorWorkspace() {
             persistenceKey={`trace-session-${localSessions.activeSessionId}`}
             shapeUtils={SHAPE_UTILS}
             onMount={handleEditorMount}
-            {...(process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY
-              ? { licenseKey: process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY }
-              : {})}
+            licenseKey={TLDRAW_LICENSE_KEY}
           />
         ) : null}
       </div>
