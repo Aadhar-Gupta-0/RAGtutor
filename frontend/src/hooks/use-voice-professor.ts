@@ -38,7 +38,7 @@ import {
 import type { TranscriptEntry } from "@/lib/session-types";
 import { showPdfPage } from "@/shapes/pdf-shape";
 import { askCourse, listCourseDocuments, showCitationOnBoard } from "@/lib/rag-client";
-import { INK_COLORS, type InkStroke, sketch, strokeProblem } from "@/lib/live-ink";
+import { cleanStroke, INK_COLORS, sketch, strokeProblem } from "@/lib/live-ink";
 
 export type VoiceStatus = "disconnected" | "connecting" | "connected" | "error";
 
@@ -122,12 +122,15 @@ THE BOARD
   on screen; never invent a page number or claim a page supports something you have not read.
 - When the learner asks you to explain, show, or teach a concept, DRAW IT YOURSELF, live, without being asked.
   Use the sketch tool: it draws stroke by stroke in front of the learner while you keep talking.
-- Teach the way a person does at a board: draw a little, say a little. Make several small sketch calls
-  (two to five strokes each), one per idea, and talk about each part as it appears. Never draw the whole
-  figure in one call and never go quiet while drawing.
+- Teach the way a person does at a board: draw a part, talk about it, draw the next part. Use one sketch call
+  per idea, with as many strokes as that part needs, and keep talking while it draws.
+- There is no limit on how much you draw. A detailed figure can take dozens of strokes over many sketch calls:
+  keep going until the whole drawing is finished, with every part and label the learner asked for. Never stop
+  early, simplify, or leave something out because the drawing is getting big.
 - Call inspect_board before your first sketch and whenever you are unsure where things are. It gives the visible
   area and the position of everything on the board, in the same page coordinates sketch uses (y grows downward).
-- Draw inside the visible area, in empty space, at a comfortable size (a main figure about 300 to 400 units wide).
+- Start in empty space inside the visible area, at whatever size the idea needs. A big drawing may grow past the
+  visible area; the board zooms out by itself to keep everything in view.
 - If the learner has drawn something relevant, build on THEIR drawing: add to it and label it in place.
 - To point something out, draw an arrow to the exact spot with a short text label at the arrow's tail
   ("the nucleus", "start here", "this side is longer"). Labels are short: a few words or a formula.
@@ -323,44 +326,52 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
       description:
         "Draw on the whiteboard live, stroke by stroke, in page coordinates (see inspect_board). Returns at once while " +
         "the ink animates, so keep talking. Strokes: line/arrow (x1,y1,x2,y2), circle (cx,cy,r), rect (x,y,w,h), " +
-        "curve (points), dot (x,y), text (x,y is the top-left; text). Make several small calls, one per idea.",
+        "curve (points), dot (x,y), text (x,y is the top-left; text). One call per idea, any number of strokes, and as " +
+        "many calls as the drawing needs. " +
+        `Colours: ${INK_COLORS.join(", ")}. Leave out fields a stroke does not use.`,
+      // Deliberately forgiving: the voice model often sends empty fields as null, names a colour
+      // the board does not have ("gray" for the Moon), or packs many strokes into one call. Any
+      // of those used to make the whole call fail, and the drawing stopped halfway. Now each
+      // stroke is tidied in code and only a stroke that truly cannot be drawn is skipped.
       parameters: z.object({
         strokes: z
           .array(
             z.object({
-              kind: z.enum(["line", "arrow", "circle", "rect", "curve", "dot", "text"]),
-              x1: z.number().optional(),
-              y1: z.number().optional(),
-              x2: z.number().optional(),
-              y2: z.number().optional(),
-              cx: z.number().optional(),
-              cy: z.number().optional(),
-              r: z.number().optional(),
-              x: z.number().optional(),
-              y: z.number().optional(),
-              w: z.number().optional(),
-              h: z.number().optional(),
-              points: z.array(z.object({ x: z.number(), y: z.number() })).max(60).optional(),
-              text: z.string().max(80).optional(),
-              size: z.enum(["s", "m", "l"]).optional(),
-              color: z.enum(INK_COLORS).optional(),
-              dashed: z.boolean().optional(),
+              kind: z.string(),
+              x1: z.number().nullable().optional(),
+              y1: z.number().nullable().optional(),
+              x2: z.number().nullable().optional(),
+              y2: z.number().nullable().optional(),
+              cx: z.number().nullable().optional(),
+              cy: z.number().nullable().optional(),
+              r: z.number().nullable().optional(),
+              x: z.number().nullable().optional(),
+              y: z.number().nullable().optional(),
+              w: z.number().nullable().optional(),
+              h: z.number().nullable().optional(),
+              points: z.array(z.object({ x: z.number(), y: z.number() })).nullable().optional(),
+              text: z.string().nullable().optional(),
+              size: z.string().nullable().optional(),
+              color: z.string().nullable().optional(),
+              dashed: z.boolean().nullable().optional(),
             }),
           )
-          .min(1)
-          .max(8),
+          .min(1),
       }),
       execute: async ({ strokes }) => {
         const editor = optionsRef.current.editor;
         if (!editor) return "The board is not ready.";
-        const problems = (strokes as InkStroke[]).map(strokeProblem);
-        const valid = (strokes as InkStroke[]).filter((_, i) => !problems[i]);
-        if (!valid.length) return `Nothing was drawn: ${problems.filter(Boolean).join("; ")}.`;
+        const cleaned = strokes.map((stroke) => cleanStroke(stroke));
+        const problems = cleaned.map(strokeProblem);
+        const valid = cleaned.filter((_, i) => !problems[i]);
+        if (!valid.length) {
+          return `Nothing was drawn: ${problems.filter(Boolean).join("; ")}. Send the stroke again with those numbers filled in.`;
+        }
         const ids = sketch(editor, valid);
         return JSON.stringify({
           drawing: valid.map((stroke, i) => ({ shapeId: ids[i], kind: stroke.kind, text: stroke.text })),
           skipped: problems.filter(Boolean),
-          nextStep: "The ink is being drawn now. Keep talking about this part, then sketch the next idea.",
+          nextStep: "The ink is being drawn now. Keep talking about this part, then sketch the next part. Continue until the whole drawing is done.",
         });
       },
     });

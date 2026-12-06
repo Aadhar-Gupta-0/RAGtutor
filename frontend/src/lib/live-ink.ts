@@ -6,8 +6,39 @@ import { createShapeId, type Editor, getIndices, toRichText, type TLShapeId } fr
 // letter by letter. Strokes from successive calls queue up, so the drawing keeps pace
 // with the tutor's speech instead of appearing all at once.
 
-export const INK_COLORS = ["black", "blue", "red", "green", "orange", "violet"] as const;
+export const INK_COLORS = [
+  "black", "grey", "blue", "light-blue", "red", "light-red", "green", "light-green", "orange", "yellow", "violet", "light-violet",
+] as const;
 export type InkColor = (typeof INK_COLORS)[number];
+
+// The tutor names colours freely ("gray", "white", "purple"). Anything it says is mapped to
+// a colour the board has, so an unexpected name never stops a drawing.
+const COLOR_WORDS: Record<string, InkColor> = {
+  gray: "grey", silver: "grey", white: "grey", brown: "orange", gold: "yellow", amber: "yellow",
+  pink: "light-red", magenta: "light-red", purple: "violet", lilac: "light-violet", lavender: "light-violet",
+  cyan: "light-blue", teal: "light-blue", turquoise: "light-blue", navy: "blue", lime: "light-green", "dark-green": "green",
+};
+
+export function inkColor(name: unknown): InkColor {
+  const key = String(name ?? "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+  if ((INK_COLORS as readonly string[]).includes(key)) return key as InkColor;
+  return COLOR_WORDS[key] ?? COLOR_WORDS[key.replace(/^(light|dark|pale|bright)-/, "")] ?? "black";
+}
+
+/** Tidy one stroke as the tutor sent it: empty fields dropped, colour and size made valid,
+ *  and broken points removed. Nothing is shortened: the tutor may draw as much as it likes. */
+export function cleanStroke(raw: Record<string, unknown>): InkStroke {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) if (value !== null && value !== undefined) out[key] = value;
+  for (const key of ["x1", "y1", "x2", "y2", "cx", "cy", "r", "x", "y", "w", "h"]) {
+    if (typeof out[key] === "string" && out[key] !== "" && Number.isFinite(Number(out[key]))) out[key] = Number(out[key]);
+  }
+  out.color = inkColor(out.color);
+  if (out.size !== "s" && out.size !== "m" && out.size !== "l") delete out.size;
+  if (Array.isArray(out.points)) out.points = out.points.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y));
+  out.dashed = out.dashed === true;
+  return out as unknown as InkStroke;
+}
 
 export type InkStroke = {
   kind: "line" | "arrow" | "circle" | "rect" | "curve" | "dot" | "text";
@@ -163,11 +194,21 @@ async function drawStroke(editor: Editor, id: TLShapeId, stroke: InkStroke) {
     props: { richText: toRichText(instant() ? text : ""), font: "draw", size: stroke.size ?? "m", color, autoSize: true, textAlign: "start" },
   });
   if (instant()) return;
+  // A short label is written at a natural pace; a long one speeds up so it takes about 2.5 s at most.
+  const letterPause = Math.max(4, Math.min(26, 2500 / Math.max(1, text.length)));
   for (let i = 1; i <= text.length; i++) {
     if (editor.isDisposed) return;
     editor.updateShape({ id, type: "text", props: { richText: toRichText(text.slice(0, i)) } });
-    await wait(26);
+    await wait(letterPause);
   }
+}
+
+/** A big drawing can grow past the edge of the screen. When a new stroke lands outside the
+ *  view, the board zooms out just enough to show everything, so nothing is drawn unseen. */
+function keepInView(editor: Editor, id: TLShapeId) {
+  const bounds = editor.getShapePageBounds(id);
+  if (!bounds || editor.getViewportPageBounds().contains(bounds)) return;
+  editor.zoomToFit({ animation: { duration: instant() ? 0 : 500 } });
 }
 
 /** Why a stroke cannot be drawn, or null if it is complete. */
@@ -198,6 +239,7 @@ export function sketch(editor: Editor, strokes: InkStroke[]): TLShapeId[] {
       if (editor.isDisposed) return;
       try {
         await drawStroke(editor, ids[i], strokes[i]);
+        keepInView(editor, ids[i]);
       } catch {
         // One bad stroke should not stop the rest of the drawing.
       }
