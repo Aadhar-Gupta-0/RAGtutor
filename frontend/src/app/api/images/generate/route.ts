@@ -4,7 +4,6 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 
 const ALLOWED_SIZES = new Set(["1024x1024", "1536x1024", "1024x1536"]);
-const ALLOWED_QUALITIES = new Set(["low", "medium", "high"]);
 
 export async function POST(request: Request) {
   const apiKey = process.env.OPENAI_API_KEY;
@@ -25,8 +24,8 @@ export async function POST(request: Request) {
   }
 
   const size = typeof body.size === "string" && ALLOWED_SIZES.has(body.size) ? body.size : "1024x1024";
-  const quality =
-    typeof body.quality === "string" && ALLOWED_QUALITIES.has(body.quality) ? body.quality : "low";
+  // Always low quality: the cheapest image, and plenty for a whiteboard sketch.
+  const quality = "low";
   const sessionId =
     typeof body.sessionId === "string" && body.sessionId.length <= 128 ? body.sessionId : "anonymous";
 

@@ -43,7 +43,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         session: {
           type: "realtime",
-          model: "gpt-realtime-2.1",
+          model: "gpt-realtime-2.1-mini",
           audio: { output: { voice: "marin" } },
         },
       }),

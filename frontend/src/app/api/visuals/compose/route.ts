@@ -145,7 +145,7 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gpt-5.6-sol",
+        model: "gpt-5.6-luna", // the low-cost 5.6 model: keeps the OpenAI key cheap
         reasoning: { effort: "low" }, // the learner is waiting mid-conversation; a quick sketch beats a slow one
         safety_identifier: createHash("sha256").update(sessionId).digest("hex"),
         instructions: VISUAL_INSTRUCTIONS,
