@@ -806,7 +806,7 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
         }
 
         const session = new RealtimeSession(createProfessorAgent(), {
-          model: "gpt-realtime-2.1-mini",
+          model: "gpt-realtime-2.1",
           workflowName: "Athenix whiteboard professor",
           config: {
             outputModalities: ["audio"],

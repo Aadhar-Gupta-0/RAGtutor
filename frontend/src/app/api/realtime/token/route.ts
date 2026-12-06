@@ -43,7 +43,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         session: {
           type: "realtime",
-          model: "gpt-realtime-2.1-mini",
+          model: "gpt-realtime-2.1",
           audio: {
             // The app asks for each reply itself (so the board picture goes in first). Saying so
             // here, when the session is created, means the server never replies on its own in
