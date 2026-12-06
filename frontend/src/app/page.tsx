@@ -237,7 +237,6 @@ Ask it anything. Right now its course is trigonometry, from the OpenStax Precalc
             <Link href="/board" className="ax-btn ax-btn-ghost">Watch a lesson <ArrowUpRight size={16} /></Link>
           </div>
         </section>
-        <p className="ax-foot">Course material: OpenStax Precalculus 2e, chapters 5 to 8 (trigonometry), CC BY-NC-SA 4.0.</p>
       </div>
     </Shell>
   );

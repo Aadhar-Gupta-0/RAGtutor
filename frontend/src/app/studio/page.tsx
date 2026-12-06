@@ -105,17 +105,6 @@ function Create({ study, initialSource, initialTopic }: { study: Study; initialS
   return (
     <>
       <div className="ax-create">
-        <div className="ax-teach">
-          <input
-            className="ax-teach-topic"
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            placeholder={source ? `Focus (optional). Default: ${describeSection(source).title}` : "Topic, such as inverse trigonometric functions"}
-            aria-label="Topic"
-            maxLength={300}
-          />
-          <SectionSelect sections={sections} value={source} onChange={setSource} anyLabel="Whole course" />
-        </div>
         <div className="ax-make">
           {([
             ["notes", BookText, "Notes", "The section in short, with key terms."],
@@ -136,7 +125,20 @@ function Create({ study, initialSource, initialTopic }: { study: Study; initialS
             </button>
           ))}
         </div>
-        {!effectiveTopic ? <p className="ax-muted">Type a topic or pick a section to start.</p> : null}
+        <div className="ax-teach ax-studio-bar">
+          <input
+            className="ax-teach-topic"
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+            placeholder={source ? `Focus (optional). Default: ${describeSection(source).title}` : "Topic, such as inverse trigonometric functions"}
+            aria-label="Topic"
+            maxLength={300}
+          />
+          <div className="ax-pick">
+            <SectionSelect sections={sections} value={source} onChange={setSource} anyLabel="Whole course" />
+          </div>
+        </div>
+        {!effectiveTopic ? <p className="ax-muted">Type a topic or pick a section below, then choose what to make.</p> : null}
         {busy ? <p className="ax-muted" role="status">Reading the textbook and writing your {busy}. This takes 10 to 40 seconds.</p> : null}
         {error ? <p className="ax-error">{error}</p> : null}
       </div>

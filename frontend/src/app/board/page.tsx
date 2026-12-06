@@ -210,28 +210,13 @@ function BoardApp() {
   return (
     <Shell wide>
       <div className="ax-board-page ax-tone-board">
-        <form className="ax-teach" onSubmit={(e) => { e.preventDefault(); void teach(topic, source, true); }}>
-          <input
-            className="ax-teach-topic"
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            placeholder="What should I teach you?"
-            aria-label="Lesson topic"
-            maxLength={300}
-          />
-          <SectionSelect sections={sections} value={source} onChange={setSource} anyLabel="Any section" />
-          <button className="ax-btn ax-btn-board" disabled={Boolean(busy) || !topic.trim()} type="submit">
-            {busy && !handOpen ? <LoaderCircle className="ax-spin" size={16} /> : null} Teach it
-          </button>
-        </form>
-
         <div className={`ax-board-layout${steps.length ? "" : " is-empty"}`}>
           <section className="ax-board-stage">
             <div className="ax-board-frame">
               <Chalkboard items={items} current={current} />
               {!steps.length && !busy ? (
                 <div className="ax-board-empty">
-                  {notice ? <p className="ax-board-notice">{notice}</p> : <p>Pick a topic. I will work through it here, one step at a time, from your course.</p>}
+                  {notice ? <p className="ax-board-notice">{notice}</p> : <p>Pick a topic below, or add your own PDF. I will work through it here, one step at a time.</p>}
                   <div className="ax-starters">
                     {STARTERS.map((s) => (
                       <button key={s} type="button" onClick={() => { setTopic(s); void teach(s, source, true); }}>
@@ -307,6 +292,20 @@ function BoardApp() {
             ) : null}
             {error ? <p className="ax-error">{error}</p> : null}
             {notice && steps.length ? <p className="ax-board-notice ax-light">{notice}</p> : null}
+            <form className="ax-teach ax-teach-bottom" onSubmit={(e) => { e.preventDefault(); void teach(topic, source, true); }}>
+              <input
+                className="ax-teach-topic"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="What should I teach you?"
+                aria-label="Lesson topic"
+                maxLength={300}
+              />
+              <SectionSelect sections={sections} value={source} onChange={setSource} anyLabel="Any section" />
+              <button className="ax-btn ax-btn-board" disabled={Boolean(busy) || !topic.trim()} type="submit">
+                {busy && !handOpen ? <LoaderCircle className="ax-spin" size={16} /> : null} Teach it
+              </button>
+            </form>
           </section>
 
           {steps.length ? (

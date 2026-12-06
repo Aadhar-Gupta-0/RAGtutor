@@ -113,6 +113,19 @@ export const ask = (question: string, history: ChatTurn[] = [], memory: string[]
   call<Answer>("ask", post({ question, history, memory }));
 export const listDocuments = () => call<{ documents: CourseDocument[] }>("documents").then((r) => r.documents);
 
+export type UploadResult = { filename: string; status: "indexed" | "skipped" | "empty" | "rejected" | "error"; reason?: string; chunks?: number };
+
+/** Files go through the website, which accepts at most about 4.5 MB per request. */
+export const MAX_UPLOAD_MB = 4;
+export const UPLOAD_TYPES = ".pdf,.txt,.md,.docx";
+
+/** Add a book or chapter to the course: the backend reads, chunks and indexes it. */
+export const uploadDocument = (file: File) => {
+  const form = new FormData();
+  form.append("files", file);
+  return call<{ results: UploadResult[] }>("documents", { method: "POST", body: form }).then((r) => r.results[0]);
+};
+
 export const boardLesson = (
   topic: string,
   options: { question?: string; board?: Array<{ id: string; label: string; text?: boolean; box?: number[] }>; source?: string | null } = {},
@@ -157,7 +170,8 @@ export function describeSection(file: string): Section {
     .replace(/Triangles Law of/, "Triangles: Law of")
     .replace(/^Double Angle Half Angle/, "Double-Angle, Half-Angle")
     .replace(/^Sum to Product and Product to Sum/, "Sum-to-Product and Product-to-Sum");
-  return { file, code, title, chapter: code.split(".")[0] || "Other" };
+  // Files the student added have no section number: group them together.
+  return { file, code, title, chapter: code.split(".")[0] || "Your uploads" };
 }
 
 export const sectionLabel = (file: string) => {

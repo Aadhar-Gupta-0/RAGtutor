@@ -1,79 +1,43 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-  ArrowUp, Brain, ChevronRight, CircleAlert, LoaderCircle, MessageSquare, PanelLeft, PenLine, SquarePen, Trash2, X,
-} from "lucide-react";
+import { ArrowUp, ChevronRight, CircleAlert, LoaderCircle, PanelLeft, PenLine, SquarePen, Trash2 } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { Prose } from "@/components/prose";
-import { LessonBoard } from "@/components/lesson-board";
-import {
-  type Answer, ask, boardLesson, type Citation, errorText, type Lesson, passageLabel, sectionLabel,
-} from "@/lib/athenix";
-import {
-  addQuestion, type Chat, deleteChat, forget, historyOf, remember, settleReply, startChat, useChats,
-} from "@/lib/chats";
-import { useNow } from "@/lib/study-store";
-
-const EXAMPLES = [
-  "Hi! My name is Aadhar and I'm preparing for my maths exam.",
-  "What is a radian, and how do I convert degrees to radians?",
-  "Draw the graph of y = sin x and explain its period.",
-  "State the Law of Sines and when to use it.",
-];
-
-// Asking to see something drawn sends the answer to the board straight away.
-const WANTS_BOARD = /\b(draw|sketch|plot|graph|diagram|show (me )?on the board|whiteboard|board)\b/i;
+import { type Answer, ask, type Citation, errorText, passageLabel, sectionLabel } from "@/lib/athenix";
+import { addQuestion, type Chat, deleteChat, historyOf, remember, settleReply, startChat, useChats } from "@/lib/chats";
 
 const citeKey = (c: Pick<Citation, "source" | "chunk_id">) => `${c.source}#${c.chunk_id}`;
 
-function ago(then: number, now: number) {
-  const m = Math.round((now - then) / 60000);
-  if (m < 1) return "now";
-  if (m < 60) return `${m}m`;
-  const h = Math.round(m / 60);
-  return h < 24 ? `${h}h` : `${Math.round(h / 24)}d`;
+/** First name from a remembered "The student's name is …" fact, for the greeting. */
+function nameFrom(memory: string[]) {
+  for (const fact of memory) {
+    const m = fact.match(/name is ([A-Za-z][\w'-]*)/i);
+    if (m) return m[1][0].toUpperCase() + m[1].slice(1);
+  }
+  return null;
 }
 
 function ProofApp() {
   const params = useSearchParams();
   const { chats, memory } = useChats();
-  const now = useNow();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
-  const [listOpen, setListOpen] = useState(true);
-  const [lesson, setLesson] = useState<Lesson | null>(null);
-  const [boardBusy, setBoardBusy] = useState<string | null>(null);
-  const [boardNotice, setBoardNotice] = useState<string | null>(null);
+  // "auto": open on wide screens, hidden on phones (decided in CSS) until the student toggles it.
+  const [sidebar, setSidebar] = useState<"auto" | boolean>("auto");
   const asked = useRef(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const chat: Chat | undefined = chats.find((c) => c.id === activeId);
-
-  const draw = useCallback(async (result: Answer) => {
-    const topic = (result.query || result.question).slice(0, 300);
-    setBoardBusy("Planning the board…");
-    setBoardNotice(null);
-    try {
-      const next = await boardLesson(topic, { source: result.citations[0]?.source ?? null });
-      if (next.declined || !next.steps.length) {
-        setBoardNotice(next.message || "I could not draw that one. Try asking it another way.");
-      } else {
-        setLesson(next);
-      }
-    } catch (error) {
-      setBoardNotice(errorText(error));
-    } finally {
-      setBoardBusy(null);
-    }
-  }, []);
+  const name = nameFrom(memory);
 
   const submit = useCallback(async (text: string) => {
     const q = text.trim();
     if (!q || busy) return;
-    // The history is what came before this question; memory is shared by every chat.
+    // The history is what came before this message; memory is shared by every chat.
     const history = historyOf(chat);
     let chatId = chat?.id;
     let replyId: string;
@@ -89,15 +53,13 @@ function ProofApp() {
       const result = await ask(q, history, memory);
       remember(result.remember ?? []);
       settleReply(chatId, replyId, { result });
-      const answered = result.mode !== "chat" && (!result.refused || Boolean(result.general_answer));
-      if (answered && WANTS_BOARD.test(q)) void draw(result);
     } catch (error) {
       settleReply(chatId, replyId, { error: errorText(error) });
     } finally {
       setBusy(false);
       field.current?.focus({ preventScroll: true });
     }
-  }, [busy, chat, memory, draw]);
+  }, [busy, chat, memory]);
 
   // Arriving from the home page with ?q=…: ask it in a new chat, once.
   useEffect(() => {
@@ -109,13 +71,13 @@ function ProofApp() {
   }, [params, submit]);
 
   // Keep the newest message in view.
-  const count = chat?.messages.length ?? 0;
-  const lastPending = chat?.messages.at(-1)?.role === "assistant" && Boolean((chat?.messages.at(-1) as { pending?: boolean }).pending);
+  const last = chat?.messages.at(-1);
+  const settled = last?.role === "assistant" && !last.pending;
   useEffect(() => {
-    if (!count) return;
+    if (!chat) return;
     const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     bottom.current?.scrollIntoView({ block: "end", behavior: smooth ? "smooth" : "auto" });
-  }, [count, lastPending, activeId]);
+  }, [chat?.messages.length, settled, activeId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const newChat = () => {
     setActiveId(null);
@@ -123,121 +85,95 @@ function ProofApp() {
     field.current?.focus();
   };
 
+  const composer = (
+    <form className="ax-ask ax-chat-ask" onSubmit={(e) => { e.preventDefault(); void submit(question); }}>
+      <textarea
+        ref={field}
+        value={question}
+        onChange={(e) => setQuestion(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(question); } }}
+        placeholder={chat ? "Reply to Athenix" : "Ask anything"}
+        aria-label="Your message"
+        rows={1}
+        maxLength={2000}
+        autoFocus
+      />
+      <button type="submit" className="ax-send" disabled={busy || !question.trim()} aria-label="Send">
+        {busy ? <LoaderCircle className="ax-spin" size={20} /> : <ArrowUp size={20} />}
+      </button>
+    </form>
+  );
+
   return (
     <Shell wide>
-      <div className={`ax-chat-page${listOpen ? " has-list" : ""}`}>
-        {listOpen ? (
+      <div className={`ax-chat-page${sidebar !== false ? " has-list" : ""}${sidebar === "auto" ? " is-auto" : ""}`}>
+        {sidebar !== false ? (
           <aside className="ax-chat-list" aria-label="Your chats">
-            <button type="button" className="ax-btn ax-btn-ghost ax-btn-sm ax-new-chat" onClick={newChat}>
-              <SquarePen size={15} /> New chat
+            <div className="ax-chat-list-top">
+              <button type="button" className="ax-icon" onClick={() => setSidebar(false)} aria-label="Hide chats"><PanelLeft size={18} /></button>
+            </div>
+            <button type="button" className="ax-chat-new" onClick={newChat}>
+              <SquarePen size={16} /> New chat
             </button>
-            <p className="ax-list-label">Chats</p>
             {chats.length ? (
-              <ul className="ax-chat-items">
-                {chats.map((c) => (
-                  <li key={c.id} className={c.id === activeId ? "is-active" : undefined}>
-                    <button type="button" onClick={() => setActiveId(c.id)} aria-current={c.id === activeId ? "true" : undefined}>
-                      <MessageSquare size={14} aria-hidden />
-                      <span>{c.title}</span>
-                      <small>{now ? ago(c.updated, now) : ""}</small>
-                    </button>
-                    <button
-                      type="button"
-                      className="ax-chat-del"
-                      aria-label={`Delete chat “${c.title}”`}
-                      onClick={() => { deleteChat(c.id); if (c.id === activeId) setActiveId(null); }}
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="ax-list-empty">Your conversations are saved here, in this browser.</p>
-            )}
-
-            <section className="ax-memory" aria-label="Memory">
-              <p className="ax-list-label"><Brain size={14} aria-hidden /> Memory</p>
-              {memory.length ? (
-                <ul>
-                  {memory.map((fact) => (
-                    <li key={fact}>
-                      <span>{fact}</span>
-                      <button type="button" aria-label={`Forget: ${fact}`} onClick={() => forget(fact)}><X size={13} /></button>
+              <>
+                <p className="ax-list-label">Recents</p>
+                <ul className="ax-chat-items">
+                  {chats.map((c) => (
+                    <li key={c.id} className={c.id === activeId ? "is-active" : undefined}>
+                      <button type="button" onClick={() => setActiveId(c.id)} aria-current={c.id === activeId ? "true" : undefined}>
+                        {c.title}
+                      </button>
+                      <button
+                        type="button"
+                        className="ax-chat-del"
+                        aria-label={`Delete chat “${c.title}”`}
+                        onClick={() => { deleteChat(c.id); if (c.id === activeId) setActiveId(null); }}
+                      >
+                        <Trash2 size={14} />
+                      </button>
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p className="ax-list-empty">Tell me about yourself (your name, your class, your exam) and I will remember it in every chat.</p>
-              )}
-            </section>
+              </>
+            ) : null}
           </aside>
         ) : null}
 
-        <section className="ax-chat-col ax-tone-proof">
-          <header className="ax-chat-top">
-            <button type="button" className="ax-icon" onClick={() => setListOpen((o) => !o)} aria-label={listOpen ? "Hide chats" : "Show chats"} aria-expanded={listOpen}>
-              <PanelLeft size={18} />
-            </button>
-            <h1>{chat?.title ?? "New chat"}</h1>
-            <button type="button" className="ax-icon" onClick={newChat} aria-label="New chat"><SquarePen size={17} /></button>
-          </header>
+        <section className={`ax-chat-main ax-tone-proof${chat ? "" : " is-empty"}`}>
+          {sidebar !== true ? (
+            <div className="ax-chat-tools">
+              <button type="button" className="ax-icon" onClick={() => setSidebar(true)} aria-label="Show chats"><PanelLeft size={18} /></button>
+              <button type="button" className="ax-icon" onClick={newChat} aria-label="New chat"><SquarePen size={17} /></button>
+            </div>
+          ) : null}
 
-          <div className="ax-chat-scroll" aria-live="polite">
-            {!chat ? (
-              <div className="ax-chat-hello">
-                <h2>{memory.length ? "Welcome back." : "Ask the course."}</h2>
-                <p>
-                  Answers come from your textbook and link to the exact passage. Anything the book does not cover is answered
-                  from general knowledge and labelled. I remember the conversation, and what you tell me about yourself.
-                </p>
-                <ul className="ax-hello-list">
-                  {EXAMPLES.map((e) => (
-                    <li key={e}><button type="button" onClick={() => void submit(e)} disabled={busy}>{e}</button></li>
-                  ))}
-                </ul>
+          {chat ? (
+            <>
+              <div className="ax-chat-scroll" aria-live="polite">
+                <div className="ax-chat-inner">
+                  {chat.messages.map((m) =>
+                    m.role === "user" ? (
+                      <div key={m.id} className="ax-msg is-user"><p>{m.text}</p></div>
+                    ) : (
+                      <div key={m.id} className="ax-msg is-bot">
+                        {m.pending ? <Thinking /> : null}
+                        {m.error ? <p className="ax-error">{m.error}</p> : null}
+                        {m.result ? (m.result.mode === "chat" ? <Prose text={m.result.answer} /> : <AnswerView result={m.result} />) : null}
+                      </div>
+                    ),
+                  )}
+                  <div ref={bottom} />
+                </div>
               </div>
-            ) : (
-              chat.messages.map((m) =>
-                m.role === "user" ? (
-                  <div key={m.id} className="ax-msg is-user"><p>{m.text}</p></div>
-                ) : (
-                  <div key={m.id} className="ax-msg is-bot">
-                    {m.pending ? <Thinking /> : null}
-                    {m.error ? <p className="ax-error">{m.error}</p> : null}
-                    {m.result ? (
-                      m.result.mode === "chat" ? (
-                        <Prose text={m.result.answer} />
-                      ) : (
-                        <AnswerView result={m.result} onDraw={() => void draw(m.result!)} drawing={Boolean(boardBusy)} />
-                      )
-                    ) : null}
-                  </div>
-                ),
-              )
-            )}
-            <div ref={bottom} />
-          </div>
-
-          <form className="ax-ask ax-chat-ask" onSubmit={(e) => { e.preventDefault(); void submit(question); }}>
-            <textarea
-              ref={field}
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(question); } }}
-              placeholder={chat ? "Reply, or ask a follow-up" : "Say hi, or ask anything"}
-              aria-label="Your message"
-              rows={1}
-              maxLength={2000}
-            />
-            <button type="submit" className="ax-send" disabled={busy || !question.trim()} aria-label="Send">
-              {busy ? <LoaderCircle className="ax-spin" size={20} /> : <ArrowUp size={20} />}
-            </button>
-          </form>
-        </section>
-
-        <section className="ax-chat-board" aria-label="Whiteboard">
-          <LessonBoard lesson={lesson} busy={boardBusy} notice={boardNotice} />
+              <div className="ax-chat-dock">{composer}</div>
+            </>
+          ) : (
+            <div className="ax-chat-hello">
+              <h1>{name ? `What are we learning today, ${name}?` : "What are we learning today?"}</h1>
+              {composer}
+            </div>
+          )}
         </section>
       </div>
     </Shell>
@@ -247,24 +183,21 @@ function ProofApp() {
 /** The request is one call, so this shows the agent's stages without claiming which one is running. */
 function Thinking() {
   return (
-    <div className="ax-thinking" role="status" aria-label="Reading the conversation, searching the textbook, writing the answer">
-      <p className="ax-stages">
-        {["reading the chat", "searching the textbook", "writing"].map((stage, i) => (
-          <span key={stage} style={{ "--d": i } as React.CSSProperties}>{stage}</span>
-        ))}
-      </p>
+    <div className="ax-thinking" role="status" aria-label="Thinking">
       <div className="ax-skel" aria-hidden><i /><i /><i /></div>
     </div>
   );
 }
 
-function AnswerView({ result, onDraw, drawing }: { result: Answer; onDraw: () => void; drawing: boolean }) {
+function AnswerView({ result }: { result: Answer }) {
   const [open, setOpen] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const items = useRef(new Map<string, HTMLLIElement>());
   const verified = result.citations.filter((c) => c.verified).length;
+  const firstSource = result.citations[0]?.source;
   const general = result.refused && Boolean(result.general_answer);
   const canTeach = !result.refused || general;
+  const topic = result.query || result.question;
 
   // A citation in the answer opens its line in the source list and brings it into view.
   const showSource = (key: string) => {
@@ -276,7 +209,6 @@ function AnswerView({ result, onDraw, drawing }: { result: Answer; onDraw: () =>
 
   return (
     <>
-      {result.query ? <p className="ax-rewrote">Searched the book for <q>{result.query}</q></p> : null}
       <div className="ax-answer is-solo">
         <div className="ax-answer-main">
           {general ? (
@@ -291,9 +223,12 @@ function AnswerView({ result, onDraw, drawing }: { result: Answer; onDraw: () =>
           )}
           {canTeach ? (
             <div className="ax-answer-actions">
-              <button type="button" className="ax-btn ax-btn-board ax-btn-sm" onClick={onDraw} disabled={drawing}>
-                <PenLine size={15} /> Draw it on the board
-              </button>
+              <Link
+                className="ax-btn ax-btn-board ax-btn-sm"
+                href={`/board?topic=${encodeURIComponent(topic.slice(0, 300))}${firstSource ? `&source=${encodeURIComponent(firstSource)}` : ""}`}
+              >
+                <PenLine size={15} /> Teach me this on the board
+              </Link>
             </div>
           ) : null}
         </div>
