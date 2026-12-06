@@ -178,6 +178,11 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
   const latestCodeActivityRef = useRef<CodeActivity | null>(null);
   const liveCodeItemIdRef = useRef<string | null>(null);
   const transcriptTimesRef = useRef(new Map<string, number>());
+  // Counts replies the server has started, so a turn never gets a second reply from us.
+  const responsesStartedRef = useRef(0);
+  // Bumped whenever the live session should end (switching whiteboards, leaving the page),
+  // so a connection still being set up at that moment is closed instead of kept.
+  const connectionGenerationRef = useRef(0);
   const [status, setStatus] = useState<VoiceStatus>("disconnected");
   const [statusSessionId, setStatusSessionId] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
@@ -756,7 +761,7 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
     });
   }
 
-  async function respondWithBoard(session: RealtimeSession) {
+  async function respondWithBoard(session: RealtimeSession, startedBeforeTurn: number) {
     const editor = optionsRef.current.editor;
     if (editor) {
       const image = await captureBoard(editor);
@@ -769,6 +774,11 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
         }
       }
     }
+    // We ask for the reply ourselves so the board picture goes in first. If the server
+    // already started a reply for this turn on its own (its default settings were still
+    // in force, or our "do not reply on your own" setting did not take), asking again
+    // would make the professor answer twice.
+    if (responsesStartedRef.current !== startedBeforeTurn) return;
     session.transport.sendEvent({ type: "response.create" });
   }
 
@@ -776,7 +786,10 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
     if (sessionRef.current) return sessionRef.current;
     if (connectionRef.current) return connectionRef.current;
 
-    const connection = (async () => {
+    const generation = connectionGenerationRef.current;
+    // Declared first so the attempt can recognise itself when it finishes.
+    let connection: Promise<RealtimeSession | null> | null = null;
+    connection = (async () => {
       setStatusSessionId(optionsRef.current.sessionId);
       setStatus("connecting");
       setError(null);
@@ -816,10 +829,15 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
         });
 
         session.on("transport_event", (event) => {
+          if (event.type === "response.created") {
+            responsesStartedRef.current += 1;
+            return;
+          }
           if (event.type !== "input_audio_buffer.committed") return;
+          const startedBeforeTurn = responsesStartedRef.current;
           responseQueueRef.current = responseQueueRef.current
             .catch(() => undefined)
-            .then(() => respondWithBoard(session))
+            .then(() => respondWithBoard(session, startedBeforeTurn))
             .catch((responseError) => setError(getErrorMessage(responseError)));
         });
         session.on("history_updated", persistTranscript);
@@ -838,6 +856,13 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
         });
 
         await session.connect({ apiKey: token.value });
+        if (generation !== connectionGenerationRef.current) {
+          // The learner switched whiteboards or left while this was connecting. Keeping it
+          // would leave a second microphone session running beside the next one.
+          session.close();
+          if (!connectionRef.current && !sessionRef.current) setStatus("disconnected");
+          return null;
+        }
         sessionRef.current = session;
         if (latestCodeActivityRef.current) {
           syncCodeContext(session, latestCodeActivityRef.current);
@@ -850,7 +875,8 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
         setStatus("error");
         return null;
       } finally {
-        connectionRef.current = null;
+        // Only clear our own attempt, never a newer one that started after it.
+        if (connectionRef.current === connection) connectionRef.current = null;
       }
     })();
 
@@ -870,6 +896,7 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
   }
 
   useEffect(() => {
+    connectionGenerationRef.current += 1;
     sessionRef.current?.close();
     sessionRef.current = null;
     connectionRef.current = null;
@@ -882,8 +909,10 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
   useEffect(() => {
     return () => {
       if (codeActivityTimerRef.current) clearTimeout(codeActivityTimerRef.current);
+      connectionGenerationRef.current += 1;
       sessionRef.current?.close();
       sessionRef.current = null;
+      connectionRef.current = null;
     };
   }, []);
 

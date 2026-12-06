@@ -44,7 +44,13 @@ export async function POST(request: Request) {
         session: {
           type: "realtime",
           model: "gpt-realtime-2.1-mini",
-          audio: { output: { voice: "marin" } },
+          audio: {
+            // The app asks for each reply itself (so the board picture goes in first). Saying so
+            // here, when the session is created, means the server never replies on its own in
+            // the moment before the browser's own settings arrive, which made it answer twice.
+            input: { turn_detection: { type: "semantic_vad", eagerness: "medium", create_response: false, interrupt_response: true } },
+            output: { voice: "marin" },
+          },
         },
       }),
     });
