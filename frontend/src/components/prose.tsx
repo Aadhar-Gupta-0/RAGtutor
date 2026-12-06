@@ -13,6 +13,46 @@ export function shortenCitations(text: string) {
   });
 }
 
+const SYMBOLS: Record<string, string> = {
+  pi: "π", theta: "θ", alpha: "α", beta: "β", gamma: "γ", phi: "φ", omega: "ω", lambda: "λ", Delta: "Δ", delta: "δ",
+  cdot: "·", times: "×", div: "÷", pm: "±", mp: "∓", le: "≤", leq: "≤", ge: "≥", geq: "≥", neq: "≠", ne: "≠",
+  approx: "≈", infty: "∞", circ: "°", degree: "°", to: "→", rightarrow: "→", Rightarrow: "⇒", quad: " ", qquad: "  ",
+};
+const SUPERSCRIPT: Record<string, string> = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", n: "ⁿ" };
+
+/** Readable plain text for the LaTeX models often write: \frac{\pi}{2} -> π/2, x^{2} -> x². */
+function delatex(math: string) {
+  let s = math
+    .replace(/\^\s*\{?\s*\\circ\s*\}?/g, "°")
+    .replace(/\\([A-Za-z]+)/g, (m, name: string) => SYMBOLS[name] ?? m);
+  for (let i = 0; i < 3; i++) {
+    s = s
+      .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (_m, a: string, b: string) =>
+        `${a.length > 1 ? `(${a})` : a}/${b.length > 1 ? `(${b})` : b}`)
+      .replace(/\\sqrt\s*\{([^{}]*)\}/g, (_m, a: string) => (a.length > 1 ? `√(${a})` : `√${a}`));
+  }
+  return s
+    .replace(/\\(left|right|big|Big)\s*/g, "")
+    .replace(/\\text\s*\{([^{}]*)\}/g, "$1")
+    .replace(/\\([A-Za-z]+)/g, (m, name: string) => SYMBOLS[name] ?? (/^(sin|cos|tan|cot|sec|csc|log|ln|arcsin|arccos|arctan|lim|max|min)$/.test(name) ? name : m))
+    .replace(/\^\{([^{}]*)\}|\^(\w)/g, (m, a: string | undefined, b: string | undefined) => {
+      const exp = a ?? b ?? "";
+      return [...exp].every((c) => SUPERSCRIPT[c]) ? [...exp].map((c) => SUPERSCRIPT[c]).join("") : `^(${exp})`;
+    })
+    .replace(/[{}]/g, "")
+    .replace(/\\,|\\;|\\!/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** \( … \), \[ … \] and $$ … $$ become $…$ (shown as maths) with the LaTeX made readable. */
+export function normalizeMath(text: string) {
+  return text
+    .replace(/\\\[([\s\S]+?)\\\]|\$\$([\s\S]+?)\$\$/g, (_m, a: string | undefined, b: string | undefined) => `\n$${delatex(a ?? b ?? "")}$\n`)
+    .replace(/\\\(([\s\S]+?)\\\)/g, (_m, a: string) => `$${delatex(a)}$`)
+    .replace(/\$([^$\n]+)\$/g, (_m, a: string) => `$${delatex(a)}$`);
+}
+
 type OnCite = (key: string) => void;
 
 function inline(text: string, onCite?: OnCite): ReactNode[] {
@@ -37,7 +77,7 @@ function inline(text: string, onCite?: OnCite): ReactNode[] {
 /** Small Markdown subset: headings (shown modestly), paragraphs, bullet and numbered lists, bold, code. */
 export function Prose({ text, onCite }: { text: string; onCite?: OnCite }) {
   const blocks: ReactNode[] = [];
-  const lines = shortenCitations(text).split(/\r?\n/);
+  const lines = shortenCitations(normalizeMath(text)).split(/\r?\n/);
   let list: { ordered: boolean; items: string[] } | null = null;
   let para: string[] = [];
   const flushPara = () => {
