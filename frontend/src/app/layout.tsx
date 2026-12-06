@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Caveat, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { Caveat, Gabarito, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import "tldraw/tldraw.css";
 import "./globals.css";
 import { THEME_SCRIPT } from "@/lib/theme";
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--ax-display", display: "swap" });
-// A trigonometry course is full of π and θ, so the text and mono faces both carry Greek.
+const display = Gabarito({ subsets: ["latin"], variable: "--ax-display", display: "swap" });
+// Maths and science are full of π and θ, so the text and mono faces both carry Greek.
 const sans = IBM_Plex_Sans({ subsets: ["latin", "greek"], variable: "--ax-sans", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin", "greek"], variable: "--ax-mono", display: "swap" });
 const hand = Caveat({ subsets: ["latin"], variable: "--ax-hand", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Athenix — Wisdom with receipts",
+  title: "Athenix — learn anything, four ways",
   description:
-    "A course-grounded AI tutor: cited answers, a chalkboard professor, a study studio with spaced repetition, and a live voice tutor.",
+    "An AI tutor with four ways to learn: ask and see the source, watch a chalkboard lesson, practise with flashcards and quizzes, or talk it through by voice.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };

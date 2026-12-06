@@ -231,10 +231,10 @@ export function ProfessorWorkspace() {
             course facts against your material, with citations.
           </p>
           <ul className="welcome-prompts" aria-label="Things to try">
-            <li>Explain the unit circle while I sketch it.</li>
+            <li>Explain how the heart pumps blood while I sketch it.</li>
             <li>Quiz me from this PDF without giving away the answer.</li>
             <li>Let&apos;s trace this code together and test my prediction.</li>
-            <li>Check my working on this identity, step by step.</li>
+            <li>Check my working on this problem, step by step.</li>
           </ul>
           <button
             type="button"

@@ -4,9 +4,9 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  BookText, Brain, Check, CircleAlert, Layers, ListChecks, LoaderCircle, PenLine, RotateCw, Target, Trash2, X,
+  ArrowLeft, ArrowRight, BookText, Brain, Check, CircleAlert, FileText, Layers, ListChecks, LoaderCircle, PenLine, Plus, RotateCw, Target, Trash2, X,
 } from "lucide-react";
-import { PageHead, Shell } from "@/components/shell";
+import { Shell } from "@/components/shell";
 import { CiteChips, PassageList } from "@/components/citations";
 import { SectionSelect, useSections } from "@/components/sections";
 import {
@@ -16,7 +16,6 @@ import {
 import { preview, type Rating } from "@/lib/fsrs";
 import { masteryBySection, sectionKey, type StudyCard, useNow, useStudy } from "@/lib/study-store";
 
-type Tab = "create" | "review" | "progress";
 type Output = Notes | Flashcards | Quiz;
 
 const pick = (passages: Passage[], cite: number[]) => passages.filter((p) => cite.includes(p.n));
@@ -31,122 +30,175 @@ function boardHref(section: string, topic: string) {
   return `/board?topic=${encodeURIComponent(t)}${file ? `&source=${encodeURIComponent(file)}` : ""}`;
 }
 
+type View = "desk" | "review" | "progress" | { set: string };
+type Job = { busy: StudioKind | null; error: string | null; output: { result: Output; section: string; topic: string } | null };
+
+/** Everything the student has for one topic or file: its cards, notes and quiz answers. */
+type StudySet = { key: string; title: string; topic: string; source: string | null; cards: number; due: number; notes: number; answered: number; mastery: number | null; at: number };
+
+function buildSets(state: Study["state"], now: number): StudySet[] {
+  const sets = new Map<string, StudySet>();
+  const get = (key: string, topic: string) => {
+    let set = sets.get(key);
+    if (!set) {
+      set = { key, title: labelFor(key, topic), topic, source: key.startsWith("topic:") ? null : key, cards: 0, due: 0, notes: 0, answered: 0, mastery: null, at: 0 };
+      sets.set(key, set);
+    }
+    return set;
+  };
+  for (const c of state.cards) { const s = get(c.section, c.topic); s.cards += 1; if (c.memory.due <= now) s.due += 1; s.at = Math.max(s.at, c.added); }
+  for (const n of state.notes) { const s = get(n.section, n.topic); s.notes += 1; s.at = Math.max(s.at, n.at); }
+  for (const a of state.attempts) { const s = get(a.section, a.topic); s.answered += 1; s.at = Math.max(s.at, a.at); }
+  for (const m of masteryBySection(state, now || undefined)) { const s = sets.get(m.section); if (s) s.mastery = m.mastery; }
+  return [...sets.values()].sort((a, b) => b.at - a.at);
+}
+
+const KINDS = [
+  ["notes", BookText, "Notes", "The topic in short, with key terms"],
+  ["flashcards", Brain, "Flashcards", "Ten cards for your deck"],
+  ["quiz", ListChecks, "Quiz", "Six questions, marked as you go"],
+] as const;
+
 function StudioApp() {
   const params = useSearchParams();
-  const initialTab = (params.get("tab") as Tab) || "create";
-  const [tab, setTab] = useState<Tab>(["create", "review", "progress"].includes(initialTab) ? initialTab : "create");
+  const tab = params.get("tab");
+  const [view, setView] = useState<View>(tab === "review" || tab === "progress" ? tab : "desk");
+  const [job, setJob] = useState<Job>({ busy: null, error: null, output: null });
   const study = useStudy();
   const now = useNow();
   const due = study.state.cards.filter((c) => c.memory.due <= now);
+  const sets = useMemo(() => buildSets(study.state, now), [study.state, now]);
+  const mistakes = study.state.attempts.filter((a) => !a.correct && !a.resolved).length;
+  const openSet = typeof view === "object" ? sets.find((s) => s.key === view.set) : undefined;
+
+  async function generate(kind: StudioKind, topic: string, source: string | null) {
+    if (!topic || job.busy) return;
+    setView("desk");
+    setJob({ busy: kind, error: null, output: null });
+    try {
+      const result =
+        kind === "notes" ? await studioGenerate("notes", topic, source)
+        : kind === "flashcards" ? await studioGenerate("flashcards", topic, source, 10)
+        : await studioGenerate("quiz", topic, source, 6);
+      const section = sectionKey(source, topic);
+      setJob({ busy: null, error: null, output: { result, section, topic } });
+      if (result.kind === "notes" && !result.declined) study.saveNotes(result, section, topic);
+    } catch (e) {
+      setJob({ busy: null, error: errorText(e), output: null });
+    }
+  }
+
+  const newSet = () => { setJob({ busy: null, error: null, output: null }); setView("desk"); };
 
   return (
-    <Shell>
-      <PageHead title="Practice that remembers" tone="studio">
-        Pick a section or type a topic, then choose what to make. Flashcards come back just before you would forget
-        them, and quiz mistakes show you what to study next.
-      </PageHead>
-      <div className="ax-tabs-row">
-        <div className="ax-tabs" role="tablist" style={{ "--i": ["create", "review", "progress"].indexOf(tab) } as React.CSSProperties}>
-          <span className="ax-tabs-ind" aria-hidden />
-          <button role="tab" aria-selected={tab === "create"} className={tab === "create" ? "is-active" : ""} onClick={() => setTab("create")}>
-            <Layers size={15} /> Create
-          </button>
-          <button role="tab" aria-selected={tab === "review"} className={tab === "review" ? "is-active" : ""} onClick={() => setTab("review")}>
-            <RotateCw size={15} /> Review {due.length ? <span className="ax-badge">{due.length}</span> : null}
-          </button>
-          <button role="tab" aria-selected={tab === "progress"} className={tab === "progress" ? "is-active" : ""} onClick={() => setTab("progress")}>
-            <Target size={15} /> Progress
-          </button>
+    <Shell
+      // The sidebar lists what you have made, so it stays out of the way until there is something.
+      startClosed={!sets.length}
+      side={
+        <>
+          <button type="button" className="ax-side-item ax-side-new" onClick={newSet}><Plus size={17} /> <span>New study set</span></button>
+          <p className="ax-side-label">Your sets</p>
+          {sets.length ? (
+            <ul className="ax-side-list">
+              {sets.map((s) => (
+                <li key={s.key} className={openSet?.key === s.key ? "is-active" : undefined}>
+                  <button type="button" onClick={() => setView({ set: s.key })}>{s.title}</button>
+                  {s.due ? <span className="sx-side-due" title={`${s.due} due`}>{s.due}</span> : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="ax-side-empty">Notes, cards and quizzes you make are kept here, by topic.</p>
+          )}
+        </>
+      }
+    >
+      <div className="sx ax-tone-studio">
+        <nav className="sx-nav" aria-label="Studio">
+          {([["desk", "Make", Layers], ["review", "Review", RotateCw], ["progress", "Mistakes", Target]] as const).map(([id, label, Icon]) => (
+            <button key={id} type="button" className={(typeof view === "string" ? view : "desk") === id && !openSet ? "is-on" : ""} onClick={() => (id === "desk" ? newSet() : setView(id))}>
+              <Icon size={16} /> {label}
+              {id === "review" && due.length ? <span className="ax-badge">{due.length}</span> : null}
+              {id === "progress" && mistakes ? <span className="ax-badge">{mistakes}</span> : null}
+            </button>
+          ))}
+        </nav>
+
+        <div className="sx-view" key={typeof view === "string" ? view : view.set}>
+          {openSet ? <SetView set={openSet} study={study} generate={generate} back={newSet} />
+            : view === "review" ? <Review study={study} due={due} />
+            : view === "progress" ? <Progress study={study} />
+            : <Desk study={study} job={job} generate={generate} sets={sets} due={due.length} openSet={(key) => setView({ set: key })} go={setView}
+                initialSource={params.get("source") ?? ""} initialTopic={params.get("topic") ?? ""} />}
         </div>
-      </div>
-      <div className="ax-panel" key={tab} role="tabpanel">
-        {tab === "create" ? <Create study={study} initialSource={params.get("source") ?? ""} initialTopic={params.get("topic") ?? ""} /> : null}
-        {tab === "review" ? <Review study={study} due={due} /> : null}
-        {tab === "progress" ? <Progress study={study} /> : null}
       </div>
     </Shell>
   );
 }
 
 type Study = ReturnType<typeof useStudy>;
+type Generate = (kind: StudioKind, topic: string, source: string | null) => void;
 
-// ------------------------------------------------------------------ create
+// ------------------------------------------------------------------ desk: make something
 
-function Create({ study, initialSource, initialTopic }: { study: Study; initialSource: string; initialTopic: string }) {
+function Desk({
+  study, job, generate, sets, due, openSet, go, initialSource, initialTopic,
+}: {
+  study: Study; job: Job; generate: Generate; sets: StudySet[]; due: number; openSet: (key: string) => void; go: (view: View) => void;
+  initialSource: string; initialTopic: string;
+}) {
   const { sections } = useSections();
   const [source, setSource] = useState(initialSource);
   const [topic, setTopic] = useState(initialTopic);
-  const [busy, setBusy] = useState<StudioKind | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [output, setOutput] = useState<{ result: Output; section: string; topic: string } | null>(null);
-
   const effectiveTopic = topic.trim() || (source ? describeSection(source).title : "");
-
-  async function generate(kind: StudioKind) {
-    if (!effectiveTopic) return;
-    setBusy(kind);
-    setError(null);
-    try {
-      const src = source || null;
-      const result =
-        kind === "notes" ? await studioGenerate("notes", effectiveTopic, src)
-        : kind === "flashcards" ? await studioGenerate("flashcards", effectiveTopic, src, 10)
-        : await studioGenerate("quiz", effectiveTopic, src, 6);
-      const section = sectionKey(src, effectiveTopic);
-      setOutput({ result, section, topic: effectiveTopic });
-      if (result.kind === "notes" && !result.declined) study.saveNotes(result, section, effectiveTopic);
-    } catch (e) {
-      setError(errorText(e));
-    } finally {
-      setBusy(null);
-    }
-  }
+  const { busy, error, output } = job;
+  const mistakes = study.state.attempts.filter((a) => !a.correct && !a.resolved).length;
+  const idle = !busy && !output;
 
   return (
-    <>
-      <div className="ax-create">
-        <div className="ax-make">
-          {([
-            ["notes", BookText, "Notes", "The section in short, with key terms."],
-            ["flashcards", Brain, "Flashcards", "Ten cards to add to your deck."],
-            ["quiz", ListChecks, "Quiz", "Six questions, marked as you go."],
-          ] as const).map(([kind, Icon, label, hint], i) => (
-            <button
-              key={kind}
-              type="button"
-              className={`ax-make-tile${busy === kind ? " is-busy" : ""}`}
-              style={{ "--c": `var(--chalk-${[1, 4, 2][i]})` } as React.CSSProperties}
-              disabled={Boolean(busy) || !effectiveTopic}
-              onClick={() => void generate(kind)}
-            >
-              <span className="ax-make-icon">{busy === kind ? <LoaderCircle className="ax-spin" size={22} /> : <Icon size={22} />}</span>
-              <strong>{label}</strong>
-              <span>{hint}</span>
-            </button>
-          ))}
-        </div>
-        <div className="ax-teach ax-studio-bar">
-          <input
-            className="ax-teach-topic"
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            placeholder={source ? `Focus (optional). Default: ${describeSection(source).title}` : "Topic, such as inverse trigonometric functions"}
-            aria-label="Topic"
-            maxLength={300}
-          />
-          <div className="ax-pick">
-            <SectionSelect sections={sections} value={source} onChange={setSource} anyLabel="Whole course" />
+    <div className={`sx-desk${idle ? " is-idle" : ""}`}>
+      {idle ? <h1 className="sx-hello">What do you want to practise?</h1> : null}
+
+      <div className="sx-compose">
+        <input
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          placeholder={source ? `Focus on something in “${describeSection(source).title}” (optional)` : "A topic, like photosynthesis or the French Revolution"}
+          aria-label="Topic"
+          maxLength={300}
+          autoFocus
+        />
+        <div className="sx-compose-row">
+          <div className="sx-source">
+            {source ? (
+              <span className="sx-chip" title={describeSection(source).title}>
+                <FileText size={14} /> <span>{describeSection(source).title}</span>
+                <button type="button" onClick={() => setSource("")} aria-label="Remove this file"><X size={13} /></button>
+              </span>
+            ) : null}
+            <SectionSelect sections={sections} value={source} onChange={setSource} addOnly />
+          </div>
+          <div className="sx-kinds">
+            {KINDS.map(([kind, Icon, label, hint]) => (
+              <button key={kind} type="button" className={`sx-kind is-${kind}${busy === kind ? " is-busy" : ""}`} disabled={Boolean(busy) || !effectiveTopic} onClick={() => generate(kind, effectiveTopic, source || null)} title={hint}>
+                {busy === kind ? <LoaderCircle className="ax-spin" size={17} /> : <Icon size={17} />} {label}
+              </button>
+            ))}
           </div>
         </div>
-        {!effectiveTopic ? <p className="ax-muted">Type a topic or pick a section below, then choose what to make.</p> : null}
-        {busy ? <p className="ax-muted" role="status">Reading the textbook and writing your {busy}. This takes 10 to 40 seconds.</p> : null}
-        {error ? <p className="ax-error">{error}</p> : null}
       </div>
 
+      {busy ? (
+        <div className="sx-busy" role="status">
+          <p>Writing your {busy}{effectiveTopic ? <> on <strong>{effectiveTopic}</strong></> : null}. This takes 10 to 40 seconds.</p>
+          <div className="ax-skel" aria-hidden><i /><i /><i /></div>
+        </div>
+      ) : null}
+      {error ? <p className="ax-error">{error}</p> : null}
+      {!effectiveTopic && idle ? <p className="sx-hint">Type a topic or add a PDF, then choose Notes, Flashcards or Quiz.</p> : null}
+
       {output?.result.general && !output.result.declined ? (
-        <p className="ax-general-tag">
-          General knowledge: your course does not cover “{output.topic}”, so this has no citations.
-        </p>
+        <p className="ax-general-tag">General knowledge: your material does not cover “{output.topic}”, so this has no citations.</p>
       ) : null}
       {output ? (
         output.result.declined ? (
@@ -159,7 +211,125 @@ function Create({ study, initialSource, initialTopic }: { study: Study; initialS
           <QuizView key={output.section + output.result.title} quiz={output.result} section={output.section} topic={output.topic} study={study} />
         )
       ) : null}
-    </>
+
+      {idle ? (
+        sets.length ? (
+          <>
+            <div className="sx-today">
+              <button type="button" className="sx-tile is-due" onClick={() => go("review")} disabled={!due}>
+                <strong>{due}</strong>
+                <span>{due === 1 ? "card" : "cards"} due</span>
+                <em>{due ? <>Review now <ArrowRight size={14} /></> : "All caught up"}</em>
+              </button>
+              <button type="button" className="sx-tile is-miss" onClick={() => go("progress")}>
+                <strong>{mistakes}</strong>
+                <span>open {mistakes === 1 ? "mistake" : "mistakes"}</span>
+                <em>{mistakes ? <>Fix them <ArrowRight size={14} /></> : "None open"}</em>
+              </button>
+              <div className="sx-tile is-all">
+                <strong>{study.state.cards.length}</strong>
+                <span>cards in your deck</span>
+                <em>across {sets.length} {sets.length === 1 ? "set" : "sets"}</em>
+              </div>
+            </div>
+            <h2 className="sx-h">Your sets</h2>
+            <div className="sx-sets">
+              {sets.map((s, i) => (
+                <button key={s.key} type="button" className="sx-set" style={{ "--c": `var(--chalk-${i % 5})`, "--m": s.mastery ?? 0 } as React.CSSProperties} onClick={() => openSet(s.key)}>
+                  <span className="sx-set-ring" data-empty={s.mastery == null ? "" : undefined}>{s.mastery != null ? `${Math.round(s.mastery * 100)}` : "–"}</span>
+                  <strong>{s.title}</strong>
+                  <small>{[s.cards && `${s.cards} cards`, s.notes && "notes", s.answered && `${s.answered} answered`].filter(Boolean).join(" · ") || "empty"}</small>
+                  {s.due ? <em>{s.due} due</em> : null}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="sx-how" aria-label="What Studio makes">
+            <div className="sx-how-item is-notes">
+              <div className="sx-how-art" aria-hidden><i /><i /><i /><b>key term</b></div>
+              <strong>Notes</strong><span>The topic in short, with the terms worth knowing.</span>
+            </div>
+            <div className="sx-how-item is-flashcards">
+              <div className="sx-how-art" aria-hidden><i /><i /><b>?</b></div>
+              <strong>Flashcards</strong><span>Rate each one. It comes back just before you would forget it.</span>
+            </div>
+            <div className="sx-how-item is-quiz">
+              <div className="sx-how-art" aria-hidden><i /><i className="is-right"><Check size={13} /></i><i /></div>
+              <strong>Quiz</strong><span>Marked as you go. Mistakes are saved so you can fix them.</span>
+            </div>
+          </div>
+        )
+      ) : null}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ one set
+
+function SetView({ set, study, generate, back }: { set: StudySet; study: Study; generate: Generate; back: () => void }) {
+  const notes = study.state.notes.filter((n) => n.section === set.key);
+  const cards = study.state.cards.filter((c) => c.section === set.key);
+  const wrong = study.state.attempts.filter((a) => a.section === set.key && !a.correct && !a.resolved);
+  const [flipped, setFlipped] = useState<Set<string>>(new Set());
+  return (
+    <div className="sx-setview">
+      <button type="button" className="ax-link" onClick={back}><ArrowLeft size={14} /> Studio</button>
+      <header className="sx-set-head">
+        <div>
+          <h1>{set.title}</h1>
+          <p className="ax-muted">
+            {set.cards} card{set.cards === 1 ? "" : "s"}{set.due ? ` (${set.due} due)` : ""} · {set.answered} quiz answer{set.answered === 1 ? "" : "s"}
+            {set.mastery != null ? ` · ${Math.round(set.mastery * 100)}% mastery` : ""}
+          </p>
+        </div>
+        <div className="sx-kinds">
+          {KINDS.map(([kind, Icon, label]) => (
+            <button key={kind} type="button" className={`sx-kind is-${kind}`} onClick={() => generate(kind, set.topic, set.source)}><Icon size={17} /> {kind === "notes" && notes.length ? "Redo notes" : `New ${label.toLowerCase()}`}</button>
+          ))}
+          <Link className="ax-btn ax-btn-board ax-btn-sm" href={boardHref(set.key, set.topic)}><PenLine size={15} /> Teach me</Link>
+        </div>
+      </header>
+
+      {wrong.length ? (
+        <section className="ax-card">
+          <h2>Mistakes to fix</h2>
+          <ul className="ax-wrong">
+            {wrong.map((a) => (
+              <li key={a.id}>
+                <p className="ax-qtext">{a.question}</p>
+                <p><span className="ax-bad">you said</span> {a.given} · <span className="ax-ok">answer</span> {a.expected}</p>
+                {a.explanation ? <p className="ax-muted">{a.explanation}</p> : null}
+                <button type="button" className="ax-link" onClick={() => study.resolveAttempt(a.id)}>Mark understood</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {cards.length ? (
+        <section className="ax-card">
+          <h2>Flashcards</h2>
+          <div className="ax-card-grid">
+            {cards.map((c, i) => (
+              <button
+                type="button"
+                key={c.id}
+                className={`ax-flash${flipped.has(c.id) ? " is-flipped" : ""}`}
+                style={{ "--c": `var(--chalk-${i % 5})` } as React.CSSProperties}
+                aria-pressed={flipped.has(c.id)}
+                onClick={() => setFlipped((f) => { const n = new Set(f); if (n.has(c.id)) n.delete(c.id); else n.add(c.id); return n; })}
+              >
+                <FlashFaces front={c.front} back={c.back} flipped={flipped.has(c.id)} frontHint="tap to flip" backHint="answer" />
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {notes.map((n) => <NotesView key={n.id} notes={n.notes} />)}
+      {!cards.length && !notes.length && !wrong.length ? <p className="ax-empty">Nothing saved for this set yet.</p> : null}
+    </div>
   );
 }
 
@@ -337,7 +507,7 @@ function QuizView({ quiz, section, topic, study }: { quiz: Quiz; section: string
         <div className="ax-quiz-end">
           <p>
             You scored <strong>{score} / {done}</strong>.{" "}
-            {score < done ? "Your mistakes are in the wrong-answer log under Progress." : "Clean sweep."}
+            {score < done ? "Your mistakes are saved under Mistakes." : "Clean sweep."}
           </p>
           {score < done ? (
             <Link className="ax-btn ax-btn-board" href={boardHref(section, topic)}><PenLine size={15} /> Teach me this on the Board</Link>
@@ -353,10 +523,11 @@ function QuizView({ quiz, section, topic, study }: { quiz: Quiz; section: string
 
 function Review({ study, due }: { study: Study; due: StudyCard[] }) {
   const [flipped, setFlipped] = useState(false);
+  const [done, setDone] = useState(0);
   const card = due[0];
   const total = study.state.cards.length;
   if (!total) {
-    return <p className="ax-empty">No flashcards yet. Create some under <strong>Create → Flashcards</strong> and add them to your deck.</p>;
+    return <p className="ax-empty">No flashcards yet. Make some under <strong>Make → Flashcards</strong> and add them to your deck.</p>;
   }
   if (!card) {
     const next = Math.min(...study.state.cards.map((c) => c.memory.due));
@@ -368,11 +539,12 @@ function Review({ study, due }: { study: Study; due: StudyCard[] }) {
     );
   }
   const intervals = preview(card.memory);
-  const rate = (r: Rating) => { study.rateCard(card.id, r); setFlipped(false); };
+  const rate = (r: Rating) => { study.rateCard(card.id, r); setFlipped(false); setDone((d) => d + 1); };
   const colour = `var(--chalk-${[...card.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 5})`;
   return (
     <div className="ax-review">
       <ReviewKeys flipped={flipped} flip={() => setFlipped(true)} rate={rate} />
+      <div className="sx-session" aria-label={`${done} reviewed, ${due.length} to go`}><i style={{ "--p": done / (done + due.length) } as React.CSSProperties} /></div>
       <p className="ax-review-meta">
         <span className="ax-muted">{due.length} due · {labelFor(card.section, card.topic)}</span>
         <span className="ax-keys">space to flip · 1 to 4 to rate</span>
@@ -419,76 +591,23 @@ function ReviewKeys({ flipped, flip, rate }: { flipped: boolean; flip: () => voi
   return null;
 }
 
-// ------------------------------------------------------------------ progress
+// ------------------------------------------------------------------ mistakes
 
+/** What to fix: the weakest topics, and every quiz question still answered wrong. */
 function Progress({ study }: { study: Study }) {
-  const { sections } = useSections();
   const now = useNow();
   const mastery = useMemo(() => masteryBySection(study.state, now || undefined), [study.state, now]);
-  const byKey = new Map(mastery.map((m) => [m.section, m]));
-  const weak = mastery.filter((m) => m.mastery !== null).sort((a, b) => (a.mastery ?? 0) - (b.mastery ?? 0)).slice(0, 3);
+  const weak = mastery.filter((m) => m.mastery !== null && m.mastery < 0.8).sort((a, b) => (a.mastery ?? 0) - (b.mastery ?? 0)).slice(0, 3);
   const wrong = study.state.attempts.filter((a) => !a.correct && !a.resolved).slice(-30).reverse();
-  const answered = study.state.attempts.length;
-  const correct = study.state.attempts.filter((a) => a.correct).length;
-  const chapters = new Map<string, typeof sections>();
-  for (const s of sections) chapters.set(s.chapter, [...(chapters.get(s.chapter) ?? []), s]);
-  const topics = mastery.filter((m) => m.section.startsWith("topic:"));
+  const hasData = study.state.attempts.length || study.state.cards.length;
 
   return (
-    <>
-      <div className="ax-stats">
-        {([
-          [study.state.cards.length, "flashcards"],
-          [`${answered ? Math.round((100 * correct) / answered) : 0}%`, `quiz accuracy (${answered} answered)`],
-          [wrong.length, "open mistakes"],
-          [study.state.notes.length, "notes saved"],
-        ] as const).map(([value, label], i) => (
-          <div key={label} style={{ "--d": i } as React.CSSProperties}><strong>{value}</strong><span>{label}</span></div>
-        ))}
-      </div>
-
-      <section className="ax-card">
-        <h2>Knowledge map</h2>
-        <p className="ax-muted">Each tile is a course section, shaded by mastery (quiz accuracy and flashcard recall). Grey means no evidence yet.</p>
-        <div className="ax-map">
-          {[...chapters].map(([chapter, list]) => (
-            <div key={chapter} className="ax-map-row">
-              <span className="ax-map-ch">{/^\d+$/.test(chapter) ? `Ch ${chapter}` : chapter}</span>
-              {list.map((s, i) => {
-                const m = byKey.get(s.file);
-                const value = m?.mastery;
-                return (
-                  <Link
-                    key={s.file}
-                    href={`/studio?tab=create&source=${encodeURIComponent(s.file)}`}
-                    className="ax-tile"
-                    style={{ "--m": value ?? 0, "--d": i } as React.CSSProperties}
-                    data-empty={value == null ? "" : undefined}
-                    title={`${s.code} ${s.title}${value != null ? ` — ${Math.round(value * 100)}% mastery` : " — no evidence yet"}`}
-                  >
-                    <b>{s.code}</b>
-                    <span>{value != null ? `${Math.round(value * 100)}%` : "—"}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
-          {topics.length ? (
-            <div className="ax-map-row">
-              <span className="ax-map-ch">Topics</span>
-              {topics.map((m) => (
-                <span key={m.section} className="ax-tile ax-tile-wide" style={{ "--m": m.mastery ?? 0 } as React.CSSProperties} data-empty={m.mastery == null ? "" : undefined}>
-                  <b>{m.topic}</b><span>{m.mastery != null ? `${Math.round(m.mastery * 100)}%` : "—"}</span>
-                </span>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      </section>
+    <div className="sx-fix">
+      <h1 className="sx-hello">{wrong.length ? `${wrong.length} ${wrong.length === 1 ? "mistake" : "mistakes"} to fix` : "Nothing to fix"}</h1>
 
       {weak.length ? (
         <section className="ax-card">
-          <h2>Weak spots</h2>
+          <h2>Weakest topics</h2>
           <ul className="ax-weak">
             {weak.map((m) => (
               <li key={m.section}>
@@ -496,16 +615,16 @@ function Progress({ study }: { study: Study }) {
                   <strong>{labelFor(m.section, m.topic)}</strong>
                   <small>{Math.round((m.mastery ?? 0) * 100)}% · {m.quizCorrect}/{m.quizTotal} quiz{m.recall !== null ? ` · recall ${Math.round(m.recall * 100)}%` : ""}</small>
                 </span>
-                <Link className="ax-btn ax-btn-board" href={boardHref(m.section, m.topic)}><PenLine size={14} /> Teach me on the Board</Link>
+                <Link className="ax-btn ax-btn-board ax-btn-sm" href={boardHref(m.section, m.topic)}><PenLine size={14} /> Teach me on the Board</Link>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <section className="ax-card">
-        <h2>Wrong-answer log</h2>
-        {wrong.length ? (
+      {wrong.length ? (
+        <section className="ax-card">
+          <h2>Questions you got wrong</h2>
           <ul className="ax-wrong">
             {wrong.map((a) => (
               <li key={a.id}>
@@ -520,16 +639,17 @@ function Progress({ study }: { study: Study }) {
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="ax-muted">No open mistakes. Take a quiz under Create.</p>
-        )}
-      </section>
-      {answered || study.state.cards.length ? (
+        </section>
+      ) : (
+        <p className="ax-empty">Quiz questions you get wrong are kept here until you mark them understood. Take a quiz under <strong>Make</strong>.</p>
+      )}
+
+      {hasData ? (
         <button type="button" className="ax-link" onClick={() => { if (window.confirm("Delete all your flashcards, quiz history and notes in this browser?")) study.reset(); }}>
           Reset my study data
         </button>
       ) : null}
-    </>
+    </div>
   );
 }
 

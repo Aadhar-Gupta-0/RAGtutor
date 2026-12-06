@@ -3,8 +3,8 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUp, ChevronRight, CircleAlert, LoaderCircle, PenLine } from "lucide-react";
-import { Shell, SideHistory } from "@/components/shell";
+import { ArrowUp, ChevronRight, CircleAlert, Layers, LoaderCircle, PenLine } from "lucide-react";
+import { OtherModes, Shell, SideHistory } from "@/components/shell";
 import { Prose } from "@/components/prose";
 import { type Answer, ask, type Citation, errorText, passageLabel, sectionLabel } from "@/lib/athenix";
 import { addQuestion, type Chat, deleteChat, historyOf, remember, settleReply, startChat, useChats } from "@/lib/chats";
@@ -144,6 +144,7 @@ function ProofApp() {
             <div className="ax-chat-hello">
               <h1>{name ? `What are we learning today, ${name}?` : "What are we learning today?"}</h1>
               {composer}
+              <OtherModes current="proof" text={question} />
             </div>
           )}
         </section>
@@ -200,6 +201,12 @@ function AnswerView({ result }: { result: Answer }) {
                 href={`/board?topic=${encodeURIComponent(topic.slice(0, 300))}${firstSource ? `&source=${encodeURIComponent(firstSource)}` : ""}`}
               >
                 <PenLine size={15} /> Teach me this on the board
+              </Link>
+              <Link
+                className="ax-btn ax-btn-ghost ax-btn-sm"
+                href={`/studio?topic=${encodeURIComponent(topic.slice(0, 300))}${firstSource ? `&source=${encodeURIComponent(firstSource)}` : ""}`}
+              >
+                <Layers size={15} /> Practise this
               </Link>
             </div>
           ) : null}

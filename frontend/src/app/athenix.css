@@ -3,31 +3,36 @@
    Live's whiteboard styles are in professor.css and read the same tokens. */
 
 :root {
-  /* light: graph paper */
-  --ax-ink: #13201b;
-  --ax-text-soft: #34433c;
-  --ax-muted: #56655e;
-  --ax-paper: #edf1ec;
-  --ax-card: #fafbf8;
+  /* light: clean neutral paper. Colour comes from the four mode inks, not the canvas. */
+  --ax-ink: #131316;
+  --ax-text-soft: #3b3b42;
+  --ax-muted: #6c6c75;
+  --ax-paper: #f5f5f2;
+  --ax-card: #ffffff;
   --ax-field: #ffffff;
-  --ax-line: rgba(19, 32, 27, 0.12);
-  --ax-line-strong: rgba(19, 32, 27, 0.2);
-  --ax-grid: rgba(19, 32, 27, 0.045);
-  --ax-glass: rgba(250, 251, 248, 0.72);
+  --ax-line: rgba(19, 19, 22, 0.1);
+  --ax-line-strong: rgba(19, 19, 22, 0.18);
+  --ax-grid: transparent;
+  --ax-glass: rgba(255, 255, 255, 0.72);
   --ax-chalkboard: #12302a;
-  --ax-proof: #1b7a4b;
-  --ax-board: #8f5d00;
-  --ax-board-soft: #f2b544;
-  --ax-studio: #5f3fc4;
-  --ax-live: #be3a66;
-  --ax-live-ink: #8c2449;
-  --ax-bad-c: #b93a2f;
-  --ax-warn-bg: rgba(242, 181, 68, 0.2);
+  --ax-proof: #0a8551;
+  --ax-board: #a86400;
+  --ax-board-soft: #ffb224;
+  --ax-studio: #6a4cf0;
+  --ax-live: #d92f66;
+  --ax-live-ink: #a61f4c;
+  --ax-bad-c: #c8382c;
+  --ax-warn-bg: rgba(255, 178, 36, 0.2);
   --ax-warn-ink: #6f4700;
   --ax-slip: #ffffff;
-  --ax-slip-ink: #1b241f;
-  --ax-shadow: 0 1px 2px rgba(19, 32, 27, 0.05), 0 8px 24px -12px rgba(19, 32, 27, 0.12);
-  --ax-shadow-lift: 0 2px 4px rgba(19, 32, 27, 0.05), 0 24px 48px -16px rgba(19, 32, 27, 0.22);
+  --ax-slip-ink: #1b1b1f;
+  --ax-shadow: 0 1px 2px rgba(19, 19, 22, 0.05), 0 8px 24px -12px rgba(19, 19, 22, 0.12);
+  --ax-shadow-lift: 0 2px 4px rgba(19, 19, 22, 0.05), 0 24px 48px -16px rgba(19, 19, 22, 0.2);
+  /* the four inks at full strength, for fills and illustrations (same in both themes) */
+  --ink-proof: #19c37d;
+  --ink-board: #ffb224;
+  --ink-studio: #8b6dff;
+  --ink-live: #ff5c8a;
 
   /* The chalk box: five sticks used wherever things need telling apart. Same in both themes. */
   --chalk-0: #f2b544;
@@ -49,22 +54,22 @@
 }
 
 html[data-theme="dark"] {
-  /* dark: blackboard */
-  --ax-ink: #edeadb;
-  --ax-text-soft: #c3c9bf;
-  --ax-muted: #8fa097;
-  --ax-paper: #0c1512;
-  --ax-card: #131e1a;
-  --ax-field: #18251f;
-  --ax-line: rgba(237, 234, 219, 0.1);
-  --ax-line-strong: rgba(237, 234, 219, 0.2);
-  --ax-grid: rgba(237, 234, 219, 0.028);
-  --ax-glass: rgba(19, 30, 26, 0.72);
+  /* dark: neutral charcoal, no colour cast. Only the chalkboard itself stays green. */
+  --ax-ink: #ededeb;
+  --ax-text-soft: #c5c5c1;
+  --ax-muted: #94948f;
+  --ax-paper: #0f0f10;
+  --ax-card: #18181a;
+  --ax-field: #1f1f22;
+  --ax-line: rgba(255, 255, 255, 0.09);
+  --ax-line-strong: rgba(255, 255, 255, 0.18);
+  --ax-grid: transparent;
+  --ax-glass: rgba(24, 24, 26, 0.72);
   --ax-chalkboard: #143229;
-  --ax-proof: #86d9a0;
-  --ax-board: #f2b544;
-  --ax-studio: #bba2f7;
-  --ax-live: #f59ab0;
+  --ax-proof: #4fd69a;
+  --ax-board: #ffbe4a;
+  --ax-studio: #b09bff;
+  --ax-live: #ff8cab;
   --ax-live-ink: #f7b3c4;
   --ax-bad-c: #f0857a;
   --ax-warn-bg: rgba(242, 181, 68, 0.12);
@@ -77,10 +82,10 @@ html[data-theme="dark"] {
 
 html, body { background: var(--ax-paper); }
 
-.ax-tone-proof { --tone: var(--ax-proof); }
-.ax-tone-board { --tone: var(--ax-board); }
-.ax-tone-studio { --tone: var(--ax-studio); }
-.ax-tone-live { --tone: var(--ax-live); }
+.ax-tone-proof { --tone: var(--ax-proof); --fill: var(--ink-proof); }
+.ax-tone-board { --tone: var(--ax-board); --fill: var(--ink-board); }
+.ax-tone-studio { --tone: var(--ax-studio); --fill: var(--ink-studio); }
+.ax-tone-live { --tone: var(--ax-live); --fill: var(--ink-live); }
 
 /* ---------------------------------------------------------------- shell */
 
@@ -299,7 +304,7 @@ html:not([data-theme="dark"]) .ax-brand svg { color: var(--ax-board); }
 .ax-btn:active:not(:disabled) { transform: scale(0.97); }
 .ax-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .ax-btn-primary { color: #fff; background: var(--ax-proof); }
-html[data-theme="dark"] .ax-btn-primary { color: #0c1512; }
+html[data-theme="dark"] .ax-btn-primary { color: #0f0f10; }
 .ax-btn-board { color: #231a05; background: var(--ax-board-soft); }
 .ax-btn-studio { color: #fff; background: var(--ax-studio); }
 html[data-theme="dark"] .ax-btn-studio { color: #130b2c; }
@@ -1290,7 +1295,7 @@ html[data-theme="dark"] .ax-badge { color: #2c0d19; }
   animation-delay: calc(var(--d, 0) * 18ms);
   transition: transform var(--t-press) var(--ease-out);
 }
-html[data-theme="dark"] .ax-tile { color: #0c1512; }
+html[data-theme="dark"] .ax-tile { color: #0f0f10; }
 @keyframes ax-tile { from { opacity: 0; transform: scale(0.92); } }
 .ax-tile:active { transform: scale(0.95); }
 .ax-tile b { font-size: 13.5px; font-weight: 600; }
@@ -1764,3 +1769,26 @@ html[data-theme="dark"] .ax-mark-svg { color: var(--ax-board-soft); }
 .ax-switch-current { font-size: 14px; }
 .ax-switch-current::before { margin-right: 5px; }
 .ax-side-top .ax-side-hide { width: 34px; }
+
+/* ================================================================== the other modes, offered from inside one */
+.ax-modes { margin-top: 34px; animation: ax-rise 520ms var(--ease-out) 120ms both; }
+.ax-modes > p { margin: 0 0 12px; color: var(--ax-muted); font-size: 14px; }
+.ax-modes > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ax-mode-door {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--ax-line); border-radius: 18px;
+  background: var(--ax-card); color: var(--ax-ink); text-align: left; text-decoration: none;
+  transition: transform var(--t-press) var(--ease-out), border-color var(--t-ui) ease, background-color var(--t-ui) ease;
+}
+.ax-mode-door:active { transform: scale(0.98); }
+.ax-mode-door-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--fill); color: #131316; }
+.ax-mode-door > span:last-child { display: grid; min-width: 0; line-height: 1.25; }
+.ax-mode-door strong { font-family: var(--ax-display), sans-serif; font-size: 1.0625rem; font-weight: 650; }
+.ax-mode-door small { color: var(--ax-muted); font-size: 13px; }
+@media (hover: hover) and (pointer: fine) {
+  .ax-mode-door:hover { border-color: color-mix(in srgb, var(--fill) 70%, transparent); background: color-mix(in srgb, var(--fill) 10%, var(--ax-card)); }
+}
+@media (max-width: 700px) { .ax-modes > div { grid-template-columns: minmax(0, 1fr); } }
+.ax-bd-next { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; color: var(--ax-studio); font-size: 13px; font-weight: 600; text-underline-offset: 3px; }
+
+/* Question boxes show focus on the whole box, so the field inside draws no outline of its own. */
+.ax-shell :is(.sx-compose, .hx-ask, .ax-ask, .ax-bd-compose, .ax-teach) :is(input, textarea):focus-visible { outline: none; }

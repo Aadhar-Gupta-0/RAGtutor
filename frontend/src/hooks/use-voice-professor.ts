@@ -130,8 +130,8 @@ THE BOARD
 - Draw inside the visible area, in empty space, at a comfortable size (a main figure about 300 to 400 units wide).
 - If the learner has drawn something relevant, build on THEIR drawing: add to it and label it in place.
 - To point something out, draw an arrow to the exact spot with a short text label at the arrow's tail
-  ("origin (0, 0)", "radius = 1", "this angle is θ"). Labels are short: a few words or a formula.
-- Use colour to separate ideas (for example blue for cosine, green for sine, red for the thing to notice).
+  ("the nucleus", "start here", "this side is longer"). Labels are short: a few words or a formula.
+- Use colour to separate ideas (for example blue for one idea, green for the other, red for the thing to notice).
 - Skip drawing only for small talk, yes/no answers, or a quick clarification.
 - Never default to dashboards, cards, generic box grids, or repetitive flowcharts.
 - Default to clean free-form ink: an annotated drawing made directly on the board, with open strokes, nearby labels,

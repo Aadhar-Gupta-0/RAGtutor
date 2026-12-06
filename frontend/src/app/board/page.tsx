@@ -1,10 +1,10 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  ArrowUp, ChevronLeft, ChevronRight, LoaderCircle, Pause, Play, Plus, RotateCcw, ShieldCheck, Volume2, VolumeX, X,
-} from "lucide-react";
+  ArrowUp, ChevronLeft, ChevronRight, LoaderCircle, Pause, Play, Plus, RotateCcw, ShieldCheck, Volume2, VolumeX, X, Layers } from "lucide-react";
 import { Shell, SideHistory } from "@/components/shell";
 import { CiteChips, PassageList } from "@/components/citations";
 import { boardAt, Chalkboard, describe, textBox } from "@/components/chalkboard";
@@ -14,10 +14,10 @@ import { deleteLesson, type SavedStep, saveLesson, useLessons } from "@/lib/less
 import { narrate, preload } from "@/lib/narrator";
 
 const STARTERS = [
-  "The unit circle: sine and cosine as coordinates",
-  "Converting degrees to radians",
-  "Graph of y = 2 sin(x) — amplitude and period",
-  "The Law of Cosines",
+  "How does a vaccine train the immune system?",
+  "Why do we have seasons?",
+  "How does compound interest grow?",
+  "How supply and demand set a price",
 ];
 
 /** Give a continuation's new ids a prefix so they never collide with later steps. */
@@ -319,6 +319,9 @@ function BoardApp() {
           {steps.length ? (
             <aside className="ax-bd-steps">
               <h2>{title}</h2>
+              <Link className="ax-bd-next" href={`/studio?topic=${encodeURIComponent(title.slice(0, 300))}${source ? `&source=${encodeURIComponent(source)}` : ""}`}>
+                <Layers size={14} /> Practise this in Studio
+              </Link>
               {general ? (
                 <p className="ax-bd-tag is-general">General knowledge · no citations</p>
               ) : (
@@ -344,20 +347,20 @@ function BoardApp() {
 
         <form className="ax-bd-compose" onSubmit={(e) => { e.preventDefault(); send(); }}>
           <div className="ax-bd-plus" ref={menu}>
-            <button type="button" className="ax-bd-plus-btn" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label="Choose a section or add a PDF">
+            <button type="button" className="ax-bd-plus-btn" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label="Add a PDF to teach from">
               <Plus size={20} />
             </button>
             {menuOpen ? (
               <div className="ax-bd-menu">
-                <p className="ax-side-label">Teach from</p>
-                <SectionSelect sections={sections} value={source} onChange={setSource} anyLabel="Any section" />
+                <p className="ax-side-label">Teach from your own book or notes</p>
+                <SectionSelect sections={sections} value={source} onChange={setSource} addOnly />
               </div>
             ) : null}
           </div>
           {sourceName ? (
             <span className="ax-bd-chip" title={sourceName.title}>
               {sourceName.code ? `§${sourceName.code}` : sourceName.title}
-              <button type="button" onClick={() => setSource("")} aria-label="Teach from any section"><X size={13} /></button>
+              <button type="button" onClick={() => setSource("")} aria-label="Stop teaching from this file"><X size={13} /></button>
             </span>
           ) : null}
           <textarea

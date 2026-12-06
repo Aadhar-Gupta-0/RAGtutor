@@ -1,6 +1,6 @@
 "use client";
 
-// Light / dark theme. Light is the default; dark applies only once the student picks it,
+// Light / dark theme. Dark is the default; light applies only once the student picks it,
 // and that choice is stored in localStorage. An inline script in the root layout applies it
 // before first paint (THEME_SCRIPT), so pages never flash the wrong theme.
 
@@ -10,10 +10,10 @@ export type Theme = "light" | "dark";
 
 const KEY = "athenix.theme";
 
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${KEY}")==="dark"?"dark":"light";var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t}catch(e){}})();`;
+export const THEME_SCRIPT = `(function(){try{var t="dark";try{if(localStorage.getItem("${KEY}")==="light")t="light"}catch(e){}var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t}catch(e){}})();`;
 
 function read(): Theme {
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
 function subscribe(listener: () => void) {
@@ -33,5 +33,5 @@ export function setTheme(theme: Theme) {
   apply(theme);
 }
 
-/** The current theme; re-renders when it changes. Light during server rendering. */
-export const useTheme = () => useSyncExternalStore(subscribe, read, () => "light" as Theme);
+/** The current theme; re-renders when it changes. Dark during server rendering. */
+export const useTheme = () => useSyncExternalStore(subscribe, read, () => "dark" as Theme);

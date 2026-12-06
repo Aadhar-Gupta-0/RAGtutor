@@ -5,7 +5,7 @@ import { ProfessorWorkspace } from "@/components/professor-workspace";
 
 export default function LivePage() {
   return (
-    <Shell wide>
+    <Shell wide startClosed>
       <div className="ax-live-page">
         <div className="ax-live-stage">
           <ProfessorWorkspace />

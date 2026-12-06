@@ -10,10 +10,10 @@ import { usePathname } from "next/navigation";
 import { BookOpenCheck, Check, ChevronDown, Home, Layers, Menu, Mic, Moon, PanelLeft, PenLine, Sun } from "lucide-react";
 import { setTheme, useTheme } from "@/lib/theme";
 
-const FEATURES = [
+export const FEATURES = [
   { href: "/proof", label: "Proof", icon: BookOpenCheck, tone: "proof", line: "Ask anything, with sources" },
-  { href: "/board", label: "Board", icon: PenLine, tone: "board", line: "A professor at the chalkboard" },
-  { href: "/studio", label: "Studio", icon: Layers, tone: "studio", line: "Notes, flashcards and quizzes" },
+  { href: "/board", label: "Board", icon: PenLine, tone: "board", line: "Watch it taught on a chalkboard" },
+  { href: "/studio", label: "Studio", icon: Layers, tone: "studio", line: "Practise with cards and quizzes" },
   { href: "/live", label: "Live", icon: Mic, tone: "live", line: "Talk it through by voice" },
 ] as const;
 
@@ -30,10 +30,19 @@ function setClosed(closed: boolean) {
 }
 
 export function Shell({
-  children, wide = false, home = false, side,
-}: { children: React.ReactNode; wide?: boolean; home?: boolean; side?: React.ReactNode }) {
-  const closed = useSyncExternalStore(subscribe, readClosed, () => false);
+  children, wide = false, home = false, side, startClosed = false,
+}: {
+  children: React.ReactNode; wide?: boolean; home?: boolean; side?: React.ReactNode;
+  /** Pages that do not need the sidebar (Live, an empty Studio) open with it closed. Opening it
+   *  there lasts for the visit and does not change the remembered setting of other pages. */
+  startClosed?: boolean;
+}) {
+  const stored = useSyncExternalStore(subscribe, readClosed, () => false);
+  const [opened, setOpened] = useState(false);
+  const closed = startClosed ? !opened : stored;
   const path = usePathname();
+  const close = () => { if (startClosed) setOpened(false); else setClosed(true); };
+  const open = () => { if (startClosed) setOpened(true); else setClosed(false); };
   // On phones the sidebar is a drawer, closed by default and after every navigation.
   const [drawer, setDrawer] = useState<string | null>(null);
   const drawerOpen = drawer === path;
@@ -43,7 +52,7 @@ export function Shell({
       <aside className="ax-side" aria-label="Athenix">
         <div className="ax-side-top">
           <Switcher />
-          <button type="button" className="ax-side-btn ax-side-hide" onClick={() => { setClosed(true); setDrawer(null); }} aria-label="Close sidebar" title="Close sidebar">
+          <button type="button" className="ax-side-btn ax-side-hide" onClick={() => { close(); setDrawer(null); }} aria-label="Close sidebar" title="Close sidebar">
             <PanelLeft size={18} />
           </button>
         </div>
@@ -58,7 +67,7 @@ export function Shell({
 
       <main className={`ax-main${wide ? " is-wide" : ""}${home ? " is-home" : ""}`}>
         <div className="ax-main-tools">
-          <button type="button" className="ax-side-btn ax-open-desktop" onClick={() => setClosed(false)} aria-label="Open sidebar" title="Open sidebar">
+          <button type="button" className="ax-side-btn ax-open-desktop" onClick={open} aria-label="Open sidebar" title="Open sidebar">
             <PanelLeft size={18} />
           </button>
           <button type="button" className="ax-side-btn ax-open-phone" onClick={() => setDrawer(path)} aria-label="Open menu">
@@ -117,17 +126,19 @@ function Switcher() {
   );
 }
 
-function Mark() {
+/** The Athenix mark: four inks, one per mode, as four petals of one shape. */
+export function Mark({ size = 22 }: { size?: number }) {
   return (
-    <svg className="ax-mark-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 12 18.4 5.6M12 12h6.4" />
-      <circle cx="18.4" cy="5.6" r="1.6" fill="currentColor" stroke="none" />
+    <svg className="ax-mark-svg" width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <rect x="1" y="1" width="10.4" height="10.4" rx="5.2" ry="5.2" fill="var(--ink-proof)" style={{ borderRadius: 0 }} />
+      <path d="M12.6 1H18a5 5 0 0 1 5 5v5.4H12.6Z" fill="var(--ink-board)" />
+      <path d="M1 12.6h10.4V23H6a5 5 0 0 1-5-5Z" fill="var(--ink-studio)" />
+      <rect x="12.6" y="12.6" width="10.4" height="10.4" rx="5.2" fill="var(--ink-live)" />
     </svg>
   );
 }
 
-function ThemeToggle() {
+export function ThemeToggle() {
   const theme = useTheme();
   const next = theme === "dark" ? "light" : "dark";
   return (
@@ -187,5 +198,26 @@ export function PageHead({ title, children, tone }: { title: string; children?: 
       <h1>{title}</h1>
       {children ? <p className="ax-lede">{children}</p> : null}
     </header>
+  );
+}
+
+/** The other three modes, as a row of doors out of the current one. Whatever the student
+ *  has typed goes with them (Board and Studio take it as the topic). */
+export function OtherModes({ current, text = "" }: { current: (typeof FEATURES)[number]["tone"]; text?: string }) {
+  const q = text.trim();
+  const href = (tone: string, base: string) =>
+    !q || tone === "live" ? base : tone === "proof" ? `${base}?q=${encodeURIComponent(q)}` : `${base}?topic=${encodeURIComponent(q)}`;
+  return (
+    <nav className="ax-modes" aria-label="Other ways to learn this">
+      <p>Athenix has four ways to learn. You are in {FEATURES.find((f) => f.tone === current)?.label}.</p>
+      <div>
+        {FEATURES.filter((f) => f.tone !== current).map(({ href: base, label, icon: Icon, tone, line }) => (
+          <Link key={tone} href={href(tone, base)} className={`ax-mode-door ax-tone-${tone}`}>
+            <span className="ax-mode-door-icon"><Icon size={19} /></span>
+            <span><strong>{label}</strong><small>{line}</small></span>
+          </Link>
+        ))}
+      </div>
+    </nav>
   );
 }

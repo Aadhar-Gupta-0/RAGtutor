@@ -68,8 +68,12 @@ export function useSections() {
  *  text). An added file is indexed, joins the list under "Your uploads" and is selected.
  *  Value is the file name; "" means the whole course. */
 export function SectionSelect({
-  sections, value, onChange, anyLabel = "Whole course",
-}: { sections: Section[]; value: string; onChange: (file: string) => void; anyLabel?: string }) {
+  sections, value, onChange, anyLabel = "Whole course", addOnly = false,
+}: {
+  sections: Section[]; value: string; onChange: (file: string) => void; anyLabel?: string;
+  /** Show only the "Add PDF" button, without the section dropdown (Studio). */
+  addOnly?: boolean;
+}) {
   const [uploading, setUploading] = useState<string | null>(null);
   const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -105,7 +109,7 @@ export function SectionSelect({
 
   return (
     <>
-      <select className="ax-select" value={value} onChange={(e) => onChange(e.target.value)} aria-label="Section">
+      {addOnly ? null : <select className="ax-select" value={value} onChange={(e) => onChange(e.target.value)} aria-label="Section">
         <option value="">{sections.length ? anyLabel : `${anyLabel} (loading sections…)`}</option>
         {pending ? <option value={value}>{pending.code ? `${pending.code} ${pending.title}` : pending.title}</option> : null}
         {[...chapters].map(([chapter, list]) => (
@@ -117,7 +121,7 @@ export function SectionSelect({
             ))}
           </optgroup>
         ))}
-      </select>
+      </select>}
       <button
         type="button"
         className="ax-btn ax-btn-ghost ax-add-file"
