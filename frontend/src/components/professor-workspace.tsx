@@ -3,22 +3,33 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
+  Circle,
   Code2,
+  Diamond,
   Eraser,
   Hand,
+  Highlighter,
   LoaderCircle,
   Mic,
   MicOff,
+  Minus,
   MousePointer2,
+  MoveUpRight,
   Pencil,
   Plus,
   Redo2,
+  Shapes,
+  Square,
+  Star,
   Trash2,
+  Triangle,
+  Type,
   Undo2,
+  Wand2,
   X,
   type LucideIcon,
 } from "lucide-react";
-import { type Editor, Tldraw } from "tldraw";
+import { DefaultColorStyle, DefaultSizeStyle, type Editor, GeoShapeGeoStyle, Tldraw, useValue } from "tldraw";
 import { useVoiceProfessor } from "@/hooks/use-voice-professor";
 import { useTheme } from "@/lib/theme";
 import { useLocalSessions } from "@/hooks/use-local-sessions";
@@ -28,20 +39,68 @@ import { CoursePanel } from "@/components/course-panel";
 import { CodeCellShapeUtil, createCodeCell } from "@/shapes/code-cell-shape";
 import { PdfShapeUtil } from "@/shapes/pdf-shape";
 
-type CanvasTool = "select" | "hand" | "draw" | "eraser";
+// The rail shows six tools. Pen and Shapes each stand for a small family, chosen in the
+// options panel that opens beside the rail.
+type RailTool = "select" | "hand" | "pen" | "shapes" | "text" | "eraser";
 
-type ToolButton = {
-  id: CanvasTool;
-  label: string;
-  icon: LucideIcon;
-};
-
-const CANVAS_TOOLS: ToolButton[] = [
+const RAIL_TOOLS: Array<{ id: RailTool; label: string; icon: LucideIcon }> = [
   { id: "select", label: "Select", icon: MousePointer2 },
   { id: "hand", label: "Pan", icon: Hand },
-  { id: "draw", label: "Draw", icon: Pencil },
+  { id: "pen", label: "Pens", icon: Pencil },
+  { id: "shapes", label: "Shapes", icon: Shapes },
+  { id: "text", label: "Text", icon: Type },
   { id: "eraser", label: "Erase", icon: Eraser },
 ];
+
+const PENS = [
+  { id: "draw", label: "Pen", icon: Pencil },
+  { id: "highlight", label: "Marker", icon: Highlighter },
+  { id: "laser", label: "Laser pointer (fades away)", icon: Wand2 },
+] as const;
+
+type GeoKind = "rectangle" | "ellipse" | "triangle" | "diamond" | "star";
+const SHAPE_KINDS: Array<{ id: GeoKind | "arrow" | "line"; label: string; icon: LucideIcon }> = [
+  { id: "rectangle", label: "Rectangle", icon: Square },
+  { id: "ellipse", label: "Circle", icon: Circle },
+  { id: "triangle", label: "Triangle", icon: Triangle },
+  { id: "diamond", label: "Diamond", icon: Diamond },
+  { id: "star", label: "Star", icon: Star },
+  { id: "arrow", label: "Arrow", icon: MoveUpRight },
+  { id: "line", label: "Line", icon: Minus },
+];
+
+type InkColor = "black" | "grey" | "red" | "orange" | "yellow" | "green" | "light-green" | "blue" | "light-blue" | "violet" | "light-violet" | "light-red";
+// tldraw's own colour names, with the swatch shown for each ("black" is the ink colour: white on a dark board).
+const INK_COLORS: Array<{ id: InkColor; label: string; swatch: string }> = [
+  { id: "black", label: "Ink", swatch: "var(--ax-ink)" },
+  { id: "grey", label: "Grey", swatch: "#9fa8b2" },
+  { id: "red", label: "Red", swatch: "#e03131" },
+  { id: "light-red", label: "Pink", swatch: "#f87777" },
+  { id: "orange", label: "Orange", swatch: "#e16919" },
+  { id: "yellow", label: "Yellow", swatch: "#f1ac4b" },
+  { id: "green", label: "Green", swatch: "#099268" },
+  { id: "light-green", label: "Light green", swatch: "#4cb05e" },
+  { id: "blue", label: "Blue", swatch: "#4465e9" },
+  { id: "light-blue", label: "Light blue", swatch: "#4ba1f1" },
+  { id: "violet", label: "Violet", swatch: "#ae3ec9" },
+  { id: "light-violet", label: "Lilac", swatch: "#e085f4" },
+];
+
+type InkSize = "s" | "m" | "l" | "xl";
+const INK_SIZES: Array<{ id: InkSize; label: string; dot: number }> = [
+  { id: "s", label: "Fine", dot: 5 },
+  { id: "m", label: "Medium", dot: 9 },
+  { id: "l", label: "Thick", dot: 13 },
+  { id: "xl", label: "Extra thick", dot: 18 },
+];
+
+/** Which rail button a tldraw tool belongs to. */
+function railOf(toolId: string): RailTool {
+  if (toolId === "draw" || toolId === "highlight" || toolId === "laser") return "pen";
+  if (toolId === "geo" || toolId === "arrow" || toolId === "line") return "shapes";
+  if (toolId === "hand" || toolId === "text" || toolId === "eraser") return toolId;
+  return "select";
+}
 
 const SHAPE_UTILS = [CodeCellShapeUtil, PdfShapeUtil];
 
@@ -57,10 +116,10 @@ export function ProfessorWorkspace() {
     sessionId: string;
     editor: Editor;
   } | null>(null);
-  const [toolState, setToolState] = useState<{
-    sessionId: string;
-    tool: CanvasTool;
-  } | null>(null);
+  const [pen, setPen] = useState<(typeof PENS)[number]["id"]>("draw");
+  const [shapeKind, setShapeKind] = useState<(typeof SHAPE_KINDS)[number]["id"]>("rectangle");
+  const [inkColor, setInkColor] = useState<InkColor>("black");
+  const [inkSize, setInkSize] = useState<InkSize>("m");
   const [pdfNotice, setPdfNotice] = useState<string | null>(null);
   const [sessionsOpen, setSessionsOpen] = useState(false);
   const [courseOpen, setCourseOpen] = useState(false);
@@ -69,8 +128,10 @@ export function ProfessorWorkspace() {
   const localSessions = useLocalSessions();
   const editor =
     mountedEditor?.sessionId === localSessions.activeSessionId ? mountedEditor.editor : null;
-  const activeTool =
-    toolState?.sessionId === localSessions.activeSessionId ? toolState.tool : "select";
+  // Read the tool from the board itself, so the rail stays right when the board switches
+  // tools on its own (after a shape is drawn it goes back to Select).
+  const toolId = useValue("live tool", () => editor?.getCurrentToolId() ?? "select", [editor]);
+  const activeTool = railOf(toolId);
   const activeSession = localSessions.sessions.find(
     (session) => session.id === localSessions.activeSessionId,
   );
@@ -107,20 +168,49 @@ export function ProfessorWorkspace() {
     await voice.toggleVoice();
   }
 
-  function selectTool(tool: CanvasTool) {
-    editor?.setCurrentTool(tool);
-    if (localSessions.activeSessionId) {
-      setToolState({ sessionId: localSessions.activeSessionId, tool });
-    }
+  function pickShape(kind: (typeof SHAPE_KINDS)[number]["id"]) {
+    setShapeKind(kind);
+    if (!editor) return;
+    if (kind === "arrow" || kind === "line") { editor.setCurrentTool(kind); return; }
+    editor.setStyleForNextShapes(GeoShapeGeoStyle, kind);
+    editor.setCurrentTool("geo");
+  }
+
+  function selectTool(tool: RailTool) {
+    if (!editor) return;
+    if (tool === "pen") editor.setCurrentTool(pen);
+    else if (tool === "shapes") pickShape(shapeKind);
+    else editor.setCurrentTool(tool);
+  }
+
+  function pickPen(next: (typeof PENS)[number]["id"]) {
+    setPen(next);
+    editor?.setCurrentTool(next);
+  }
+
+  // Colour and thickness apply to what you draw next, and to anything currently selected.
+  function pickColor(color: InkColor) {
+    setInkColor(color);
+    if (!editor) return;
+    editor.run(() => {
+      editor.setStyleForNextShapes(DefaultColorStyle, color);
+      if (editor.getSelectedShapeIds().length) editor.setStyleForSelectedShapes(DefaultColorStyle, color);
+    });
+  }
+
+  function pickSize(size: InkSize) {
+    setInkSize(size);
+    if (!editor) return;
+    editor.run(() => {
+      editor.setStyleForNextShapes(DefaultSizeStyle, size);
+      if (editor.getSelectedShapeIds().length) editor.setStyleForSelectedShapes(DefaultSizeStyle, size);
+    });
   }
 
   function addCodeCell() {
     if (!editor) return;
-    createCodeCell(editor);
-    if (localSessions.activeSessionId) {
-      setToolState({ sessionId: localSessions.activeSessionId, tool: "select" });
-    }
     editor.setCurrentTool("select");
+    createCodeCell(editor);
   }
 
   const voiceLabel =
@@ -349,11 +439,12 @@ export function ProfessorWorkspace() {
       />
 
       <div className="board-tool-rail" role="toolbar" aria-label="Whiteboard tools">
-        {CANVAS_TOOLS.map(({ id, label, icon: Icon }) => (
+        {RAIL_TOOLS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             aria-label={label}
+            aria-pressed={activeTool === id}
             title={label}
             className={`minimal-tool-button ${activeTool === id ? "minimal-tool-button-active" : ""}`}
             onClick={() => selectTool(id)}
@@ -372,6 +463,45 @@ export function ProfessorWorkspace() {
           <Code2 size={18} strokeWidth={1.9} />
         </button>
       </div>
+
+      {activeTool === "pen" || activeTool === "shapes" || activeTool === "text" ? (
+        <div className="board-tool-options" role="group" aria-label={`${activeTool === "pen" ? "Pen" : activeTool === "shapes" ? "Shape" : "Text"} options`}>
+          {activeTool === "pen" ? (
+            <div className="tool-option-row">
+              {PENS.map(({ id, label, icon: Icon }) => (
+                <button key={id} type="button" className={`tool-chip ${toolId === id ? "tool-chip-on" : ""}`} aria-pressed={toolId === id} aria-label={label} title={label} onClick={() => pickPen(id)}>
+                  <Icon size={17} strokeWidth={1.9} />
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {activeTool === "shapes" ? (
+            <div className="tool-option-row tool-option-grid">
+              {SHAPE_KINDS.map(({ id, label, icon: Icon }) => (
+                <button key={id} type="button" className={`tool-chip ${shapeKind === id ? "tool-chip-on" : ""}`} aria-pressed={shapeKind === id} aria-label={label} title={label} onClick={() => pickShape(id)}>
+                  <Icon size={17} strokeWidth={1.9} />
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {toolId === "laser" ? null : (
+            <>
+              <div className="tool-option-row" aria-label="Thickness">
+                {INK_SIZES.map(({ id, label, dot }) => (
+                  <button key={id} type="button" className={`tool-chip ${inkSize === id ? "tool-chip-on" : ""}`} aria-pressed={inkSize === id} aria-label={label} title={label} onClick={() => pickSize(id)}>
+                    <i style={{ width: dot, height: dot }} />
+                  </button>
+                ))}
+              </div>
+              <div className="tool-option-row tool-swatches" aria-label="Colour">
+                {INK_COLORS.map(({ id, label, swatch }) => (
+                  <button key={id} type="button" className={`tool-swatch ${inkColor === id ? "tool-swatch-on" : ""}`} aria-pressed={inkColor === id} aria-label={label} title={label} style={{ "--swatch": swatch } as React.CSSProperties} onClick={() => pickColor(id)} />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      ) : null}
 
       <div className="board-history-rail" role="group" aria-label="Whiteboard history">
         <button

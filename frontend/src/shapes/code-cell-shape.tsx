@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { indentWithTab } from "@codemirror/commands";
 import { cpp } from "@codemirror/lang-cpp";
@@ -19,6 +19,7 @@ import {
   type TLShape,
   type TLShapeId,
   createShapeId,
+  useValue,
 } from "tldraw";
 import { type CodeLanguage, executeCode } from "@/lib/code-runner";
 import { publishCodeActivity } from "@/lib/code-activity";
@@ -225,7 +226,17 @@ export async function runCodeCell(editor: Editor, shapeId: TLShapeId) {
 
 function CodeCell({ shape, util }: { shape: CodeCellShape; util: CodeCellShapeUtil }) {
   const [isRunning, setIsRunning] = useState(false);
-  const isEditing = util.editor.getEditingShapeId() === shape.id;
+  // Subscribed, not just read: the cell is only re-rendered when its own data changes, so a
+  // plain read never saw the board put it back into editing and the cell stayed frozen.
+  const isEditing = useValue("code cell editing", () => util.editor.getEditingShapeId() === shape.id, [util.editor, shape.id]);
+  const view = useRef<EditorView | null>(null);
+
+  // Put the caret in the code as soon as the cell opens for editing.
+  useEffect(() => {
+    if (!isEditing) return;
+    const frame = requestAnimationFrame(() => view.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [isEditing]);
   const learning = getCodeLearningMeta(shape);
 
   const updateProps = useCallback((props: Partial<CodeCellShape["props"]>) => {
@@ -359,7 +370,7 @@ function CodeCell({ shape, util }: { shape: CodeCellShape; util: CodeCellShapeUt
               </button>
             </>
           ) : (
-            <span className="trace-code-hint">Double-click to edit</span>
+            <span className="trace-code-hint">Click to edit</span>
           )}
         </div>
       </div>
@@ -386,6 +397,7 @@ function CodeCell({ shape, util }: { shape: CodeCellShape; util: CodeCellShapeUt
         height="100%"
         indentWithTab
         onChange={updateCode}
+        onCreateEditor={(created) => { view.current = created; }}
         placeholder={codePlaceholder(shape.props.language)}
         readOnly={!isEditing}
         value={shape.props.code}
@@ -454,6 +466,28 @@ export class CodeCellShapeUtil extends BaseBoxShapeUtil<CodeCellShape> {
 
   override canEdit() {
     return true;
+  }
+
+  // One click opens the cell for typing (dragging still moves it). tldraw's own double-click
+  // route did not reopen a cell once you had clicked away, which made cells look frozen.
+  override onClick(shape: CodeCellShape) {
+    this.startEditing(shape);
+  }
+
+  override onDoubleClick(shape: CodeCellShape) {
+    this.startEditing(shape);
+  }
+
+  private startEditing(shape: CodeCellShape) {
+    const editor = this.editor;
+    // Wait for tldraw to finish handling this click, then switch the cell into editing.
+    window.setTimeout(() => {
+      const current = editor.getShape<CodeCellShape>(shape.id);
+      if (!current || editor.getEditingShapeId() === shape.id || !editor.isIn("select")) return;
+      editor.select(shape.id);
+      editor.setEditingShape(shape.id);
+      editor.setCurrentTool("select.editing_shape", { target: "shape", shape: current });
+    }, 0);
   }
 
   override getText(shape: CodeCellShape) {

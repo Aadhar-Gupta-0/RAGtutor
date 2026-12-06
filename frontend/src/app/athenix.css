@@ -1792,3 +1792,36 @@ html[data-theme="dark"] .ax-mark-svg { color: var(--ax-board-soft); }
 
 /* Question boxes show focus on the whole box, so the field inside draws no outline of its own. */
 .ax-shell :is(.sx-compose, .hx-ask, .ax-ask, .ax-bd-compose, .ax-teach) :is(input, textarea):focus-visible { outline: none; }
+
+/* ================================================================== Live: pen, shape and colour options beside the tool rail */
+.board-tool-options {
+  position: fixed; z-index: 40; top: 50%; left: 82px; display: grid; gap: 8px; width: 176px; padding: 10px; translate: 0 -50%;
+  border: 1px solid var(--ax-line); border-radius: 18px; background: var(--ax-glass); box-shadow: var(--ax-shadow-lift);
+  backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+  transform-origin: 0 50%; animation: tool-options-in 180ms var(--ease-out) both;
+}
+@keyframes tool-options-in { from { opacity: 0; transform: translateX(-8px) scale(0.97); } }
+.tool-option-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.tool-option-row + .tool-option-row { padding-top: 8px; border-top: 1px solid var(--ax-line); }
+.tool-chip {
+  display: grid; place-items: center; height: 36px; border: 0; border-radius: 10px; background: none; color: var(--ax-text-soft); cursor: pointer;
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-ui) ease, color var(--t-ui) ease;
+}
+.tool-chip i { display: block; border-radius: 50%; background: currentColor; }
+.tool-chip:active { transform: scale(0.92); }
+.tool-chip-on { background: var(--ink-live); color: #131316; }
+.tool-swatches { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.tool-swatch {
+  aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: var(--swatch); cursor: pointer;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ax-ink) 18%, transparent); transition: transform var(--t-press) var(--ease-out), box-shadow var(--t-ui) ease;
+}
+.tool-swatch:active { transform: scale(0.88); }
+.tool-swatch-on { box-shadow: 0 0 0 2px var(--ax-card), 0 0 0 4px var(--swatch); }
+.tool-chip:focus-visible, .tool-swatch:focus-visible { outline: 2px solid var(--ink-live); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .tool-chip:not(.tool-chip-on):hover { background: color-mix(in srgb, var(--ax-ink) 8%, transparent); color: var(--ax-ink); }
+  .tool-swatch:hover { transform: scale(1.12); }
+}
+@media (max-width: 700px) { .board-tool-options { left: 66px; width: 164px; } }
+@media (prefers-reduced-motion: reduce) { .board-tool-options { animation: none; } }
+@media (prefers-reduced-transparency: reduce) { .board-tool-options { background: var(--ax-card); backdrop-filter: none; -webkit-backdrop-filter: none; } }
