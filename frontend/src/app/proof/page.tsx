@@ -3,8 +3,8 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUp, ChevronRight, CircleAlert, LoaderCircle, PanelLeft, PenLine, SquarePen, Trash2 } from "lucide-react";
-import { Shell } from "@/components/shell";
+import { ArrowUp, ChevronRight, CircleAlert, LoaderCircle, PenLine } from "lucide-react";
+import { Shell, SideHistory } from "@/components/shell";
 import { Prose } from "@/components/prose";
 import { type Answer, ask, type Citation, errorText, passageLabel, sectionLabel } from "@/lib/athenix";
 import { addQuestion, type Chat, deleteChat, historyOf, remember, settleReply, startChat, useChats } from "@/lib/chats";
@@ -26,8 +26,6 @@ function ProofApp() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
-  // "auto": open on wide screens, hidden on phones (decided in CSS) until the student toggles it.
-  const [sidebar, setSidebar] = useState<"auto" | boolean>("auto");
   const asked = useRef(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -105,48 +103,22 @@ function ProofApp() {
   );
 
   return (
-    <Shell wide>
-      <div className={`ax-chat-page${sidebar !== false ? " has-list" : ""}${sidebar === "auto" ? " is-auto" : ""}`}>
-        {sidebar !== false ? (
-          <aside className="ax-chat-list" aria-label="Your chats">
-            <div className="ax-chat-list-top">
-              <button type="button" className="ax-icon" onClick={() => setSidebar(false)} aria-label="Hide chats"><PanelLeft size={18} /></button>
-            </div>
-            <button type="button" className="ax-chat-new" onClick={newChat}>
-              <SquarePen size={16} /> New chat
-            </button>
-            {chats.length ? (
-              <>
-                <p className="ax-list-label">Recents</p>
-                <ul className="ax-chat-items">
-                  {chats.map((c) => (
-                    <li key={c.id} className={c.id === activeId ? "is-active" : undefined}>
-                      <button type="button" onClick={() => setActiveId(c.id)} aria-current={c.id === activeId ? "true" : undefined}>
-                        {c.title}
-                      </button>
-                      <button
-                        type="button"
-                        className="ax-chat-del"
-                        aria-label={`Delete chat “${c.title}”`}
-                        onClick={() => { deleteChat(c.id); if (c.id === activeId) setActiveId(null); }}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-          </aside>
-        ) : null}
-
+    <Shell
+      wide
+      side={
+        <SideHistory
+          newLabel="New chat"
+          onNew={newChat}
+          items={chats}
+          activeId={activeId}
+          onPick={setActiveId}
+          onDelete={(id) => { deleteChat(id); if (id === activeId) setActiveId(null); }}
+          empty="Your chats are saved here, in this browser."
+        />
+      }
+    >
+      <div className="ax-chat-page">
         <section className={`ax-chat-main ax-tone-proof${chat ? "" : " is-empty"}`}>
-          {sidebar !== true ? (
-            <div className="ax-chat-tools">
-              <button type="button" className="ax-icon" onClick={() => setSidebar(true)} aria-label="Show chats"><PanelLeft size={18} /></button>
-              <button type="button" className="ax-icon" onClick={newChat} aria-label="New chat"><SquarePen size={17} /></button>
-            </div>
-          ) : null}
 
           {chat ? (
             <>

@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Caveat, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import "tldraw/tldraw.css";
 import "./globals.css";
-import { Dock } from "@/components/shell";
 import { THEME_SCRIPT } from "@/lib/theme";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--ax-display", display: "swap" });
@@ -35,8 +34,6 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
-        {/* The dock lives here, outside the pages, so its active marker can slide between routes. */}
-        <Dock />
         {children}
       </body>
     </html>
