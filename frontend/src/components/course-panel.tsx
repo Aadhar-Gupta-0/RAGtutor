@@ -134,10 +134,17 @@ function AskTab({ editor }: { editor: Editor | null }) {
             {exchange.error ? <p className="course-error">{exchange.error}</p> : null}
             {exchange.result ? (
               <>
-                <p className={`course-answer ${exchange.result.refused ? "course-answer-refused" : ""}`}>
-                  {exchange.result.refused ? "Not covered by the course materials. " : null}
-                  {exchange.result.answer}
-                </p>
+                {exchange.result.refused && exchange.result.general_answer ? (
+                  <>
+                    <p className="course-answer">{exchange.result.general_answer.replace(/\*\*/g, "")}</p>
+                    <p className="course-general-note">From general knowledge, not your course material.</p>
+                  </>
+                ) : (
+                  <p className={`course-answer ${exchange.result.refused ? "course-answer-refused" : ""}`}>
+                    {exchange.result.refused ? "Not covered by the course materials. " : null}
+                    {exchange.result.answer}
+                  </p>
+                )}
                 {exchange.result.citations.length ? (
                   <ul className="course-citations" aria-label="Citations">
                     {exchange.result.citations.map((citation) => (

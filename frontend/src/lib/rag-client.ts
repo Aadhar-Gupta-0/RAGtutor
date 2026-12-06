@@ -31,6 +31,8 @@ export type CourseAnswer = {
   question: string;
   answer: string;
   refused: boolean;
+  /** set when the course did not cover the question: an uncited, general-knowledge answer */
+  general_answer?: string | null;
   citations: CourseCitation[];
   trace: CourseTraceStep[];
 };

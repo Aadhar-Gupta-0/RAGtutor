@@ -196,6 +196,22 @@ export async function runCodeCell(editor: Editor, shapeId: TLShapeId) {
       tracePredictionRevealed: Boolean(getCodeLearningMeta(shape).prediction),
     },
   });
+  // Plots go on the board beside the cell, as pictures the learner can move and resize.
+  const bounds = editor.getShapePageBounds(shape.id);
+  for (const [index, image] of (result.images ?? []).entries()) {
+    try {
+      const blob = await (await fetch(image)).blob();
+      await editor.putExternalContent({
+        type: "files",
+        files: [new File([blob], `plot-${Date.now()}-${index}.png`, { type: "image/png" })],
+        point: bounds
+          ? { x: bounds.maxX + 300, y: bounds.minY + 200 + index * 420 }
+          : editor.getViewportPageBounds().center,
+      });
+    } catch {
+      // The run itself succeeded; a plot that cannot be placed should not turn it into an error.
+    }
+  }
   publishCodeActivity({
     shapeId: shape.id,
     language: shape.props.language,

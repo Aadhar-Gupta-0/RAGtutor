@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -41,24 +41,29 @@ function StudioApp() {
 
   return (
     <Shell>
-      <PageHead eyebrow="Studio · practice that remembers" title="Study studio" tone="studio">
-        Turn any section into notes, flashcards and quizzes, each line cited to the course. Flashcards are scheduled with
-        FSRS so you review just before you would forget; quiz mistakes feed your weak-spot map.
+      <PageHead title="Practice that remembers" tone="studio">
+        Pick a section or type a topic, then choose what to make. Flashcards come back just before you would forget
+        them, and quiz mistakes show you what to study next.
       </PageHead>
-      <div className="ax-tabs" role="tablist">
-        <button role="tab" aria-selected={tab === "create"} className={tab === "create" ? "is-active" : ""} onClick={() => setTab("create")}>
-          <Layers size={15} /> Create
-        </button>
-        <button role="tab" aria-selected={tab === "review"} className={tab === "review" ? "is-active" : ""} onClick={() => setTab("review")}>
-          <RotateCw size={15} /> Review {due.length ? <span className="ax-badge">{due.length}</span> : null}
-        </button>
-        <button role="tab" aria-selected={tab === "progress"} className={tab === "progress" ? "is-active" : ""} onClick={() => setTab("progress")}>
-          <Target size={15} /> Progress
-        </button>
+      <div className="ax-tabs-row">
+        <div className="ax-tabs" role="tablist" style={{ "--i": ["create", "review", "progress"].indexOf(tab) } as React.CSSProperties}>
+          <span className="ax-tabs-ind" aria-hidden />
+          <button role="tab" aria-selected={tab === "create"} className={tab === "create" ? "is-active" : ""} onClick={() => setTab("create")}>
+            <Layers size={15} /> Create
+          </button>
+          <button role="tab" aria-selected={tab === "review"} className={tab === "review" ? "is-active" : ""} onClick={() => setTab("review")}>
+            <RotateCw size={15} /> Review {due.length ? <span className="ax-badge">{due.length}</span> : null}
+          </button>
+          <button role="tab" aria-selected={tab === "progress"} className={tab === "progress" ? "is-active" : ""} onClick={() => setTab("progress")}>
+            <Target size={15} /> Progress
+          </button>
+        </div>
       </div>
-      {tab === "create" ? <Create study={study} initialSource={params.get("source") ?? ""} initialTopic={params.get("topic") ?? ""} /> : null}
-      {tab === "review" ? <Review study={study} due={due} /> : null}
-      {tab === "progress" ? <Progress study={study} /> : null}
+      <div className="ax-panel" key={tab} role="tabpanel">
+        {tab === "create" ? <Create study={study} initialSource={params.get("source") ?? ""} initialTopic={params.get("topic") ?? ""} /> : null}
+        {tab === "review" ? <Review study={study} due={due} /> : null}
+        {tab === "progress" ? <Progress study={study} /> : null}
+      </div>
     </Shell>
   );
 }
@@ -99,29 +104,40 @@ function Create({ study, initialSource, initialTopic }: { study: Study; initialS
 
   return (
     <>
-      <div className="ax-card ax-create">
-        <div className="ax-row">
-          <SectionSelect sections={sections} value={source} onChange={setSource} anyLabel="Whole course" />
+      <div className="ax-create">
+        <div className="ax-teach">
           <input
-            className="ax-input"
+            className="ax-teach-topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            placeholder={source ? `Focus (optional) — default: ${describeSection(source).title}` : "Topic, e.g. inverse trigonometric functions"}
+            placeholder={source ? `Focus (optional). Default: ${describeSection(source).title}` : "Topic, such as inverse trigonometric functions"}
+            aria-label="Topic"
             maxLength={300}
           />
+          <SectionSelect sections={sections} value={source} onChange={setSource} anyLabel="Whole course" />
         </div>
-        <div className="ax-row">
+        <div className="ax-make">
           {([
-            ["notes", BookText, "Notes"],
-            ["flashcards", Brain, "Flashcards"],
-            ["quiz", ListChecks, "Quiz"],
-          ] as const).map(([kind, Icon, label]) => (
-            <button key={kind} type="button" className="ax-btn ax-btn-studio" disabled={Boolean(busy) || !effectiveTopic} onClick={() => void generate(kind)}>
-              {busy === kind ? <LoaderCircle className="ax-spin" size={15} /> : <Icon size={15} />} {label}
+            ["notes", BookText, "Notes", "The section in short, with key terms."],
+            ["flashcards", Brain, "Flashcards", "Ten cards to add to your deck."],
+            ["quiz", ListChecks, "Quiz", "Six questions, marked as you go."],
+          ] as const).map(([kind, Icon, label, hint], i) => (
+            <button
+              key={kind}
+              type="button"
+              className={`ax-make-tile${busy === kind ? " is-busy" : ""}`}
+              style={{ "--c": `var(--chalk-${[1, 4, 2][i]})` } as React.CSSProperties}
+              disabled={Boolean(busy) || !effectiveTopic}
+              onClick={() => void generate(kind)}
+            >
+              <span className="ax-make-icon">{busy === kind ? <LoaderCircle className="ax-spin" size={22} /> : <Icon size={22} />}</span>
+              <strong>{label}</strong>
+              <span>{hint}</span>
             </button>
           ))}
         </div>
-        {busy ? <p className="ax-muted">Retrieving passages and writing {busy}… (about 10–40 seconds)</p> : null}
+        {!effectiveTopic ? <p className="ax-muted">Type a topic or pick a section to start.</p> : null}
+        {busy ? <p className="ax-muted" role="status">Reading the textbook and writing your {busy}. This takes 10 to 40 seconds.</p> : null}
         {error ? <p className="ax-error">{error}</p> : null}
       </div>
 
@@ -193,15 +209,32 @@ function CardsView({ deck, section, topic, study }: { deck: Flashcards; section:
             type="button"
             key={i}
             className={`ax-flash${flipped.has(i) ? " is-flipped" : ""}`}
+            style={{ "--c": `var(--chalk-${i % 5})` } as React.CSSProperties}
+            aria-pressed={flipped.has(i)}
             onClick={() => setFlipped((f) => { const n = new Set(f); if (n.has(i)) n.delete(i); else n.add(i); return n; })}
           >
-            <span className="ax-flash-side">{flipped.has(i) ? c.back : c.front}</span>
-            <span className="ax-flash-hint">{flipped.has(i) ? "answer" : "tap to flip"}</span>
+            <FlashFaces front={c.front} back={c.back} flipped={flipped.has(i)} frontHint="tap to flip" backHint="answer" />
           </button>
         ))}
       </div>
       <PassageList passages={deck.passages} />
     </article>
+  );
+}
+
+/** Both sides are in the page so the card can turn over; the hidden side is kept from screen readers. */
+function FlashFaces({ front, back, flipped, frontHint, backHint }: { front: string; back: string; flipped: boolean; frontHint: string; backHint: string }) {
+  return (
+    <span className="ax-flash-inner">
+      <span className="ax-flash-face ax-flash-front" aria-hidden={flipped}>
+        <span>{front}</span>
+        <span className="ax-flash-hint">{frontHint}</span>
+      </span>
+      <span className="ax-flash-face ax-flash-back" aria-hidden={!flipped}>
+        <span>{back}</span>
+        <span className="ax-flash-hint">{backHint}</span>
+      </span>
+    </span>
   );
 }
 
@@ -224,7 +257,7 @@ function QuizView({ quiz, section, topic, study }: { quiz: Quiz; section: string
     setPending(i);
     try {
       const grade = await gradeShort(q.question, given, pick(quiz.passages, q.cite).length ? pick(quiz.passages, q.cite) : quiz.passages);
-      record(i, q, grade.is_correct, given, `${grade.score}/100 — ${grade.feedback}`);
+      record(i, q, grade.is_correct, given, `${grade.score}/100. ${grade.feedback}`);
     } catch (e) {
       setAnswers((a) => ({ ...a, [i]: { correct: false, given, feedback: `Could not grade: ${errorText(e)}` } }));
     } finally {
@@ -327,26 +360,32 @@ function Review({ study, due }: { study: Study; due: StudyCard[] }) {
     const next = Math.min(...study.state.cards.map((c) => c.memory.due));
     return (
       <p className="ax-empty">
-        All caught up — {total} card{total === 1 ? "" : "s"} in your deck. Next review{" "}
+        All caught up. {total} card{total === 1 ? "" : "s"} in your deck. Next review{" "}
         {new Date(next).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" })}.
       </p>
     );
   }
   const intervals = preview(card.memory);
   const rate = (r: Rating) => { study.rateCard(card.id, r); setFlipped(false); };
+  const colour = `var(--chalk-${[...card.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 5})`;
   return (
     <div className="ax-review">
-      <p className="ax-muted">{due.length} due · {labelFor(card.section, card.topic)}</p>
-      <button type="button" className={`ax-flash ax-flash-big${flipped ? " is-flipped" : ""}`} onClick={() => setFlipped(true)}>
-        <span className="ax-flash-side">{flipped ? card.back : card.front}</span>
-        <span className="ax-flash-hint">{flipped ? "how well did you remember?" : "think, then tap to reveal"}</span>
-      </button>
+      <ReviewKeys flipped={flipped} flip={() => setFlipped(true)} rate={rate} />
+      <p className="ax-review-meta">
+        <span className="ax-muted">{due.length} due · {labelFor(card.section, card.topic)}</span>
+        <span className="ax-keys">space to flip · 1 to 4 to rate</span>
+      </p>
+      <div className="ax-review-card" key={card.id}>
+        <button type="button" className={`ax-flash ax-flash-big${flipped ? " is-flipped" : ""}`} style={{ "--c": colour } as React.CSSProperties} aria-pressed={flipped} onClick={() => setFlipped(true)}>
+          <FlashFaces front={card.front} back={card.back} flipped={flipped} frontHint="think, then tap to reveal" backHint="how well did you remember?" />
+        </button>
+      </div>
       {flipped ? (
         <>
           <div className="ax-rate">
             {([[1, "Again"], [2, "Hard"], [3, "Good"], [4, "Easy"]] as const).map(([r, label]) => (
-              <button key={r} type="button" className={`ax-rate-${r}`} onClick={() => rate(r)}>
-                {label}<small>{intervals[r]}</small>
+              <button key={r} type="button" className={`ax-rate-${r}`} style={{ "--d": r - 1 } as React.CSSProperties} onClick={() => rate(r)}>
+                <kbd aria-hidden>{r}</kbd>{label}<small>{intervals[r]}</small>
               </button>
             ))}
           </div>
@@ -358,6 +397,24 @@ function Review({ study, due }: { study: Study; due: StudyCard[] }) {
       <button type="button" className="ax-link" onClick={() => study.removeCard(card.id)}><Trash2 size={13} /> Remove this card</button>
     </div>
   );
+}
+
+/** Keyboard review: space or enter turns the card, 1 to 4 rate it. */
+function ReviewKeys({ flipped, flip, rate }: { flipped: boolean; flip: () => void; rate: (r: Rating) => void }) {
+  const latest = useRef({ flipped, flip, rate });
+  useEffect(() => { latest.current = { flipped, flip, rate }; });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select") || event.metaKey || event.ctrlKey || event.altKey) return;
+      const now = latest.current;
+      if (!now.flipped && (event.key === " " || event.key === "Enter")) { event.preventDefault(); now.flip(); }
+      else if (now.flipped && ["1", "2", "3", "4"].includes(event.key)) now.rate(Number(event.key) as Rating);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return null;
 }
 
 // ------------------------------------------------------------------ progress
@@ -378,10 +435,14 @@ function Progress({ study }: { study: Study }) {
   return (
     <>
       <div className="ax-stats">
-        <div><strong>{study.state.cards.length}</strong><span>flashcards</span></div>
-        <div><strong>{answered ? Math.round((100 * correct) / answered) : 0}%</strong><span>quiz accuracy ({answered} answered)</span></div>
-        <div><strong>{wrong.length}</strong><span>open mistakes</span></div>
-        <div><strong>{study.state.notes.length}</strong><span>notes saved</span></div>
+        {([
+          [study.state.cards.length, "flashcards"],
+          [`${answered ? Math.round((100 * correct) / answered) : 0}%`, `quiz accuracy (${answered} answered)`],
+          [wrong.length, "open mistakes"],
+          [study.state.notes.length, "notes saved"],
+        ] as const).map(([value, label], i) => (
+          <div key={label} style={{ "--d": i } as React.CSSProperties}><strong>{value}</strong><span>{label}</span></div>
+        ))}
       </div>
 
       <section className="ax-card">
@@ -391,7 +452,7 @@ function Progress({ study }: { study: Study }) {
           {[...chapters].map(([chapter, list]) => (
             <div key={chapter} className="ax-map-row">
               <span className="ax-map-ch">{/^\d+$/.test(chapter) ? `Ch ${chapter}` : chapter}</span>
-              {list.map((s) => {
+              {list.map((s, i) => {
                 const m = byKey.get(s.file);
                 const value = m?.mastery;
                 return (
@@ -399,7 +460,7 @@ function Progress({ study }: { study: Study }) {
                     key={s.file}
                     href={`/studio?tab=create&source=${encodeURIComponent(s.file)}`}
                     className="ax-tile"
-                    style={{ "--m": value ?? 0 } as React.CSSProperties}
+                    style={{ "--m": value ?? 0, "--d": i } as React.CSSProperties}
                     data-empty={value == null ? "" : undefined}
                     title={`${s.code} ${s.title}${value != null ? ` — ${Math.round(value * 100)}% mastery` : " — no evidence yet"}`}
                   >

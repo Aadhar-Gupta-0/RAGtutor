@@ -406,6 +406,7 @@ export function ProfessorWorkspace() {
         }}
       >
         <span className="professor-mic-ring" aria-hidden="true" />
+        <span className="professor-mic-bars" aria-hidden="true"><i /><i /><i /></span>
         {voice.status === "connecting" ? (
           <LoaderCircle className="spin" size={21} strokeWidth={1.9} />
         ) : voice.isMuted ? (
@@ -413,6 +414,14 @@ export function ProfessorWorkspace() {
         ) : (
           <Mic size={21} strokeWidth={1.9} />
         )}
+        <span className="professor-mic-label">
+          {voice.status === "connecting" ? "Connecting"
+            : voice.status === "error" ? "Try again"
+            : voice.isSpeaking ? "Speaking"
+            : isLive ? "Listening"
+            : voice.isMuted ? "Muted"
+            : "Start talking"}
+        </span>
       </button>
     </main>
   );

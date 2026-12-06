@@ -2,6 +2,15 @@ import { createHash } from "node:crypto";
 
 export const runtime = "nodejs";
 
+/** A dropped connection should not end the attempt: try twice, 8 seconds each. */
+async function fetchWithRetry(url: string, init: RequestInit) {
+  try {
+    return await fetch(url, { ...init, signal: AbortSignal.timeout(8_000) });
+  } catch {
+    return fetch(url, { ...init, signal: AbortSignal.timeout(8_000) });
+  }
+}
+
 export async function POST(request: Request) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
@@ -24,7 +33,7 @@ export async function POST(request: Request) {
   const safetyIdentifier = createHash("sha256").update(sessionId).digest("hex");
 
   try {
-    const response = await fetch("https://api.openai.com/v1/realtime/client_secrets", {
+    const response = await fetchWithRetry("https://api.openai.com/v1/realtime/client_secrets", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -59,7 +68,7 @@ export async function POST(request: Request) {
     );
   } catch {
     return Response.json(
-      { error: "Could not reach the OpenAI Realtime API." },
+      { error: "Could not reach OpenAI to start the voice session. Check your connection and press the microphone again." },
       { status: 502 },
     );
   }

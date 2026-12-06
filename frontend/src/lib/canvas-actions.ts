@@ -106,11 +106,13 @@ export function gestureAtBoardObject(
     y: bounds.y + Math.max(0, Math.min(1, normalized.y)) * bounds.h,
   };
   const points = buildGesturePoints(center, bounds, gesture);
+  // The delay keeps the stroke alive while its points are still being added; with no
+  // delay the whiteboard can retire it mid-gesture and the remaining points have nowhere to go.
   const scribble = editor.scribbles.addScribble({
     color: "accent",
     opacity: 0.7,
     size: 5,
-    delay: 0,
+    delay: 900,
     shrink: 0.08,
     taper: true,
   });
@@ -140,12 +142,16 @@ export function gestureAtBoardObject(
   points.forEach((point, index) => {
     window.setTimeout(() => {
       if (editor.isDisposed) return;
-      editor.scribbles.addPoint(scribble.id, point.x, point.y, 0.75);
+      try {
+        editor.scribbles.addPoint(scribble.id, point.x, point.y, 0.75);
+        if (index === points.length - 1) editor.scribbles.complete(scribble.id);
+      } catch {
+        // The stroke has already faded; the highlight below still clears.
+      }
       if (index === points.length - 1) {
-        editor.scribbles.complete(scribble.id);
         window.setTimeout(() => {
           if (editor.isDisposed) return;
-          editor.scribbles.stop(scribble.id);
+          try { editor.scribbles.stop(scribble.id); } catch { /* already gone */ }
           editor.setHintingShapes([]);
         }, 1_800);
       }
@@ -175,13 +181,17 @@ export function startThinkingPulse(editor: Editor, point?: { x: number; y: numbe
         if (stopped || editor.isDisposed) return;
         const angle = (index / 23) * Math.PI * 2;
         const radius = 13 + index * 0.45;
-        editor.scribbles.addPoint(
-          scribble.id,
-          center.x + Math.cos(angle) * radius,
-          center.y + Math.sin(angle) * radius,
-          0.55,
-        );
-        if (index === 23) editor.scribbles.stop(scribble.id);
+        try {
+          editor.scribbles.addPoint(
+            scribble.id,
+            center.x + Math.cos(angle) * radius,
+            center.y + Math.sin(angle) * radius,
+            0.55,
+          );
+          if (index === 23) editor.scribbles.stop(scribble.id);
+        } catch {
+          // The stroke has already faded.
+        }
       }, index * 20);
       timeoutIds.add(timeoutId);
     });

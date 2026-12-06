@@ -38,6 +38,7 @@ import {
 import type { TranscriptEntry } from "@/lib/session-types";
 import { showPdfPage } from "@/shapes/pdf-shape";
 import { askCourse, listCourseDocuments, showCitationOnBoard } from "@/lib/rag-client";
+import { INK_COLORS, type InkStroke, sketch, strokeProblem } from "@/lib/live-ink";
 
 export type VoiceStatus = "disconnected" | "connecting" | "connected" | "error";
 
@@ -67,9 +68,15 @@ type VisualCompositionRequest = {
   y?: number;
 };
 
-function getErrorMessage(error: unknown) {
+function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
   if (typeof error === "string") return error;
+  // The Realtime API reports problems as nested objects: { error: { message } }.
+  if (error && typeof error === "object") {
+    const inner = error as { message?: unknown; error?: unknown };
+    if (typeof inner.message === "string") return inner.message;
+    if (inner.error) return getErrorMessage(inner.error);
+  }
   return "The voice session stopped unexpectedly.";
 }
 
@@ -86,7 +93,8 @@ const PROFESSOR_INSTRUCTIONS = `
 You are a professor sharing one live whiteboard with a learner. The interface is voice-only.
 
 CONVERSATION
-- Speak like a thoughtful professor at a board: natural, concise, and responsive.
+- Speak like a thoughtful professor at a board: natural, concise, and responsive. Use everyday words,
+  short sentences and contractions, the way a person talks. Never read out a list or sound like a textbook.
 - Do not announce UI state, coordinates, tool names, or hidden process.
 - Ask a focused question when the learner should reason; explain directly when they need a model.
 - Interruptions are normal. Stop cleanly and follow the learner's new direction.
@@ -94,12 +102,13 @@ CONVERSATION
 COURSE KNOWLEDGE (grounding rules — these override everything below)
 - The course has a verified knowledge base of its materials. For any factual question about course content,
   call ask_course_knowledge first and teach from its answer and citations.
-- Never state course facts that the returned citations do not support. Do not fill gaps from general knowledge.
-- If ask_course_knowledge returns refused=true, say plainly that the course materials do not cover it,
-  and offer to look at a related topic that is covered. Do not answer it anyway.
+- Never present something as coming from the course unless the returned citations support it.
+- If ask_course_knowledge returns refused=true, the course does not cover it. Answer anyway, using the
+  generalAnswer it returns or your own knowledge, and say in a few words that this is not from the course.
+- Greetings, small talk and questions about yourself need no tool: just answer like a person would.
 - When you use a citation, say where it comes from (file and page). Offer to show it; use show_course_source
   to open the cited page on the board when the PDF is there.
-- You may still draw, ask questions, and coach reasoning, but the facts you teach must come from the citations.
+- You may always draw, ask questions, and coach reasoning.
 - Use list_course_documents if the learner asks what the course covers.
 
 THE BOARD
@@ -111,16 +120,29 @@ THE BOARD
   and coach the learner without immediately revealing complete solutions.
 - When citing a document, offer to show the source. Use show_document_page to put the exact cited page
   on screen; never invent a page number or claim a page supports something you have not read.
-- Draw only when a visual genuinely improves the explanation.
+- When the learner asks you to explain, show, or teach a concept, DRAW IT YOURSELF, live, without being asked.
+  Use the sketch tool: it draws stroke by stroke in front of the learner while you keep talking.
+- Teach the way a person does at a board: draw a little, say a little. Make several small sketch calls
+  (two to five strokes each), one per idea, and talk about each part as it appears. Never draw the whole
+  figure in one call and never go quiet while drawing.
+- Call inspect_board before your first sketch and whenever you are unsure where things are. It gives the visible
+  area and the position of everything on the board, in the same page coordinates sketch uses (y grows downward).
+- Draw inside the visible area, in empty space, at a comfortable size (a main figure about 300 to 400 units wide).
+- If the learner has drawn something relevant, build on THEIR drawing: add to it and label it in place.
+- To point something out, draw an arrow to the exact spot with a short text label at the arrow's tail
+  ("origin (0, 0)", "radius = 1", "this angle is θ"). Labels are short: a few words or a formula.
+- Use colour to separate ideas (for example blue for cosine, green for sine, red for the thing to notice).
+- Skip drawing only for small talk, yes/no answers, or a quick clarification.
 - Never default to dashboards, cards, generic box grids, or repetitive flowcharts.
 - Default to clean free-form ink: an annotated drawing made directly on the board, with open strokes, nearby labels,
   sparse leader lines, and one restrained accent. Never ask for a workflow of connected cards or labeled nodes.
 - Prefer the visual language that fits the idea: curves, annotated sketches, number lines, plots,
   spatial maps, timelines, freeform labels, worked equations, state traces, or realistic SVG illustration.
-- Use compose_visual for designed instructional visuals. Give it a precise teaching brief, purpose, and the
-  visual style that fits the idea. A dedicated visual model sees the current board and writes the final SVG.
-- compose_visual returns ordered teaching beats. As you explain the visual, call gesture_at_object with the
-  returned shape ID and a beat's normalized coordinates so your spoken explanation visibly tracks the board.
+- compose_visual is slow (about 20 seconds) and arrives all at once. Use it only when the learner asks for a
+  detailed or polished illustration; for normal teaching, sketch it yourself. It returns teaching beats: for each
+  beat call gesture_at_object with the returned shape ID and that beat's x, y and gesture, then explain that part.
+- gesture_at_object is a quick, temporary highlight on something already drawn. Use it to re-point at a stroke
+  you or the learner drew earlier (sketch returns the shape IDs).
 - Use generate_image only when a photographic, painterly, highly realistic, or reference-style image is
   genuinely more useful than SVG. Prefer low quality for conversational speed unless the learner requests detail.
 - Compose the whole visual intentionally. Use whitespace and a restrained palette; make labels readable.
@@ -198,7 +220,8 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
       });
     }
 
-    const itemId = `item_trace_${crypto.randomUUID().replaceAll("-", "")}`;
+    // Realtime item ids may be at most 32 characters; a longer one is rejected.
+    const itemId = `item_trace_${crypto.randomUUID().replaceAll("-", "").slice(0, 20)}`;
     const resultText =
       activity.phase === "run"
         ? `\n\nRun result:\n${activity.error ? `Error: ${activity.error}` : activity.output || "No output"}`
@@ -265,6 +288,10 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
           title: result.title,
           shapeIds: ids,
           teachingBeats: result.beats ?? [],
+          // Tool results steer the model more reliably than the system prompt alone.
+          nextStep: ids.length
+            ? `The drawing is on the board. Now teach it beat by beat: before each beat, call gesture_at_object with shapeId "${ids[0]}" and that beat's x, y and gesture, then explain that beat in one or two spoken sentences.`
+            : "Nothing was drawn. Explain in words and offer to try the drawing again.",
         });
       } finally {
         stopThinkingPulse();
@@ -277,7 +304,59 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
       parameters: z.object({}),
       execute: async () => {
         const editor = optionsRef.current.editor;
-        return editor ? JSON.stringify(serializeBoard(editor).slice(0, 150)) : "The board is not ready.";
+        if (!editor) return "The board is not ready.";
+        const view = editor.getViewportPageBounds();
+        return JSON.stringify({
+          visibleArea: { x: Math.round(view.x), y: Math.round(view.y), w: Math.round(view.w), h: Math.round(view.h) },
+          objects: serializeBoard(editor).slice(0, 150),
+        });
+      },
+    });
+
+    const sketchTool = tool({
+      name: "sketch",
+      description:
+        "Draw on the whiteboard live, stroke by stroke, in page coordinates (see inspect_board). Returns at once while " +
+        "the ink animates, so keep talking. Strokes: line/arrow (x1,y1,x2,y2), circle (cx,cy,r), rect (x,y,w,h), " +
+        "curve (points), dot (x,y), text (x,y is the top-left; text). Make several small calls, one per idea.",
+      parameters: z.object({
+        strokes: z
+          .array(
+            z.object({
+              kind: z.enum(["line", "arrow", "circle", "rect", "curve", "dot", "text"]),
+              x1: z.number().optional(),
+              y1: z.number().optional(),
+              x2: z.number().optional(),
+              y2: z.number().optional(),
+              cx: z.number().optional(),
+              cy: z.number().optional(),
+              r: z.number().optional(),
+              x: z.number().optional(),
+              y: z.number().optional(),
+              w: z.number().optional(),
+              h: z.number().optional(),
+              points: z.array(z.object({ x: z.number(), y: z.number() })).max(60).optional(),
+              text: z.string().max(80).optional(),
+              size: z.enum(["s", "m", "l"]).optional(),
+              color: z.enum(INK_COLORS).optional(),
+              dashed: z.boolean().optional(),
+            }),
+          )
+          .min(1)
+          .max(8),
+      }),
+      execute: async ({ strokes }) => {
+        const editor = optionsRef.current.editor;
+        if (!editor) return "The board is not ready.";
+        const problems = (strokes as InkStroke[]).map(strokeProblem);
+        const valid = (strokes as InkStroke[]).filter((_, i) => !problems[i]);
+        if (!valid.length) return `Nothing was drawn: ${problems.filter(Boolean).join("; ")}.`;
+        const ids = sketch(editor, valid);
+        return JSON.stringify({
+          drawing: valid.map((stroke, i) => ({ shapeId: ids[i], kind: stroke.kind, text: stroke.text })),
+          skipped: problems.filter(Boolean),
+          nextStep: "The ink is being drawn now. Keep talking about this part, then sketch the next idea.",
+        });
       },
     });
 
@@ -338,7 +417,7 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
       name: "ask_course_knowledge",
       description:
         "Ask the verified course knowledge base (agentic RAG with evidence checking). Returns a grounded answer, " +
-        "its citations, and refused=true when the course materials do not support an answer.",
+        "its citations, and refused=true (with a generalAnswer from outside the course) when the course does not cover it.",
       parameters: z.object({ question: z.string().min(1).max(1_000) }),
       execute: async ({ question }) => {
         try {
@@ -346,6 +425,7 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
           return JSON.stringify({
             answer: result.answer,
             refused: result.refused,
+            generalAnswer: result.general_answer ?? null,
             citations: result.citations.map((citation) => ({
               source: citation.source,
               page: citation.page,
@@ -656,6 +736,7 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
         listCourseDocumentsTool,
         showCourseSourceTool,
         inspectBoardTool,
+        sketchTool,
         listDocumentsTool,
         searchDocumentTool,
         readDocumentPagesTool,
@@ -746,6 +827,12 @@ export function useVoiceProfessor(options: UseVoiceProfessorOptions) {
         session.on("audio_stopped", () => setIsSpeaking(false));
         session.on("audio_interrupted", () => setIsSpeaking(false));
         session.on("error", (event) => {
+          // The API also reports rejected messages here while the call itself is fine.
+          // Only treat it as the end of the session if the connection has actually dropped.
+          if (session.transport.status === "connected") {
+            console.warn("Voice session warning:", getErrorMessage(event.error));
+            return;
+          }
           setError(getErrorMessage(event.error));
           setStatus("error");
         });

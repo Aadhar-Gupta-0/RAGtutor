@@ -5,14 +5,19 @@ export type CodeRunResult = {
   output: string;
   error: string | null;
   durationMs: number;
+  /** Plots the code drew (PNG data URLs). Python with matplotlib only. */
+  images?: string[];
 };
 
 type WorkerResult = {
   output?: string;
   error?: string | null;
+  images?: string[];
 };
 
 const RUN_TIMEOUT_MS = 25_000;
+// The first Python run downloads the interpreter, and plotting adds matplotlib on top.
+const PYTHON_TIMEOUT_MS = 90_000;
 
 function createJavaScriptWorker() {
   const source = `
@@ -53,7 +58,7 @@ function createJavaScriptWorker() {
   return { worker: new Worker(url), url };
 }
 
-function runWorker(worker: Worker, code: string, objectUrl?: string) {
+function runWorker(worker: Worker, code: string, objectUrl?: string, timeoutMs = RUN_TIMEOUT_MS) {
   const startedAt = performance.now();
 
   return new Promise<CodeRunResult>((resolve) => {
@@ -66,18 +71,19 @@ function runWorker(worker: Worker, code: string, objectUrl?: string) {
       worker.terminate();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       resolve({
-        output: result.output?.trim() || "No output",
+        output: result.output?.trim() || (result.images?.length ? "Plot added to the board." : "No output"),
         error: result.error ?? null,
+        images: result.images ?? [],
         durationMs: Math.round(performance.now() - startedAt),
       });
     }
 
     const timeoutId = window.setTimeout(() => {
       finish({
-        error: `Execution stopped after ${RUN_TIMEOUT_MS / 1000} seconds.`,
+        error: `Execution stopped after ${timeoutMs / 1000} seconds.`,
         output: "",
       });
-    }, RUN_TIMEOUT_MS);
+    }, timeoutMs);
 
     worker.onmessage = (event: MessageEvent<WorkerResult>) => finish(event.data);
     worker.onerror = (event) => {
@@ -90,9 +96,9 @@ function runWorker(worker: Worker, code: string, objectUrl?: string) {
   });
 }
 
-export function executeCode(language: CodeLanguage, code: string) {
+export function executeCode(language: CodeLanguage, code: string): Promise<CodeRunResult> {
   if (language === "python") {
-    return runWorker(new Worker("/python-worker.js"), code);
+    return runWorker(new Worker("/python-worker.js"), code, undefined, PYTHON_TIMEOUT_MS);
   }
 
   if (language === "c" || language === "cpp") {

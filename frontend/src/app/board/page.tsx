@@ -3,13 +3,14 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  ChevronLeft, ChevronRight, Hand, LoaderCircle, Pause, Play, RotateCcw, ShieldCheck, Sparkles, Volume2, VolumeX,
+  ChevronLeft, ChevronRight, Hand, LoaderCircle, Pause, Play, RotateCcw, ShieldCheck, Volume2, VolumeX,
 } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { CiteChips, PassageList } from "@/components/citations";
 import { boardAt, Chalkboard, describe, textBox } from "@/components/chalkboard";
 import { SectionSelect, useSections } from "@/components/sections";
 import { type BoardOp, type BoardStep, boardLesson, errorText, type Passage } from "@/lib/athenix";
+import { narrate, preload } from "@/lib/narrator";
 
 type PlayStep = BoardStep & { passages: Passage[]; question?: string };
 
@@ -32,16 +33,6 @@ function namespace(steps: BoardStep[], prefix: string, existing: Set<string>): B
   }));
 }
 
-function pickVoice(): SpeechSynthesisVoice | null {
-  const voices = window.speechSynthesis?.getVoices() ?? [];
-  const english = voices.filter((v) => v.lang.toLowerCase().startsWith("en"));
-  return (
-    english.find((v) => /natural|neural/i.test(v.name)) ??
-    english.find((v) => /google uk english|google us english/i.test(v.name)) ??
-    english[0] ?? null
-  );
-}
-
 function BoardApp() {
   const params = useSearchParams();
   const { sections } = useSections();
@@ -62,6 +53,7 @@ function BoardApp() {
   const lessonTopic = useRef("");
   const autoStarted = useRef(false);
   const timer = useRef<number | null>(null);
+  const stopSpeech = useRef<(() => void) | null>(null);
 
   const items = useMemo(() => boardAt(steps, current), [steps, current]);
   const step = current >= 0 ? steps[current] : null;
@@ -74,7 +66,8 @@ function BoardApp() {
   const stopVoice = useCallback(() => {
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = null;
-    window.speechSynthesis?.cancel();
+    stopSpeech.current?.();
+    stopSpeech.current = null;
   }, []);
 
   // Narrate the current step; when it finishes, move on while playing.
@@ -87,26 +80,20 @@ function BoardApp() {
       else setPlaying(false);
     };
     const drawTime = step.ops.length * 650 + 600;
-    const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
-    if (!muted && synth && step.say) {
-      synth.cancel();
-      const utterance = new SpeechSynthesisUtterance(step.say);
-      const voice = pickVoice();
-      if (voice) utterance.voice = voice;
-      utterance.rate = 1.02;
+    if (!muted && step.say) {
+      // Move on once both the voice and the chalk have finished.
       const started = Date.now();
-      utterance.onend = () => {
-        const wait = Math.max(500, drawTime - (Date.now() - started));
-        timer.current = window.setTimeout(advance, wait);
-      };
-      utterance.onerror = () => { timer.current = window.setTimeout(advance, Math.max(drawTime, 3000)); };
-      synth.speak(utterance);
+      stopSpeech.current = narrate(step.say, () => {
+        timer.current = window.setTimeout(advance, Math.max(500, drawTime - (Date.now() - started)));
+      });
+      const upcoming = steps[current + 1]?.say;
+      if (upcoming) void preload(upcoming);
     } else {
       const words = step.say.split(/\s+/).length;
       timer.current = window.setTimeout(advance, Math.max(drawTime, 1200 + words * 330));
     }
     return () => { cancelled = true; stopVoice(); };
-  }, [playing, current, step, steps.length, muted, stopVoice]);
+  }, [playing, current, step, steps, muted, stopVoice]);
 
   useEffect(() => () => stopVoice(), [stopVoice]);
 
@@ -195,68 +182,102 @@ function BoardApp() {
     setCurrent(Math.min(Math.max(index, 0), steps.length - 1));
   };
 
+  const togglePlay = () => {
+    if (playing) { stopVoice(); setPlaying(false); return; }
+    if (current >= steps.length - 1) setCurrent(0);
+    setPlaying(true);
+  };
+
+  // Arrow keys step through the lesson and space plays or pauses, unless you are typing.
+  const keys = useRef({ go, togglePlay, current, count: steps.length });
+  useEffect(() => { keys.current = { go, togglePlay, current, count: steps.length }; });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, button, a") || event.metaKey || event.ctrlKey || event.altKey) return;
+      const k = keys.current;
+      if (!k.count) return;
+      if (event.key === "ArrowRight") k.go(k.current + 1);
+      else if (event.key === "ArrowLeft") k.go(k.current - 1);
+      else if (event.key === " ") { event.preventDefault(); k.togglePlay(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const finished = current >= steps.length - 1 && current > 0;
+
   return (
     <Shell wide>
-      <div className="ax-board-page">
-        <form
-          className="ax-board-bar"
-          onSubmit={(e) => { e.preventDefault(); void teach(topic, source, true); }}
-        >
-          <span className="ax-agent ax-tone-board"><Sparkles size={15} /> Board</span>
+      <div className="ax-board-page ax-tone-board">
+        <form className="ax-teach" onSubmit={(e) => { e.preventDefault(); void teach(topic, source, true); }}>
           <input
-            className="ax-input"
+            className="ax-teach-topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            placeholder="What should the professor teach? e.g. the unit circle"
+            placeholder="What should I teach you?"
+            aria-label="Lesson topic"
             maxLength={300}
           />
           <SectionSelect sections={sections} value={source} onChange={setSource} anyLabel="Any section" />
           <button className="ax-btn ax-btn-board" disabled={Boolean(busy) || !topic.trim()} type="submit">
-            {busy && !handOpen ? <LoaderCircle className="ax-spin" size={16} /> : <Sparkles size={15} />} Teach
+            {busy && !handOpen ? <LoaderCircle className="ax-spin" size={16} /> : null} Teach it
           </button>
         </form>
 
-        <div className="ax-board-layout">
+        <div className={`ax-board-layout${steps.length ? "" : " is-empty"}`}>
           <section className="ax-board-stage">
             <div className="ax-board-frame">
               <Chalkboard items={items} current={current} />
               {!steps.length && !busy ? (
                 <div className="ax-board-empty">
-                  {notice ? <p className="ax-board-notice">{notice}</p> : <p>Pick a topic and the professor will teach it here, step by step, from the course material.</p>}
-                  <div className="ax-examples">
+                  {notice ? <p className="ax-board-notice">{notice}</p> : <p>Pick a topic. I will work through it here, one step at a time, from your course.</p>}
+                  <div className="ax-starters">
                     {STARTERS.map((s) => (
-                      <button key={s} type="button" className="ax-pill ax-pill-dark" onClick={() => { setTopic(s); void teach(s, source, true); }}>
+                      <button key={s} type="button" onClick={() => { setTopic(s); void teach(s, source, true); }}>
                         {s}
                       </button>
                     ))}
                   </div>
                 </div>
               ) : null}
-              {busy ? <div className="ax-board-busy"><LoaderCircle className="ax-spin" size={18} /> {busy}</div> : null}
+              {busy ? (
+                <div className="ax-board-busy" role="status">
+                  <svg className="ax-squiggle" viewBox="0 0 44 16" fill="none" aria-hidden>
+                    <path d="M2 8C7 -2 12 -2 17 8S27 18 32 8 37 -2 42 8" pathLength={1} stroke="#f2b544" strokeWidth="2.5" strokeLinecap="round" />
+                  </svg>
+                  {busy}
+                </div>
+              ) : null}
             </div>
+            <div className="ax-board-tray" aria-hidden><i /><i /><i /><b /></div>
 
             {steps.length ? (
               <div className="ax-caption">
                 <div className="ax-controls">
                   <button type="button" className="ax-icon" onClick={() => go(current - 1)} disabled={current <= 0} aria-label="Previous step"><ChevronLeft size={18} /></button>
-                  <button
-                    type="button"
-                    className="ax-icon ax-icon-main"
-                    onClick={() => {
-                      if (playing) { stopVoice(); setPlaying(false); }
-                      else { if (current >= steps.length - 1) setCurrent(0); setPlaying(true); }
-                    }}
-                    aria-label={playing ? "Pause" : "Play"}
-                  >
-                    {playing ? <Pause size={18} /> : current >= steps.length - 1 && current > 0 ? <RotateCcw size={18} /> : <Play size={18} />}
+                  <button type="button" className="ax-icon ax-icon-main" onClick={togglePlay} aria-label={playing ? "Pause" : finished ? "Play again" : "Play"}>
+                    {playing ? <Pause size={20} /> : finished ? <RotateCcw size={20} /> : <Play size={20} />}
                   </button>
                   <button type="button" className="ax-icon" onClick={() => go(current + 1)} disabled={current >= steps.length - 1} aria-label="Next step"><ChevronRight size={18} /></button>
+                  <div className="ax-progress" role="group" aria-label="Lesson steps">
+                    {steps.map((s, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        className={`ax-seg${i === current ? " is-current" : i < current ? " is-done" : ""}${s.question ? " is-question" : ""}`}
+                        onClick={() => go(i)}
+                        aria-label={`Step ${i + 1} of ${steps.length}`}
+                        aria-current={i === current ? "step" : undefined}
+                      />
+                    ))}
+                  </div>
                   <span className="ax-step-count">{current + 1} / {steps.length}</span>
-                  <button type="button" className="ax-icon" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Unmute narration" : "Mute narration"}>
-                    {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+                  <button type="button" className="ax-icon" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn the voice on" : "Turn the voice off"}>
+                    {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
                   </button>
-                  <button type="button" className={`ax-btn ax-btn-hand${handOpen ? " is-on" : ""}`} onClick={() => { setHandOpen((o) => !o); stopVoice(); setPlaying(false); }}>
-                    <Hand size={15} /> Raise hand
+                  <button type="button" className={`ax-btn ax-btn-hand${handOpen ? " is-on" : ""}`} aria-expanded={handOpen} onClick={() => { setHandOpen((o) => !o); stopVoice(); setPlaying(false); }}>
+                    <Hand size={16} /> Raise hand
                   </button>
                 </div>
                 {handOpen ? (
@@ -266,7 +287,8 @@ function BoardApp() {
                       autoFocus
                       value={hand}
                       onChange={(e) => setHand(e.target.value)}
-                      placeholder="Ask about what is on the board, e.g. why is the radius 1?"
+                      placeholder="Why is the radius 1?"
+                      aria-label="Your question about the board"
                       maxLength={1000}
                     />
                     <button className="ax-btn ax-btn-board" type="submit" disabled={Boolean(busy) || !hand.trim()}>
@@ -275,7 +297,7 @@ function BoardApp() {
                   </form>
                 ) : null}
                 {step ? (
-                  <div className="ax-say">
+                  <div className="ax-say" key={current} aria-live="polite">
                     {step.question ? <p className="ax-asked">You asked: “{step.question}”</p> : null}
                     <p>{step.say}</p>
                     <CiteChips cite={step.cite} passages={step.passages} />
@@ -297,7 +319,7 @@ function BoardApp() {
               ) : null}
               {verifier && !general ? (
                 <p className="ax-verifier" title={verifier.issues.join("\n") || "Nothing needed fixing."}>
-                  <ShieldCheck size={15} /> Verified: every step cites the course
+                  <ShieldCheck size={15} /> Every step cites the course
                   {verifier.fixes ? ` · ${verifier.fixes} drawing fix${verifier.fixes === 1 ? "" : "es"}` : ""}
                 </p>
               ) : null}
