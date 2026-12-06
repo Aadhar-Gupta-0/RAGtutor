@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Caveat, Fraunces, Inter } from "next/font/google";
 import "tldraw/tldraw.css";
 import "./globals.css";
+import { THEME_SCRIPT } from "@/lib/theme";
 
 const serif = Fraunces({ subsets: ["latin"], variable: "--ax-serif", display: "swap" });
 const sans = Inter({ subsets: ["latin"], variable: "--ax-sans", display: "swap" });
@@ -19,7 +20,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${hand.variable}`}>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${hand.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Applies the saved or system theme before first paint, so there is no flash. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

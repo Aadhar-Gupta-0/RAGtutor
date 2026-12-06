@@ -12,7 +12,7 @@ const AGENTS = [
   {
     href: "/proof", tone: "proof", icon: BookOpenCheck, name: "Proof",
     line: "Ask anything. Get an answer with receipts.",
-    body: "An agent retrieves passages, grades whether they are enough, retries with a rewritten query, and answers with verified citations — or declines.",
+    body: "An agent retrieves passages, grades whether they are enough, retries with a rewritten query, and answers with verified citations. Anything outside the course gets a labelled general answer.",
   },
   {
     href: "/board", tone: "board", icon: PenLine, name: "Board",
@@ -27,7 +27,7 @@ const AGENTS = [
   {
     href: "/live", tone: "live", icon: Mic, name: "Live",
     line: "Talk it through on a shared whiteboard.",
-    body: "A voice professor that sees your board, draws, reads your PDFs and runs code — and checks every course fact with Proof. Needs an OpenAI key.",
+    body: "A voice professor that sees your board, draws, reads your PDFs and runs code — and checks course facts with Proof. Voice needs an OpenAI key.",
   },
 ] as const;
 

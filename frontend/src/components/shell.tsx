@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenCheck, Home, Layers, Mic, PenLine } from "lucide-react";
+import { BookOpenCheck, Home, Layers, Mic, Moon, PenLine, Sun } from "lucide-react";
+import { setTheme, useTheme } from "@/lib/theme";
 
 const NAV = [
   { href: "/", label: "Home", icon: Home, tone: "home" },
@@ -29,9 +30,26 @@ export function Shell({ children, wide = false }: { children: React.ReactNode; w
             </Link>
           );
         })}
+        <ThemeToggle />
       </nav>
       <main className={`ax-main${wide ? " is-wide" : ""}`}>{children}</main>
     </div>
+  );
+}
+
+function ThemeToggle() {
+  const theme = useTheme();
+  const next = theme === "dark" ? "light" : "dark";
+  return (
+    <button
+      type="button"
+      className="ax-theme"
+      onClick={() => setTheme(next)}
+      aria-label={`Switch to ${next} mode`}
+      title={`Switch to ${next} mode`}
+    >
+      {theme === "dark" ? <Sun size={17} strokeWidth={1.8} /> : <Moon size={17} strokeWidth={1.8} />}
+    </button>
   );
 }
 

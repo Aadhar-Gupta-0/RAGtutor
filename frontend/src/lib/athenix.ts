@@ -145,7 +145,7 @@ export function describeSection(file: string): Section {
   const title = words
     .replace(/^Unit Circle /, "Unit Circle: ")
     .replace(/\bNon right\b/, "Non-right")
-    .replace(/Right Triangles Law of/, "Right Triangles: Law of")
+    .replace(/Triangles Law of/, "Triangles: Law of")
     .replace(/^Double Angle Half Angle/, "Double-Angle, Half-Angle")
     .replace(/^Sum to Product and Product to Sum/, "Sum-to-Product and Product-to-Sum");
   return { file, code, title, chapter: code.split(".")[0] || "Other" };

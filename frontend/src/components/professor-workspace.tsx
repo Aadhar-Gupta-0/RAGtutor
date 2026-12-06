@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { type Editor, Tldraw } from "tldraw";
 import { useVoiceProfessor } from "@/hooks/use-voice-professor";
+import { useTheme } from "@/lib/theme";
 import { useLocalSessions } from "@/hooks/use-local-sessions";
 import { importPdfToBoard } from "@/lib/pdf-actions";
 import { uploadCourseFiles } from "@/lib/rag-client";
@@ -77,6 +78,11 @@ export function ProfessorWorkspace() {
     },
   });
   const isLive = voice.status === "connected" && !voice.isMuted;
+  const theme = useTheme();
+
+  useEffect(() => {
+    editor?.user.updateUserPreferences({ colorScheme: theme });
+  }, [editor, theme]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -209,21 +215,22 @@ export function ProfessorWorkspace() {
         title="Local sessions"
         onClick={() => setSessionsOpen(true)}
       >
-        Athenix
+        Sessions
       </button>
 
       {showWelcome ? (
         <section className="welcome-card" aria-labelledby="welcome-title">
-          <p className="welcome-eyebrow">Voice-first learning</p>
+          <p className="welcome-eyebrow">Live · voice-first learning</p>
           <h1 id="welcome-title">Think out loud.<br />Athenix works beside you.</h1>
           <p>
-            Speak naturally while you draw, drop in a PDF, or write code. Your professor sees the same board and answers course questions only from your indexed materials, with citations.
+            Speak naturally while you draw, drop in a PDF or write code. Your professor sees the same board and checks
+            course facts against your material, with citations.
           </p>
           <ul className="welcome-prompts" aria-label="Things to try">
-            <li>Help me build an intuition for gradient descent.</li>
+            <li>Explain the unit circle while I sketch it.</li>
             <li>Quiz me from this PDF without giving away the answer.</li>
             <li>Let&apos;s trace this code together and test my prediction.</li>
-            <li>When we finish, make a Learning Trace from what I demonstrate.</li>
+            <li>Check my working on this identity, step by step.</li>
           </ul>
           <button
             type="button"
