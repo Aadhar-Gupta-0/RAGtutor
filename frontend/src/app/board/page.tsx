@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { CiteChips, PassageList } from "@/components/citations";
-import { boardAt, Chalkboard, describe } from "@/components/chalkboard";
+import { boardAt, Chalkboard, describe, textBox } from "@/components/chalkboard";
 import { SectionSelect, useSections } from "@/components/sections";
 import { type BoardOp, type BoardStep, boardLesson, errorText, type Passage } from "@/lib/athenix";
 
@@ -56,6 +56,7 @@ function BoardApp() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [verifier, setVerifier] = useState<{ fixes: number; issues: string[] } | null>(null);
+  const [general, setGeneral] = useState(false);
   const [hand, setHand] = useState("");
   const [handOpen, setHandOpen] = useState(false);
   const lessonTopic = useRef("");
@@ -120,13 +121,14 @@ function BoardApp() {
     try {
       const lesson = await boardLesson(t, { source: file || null });
       if (lesson.declined) {
-        setSteps([]); setCurrent(-1); setTitle(""); setVerifier(null);
+        setSteps([]); setCurrent(-1); setTitle(""); setVerifier(null); setGeneral(false);
         setNotice(lesson.message || "The course material does not cover this topic, so Athenix will not teach it.");
         return;
       }
       lessonTopic.current = t;
       setTitle(lesson.title || t);
       setVerifier(lesson.verifier);
+      setGeneral(Boolean(lesson.general));
       setSteps(lesson.steps.map((s) => ({ ...s, passages: lesson.passages })));
       setCurrent(0);
       setPlaying(autoplay);
@@ -158,7 +160,11 @@ function BoardApp() {
       const onBoard = boardAt(steps, at);
       const result = await boardLesson(lessonTopic.current, {
         question: q,
-        board: onBoard.map((item) => ({ id: item.id, label: describe(item) })),
+        board: onBoard.map((item) =>
+          item.op === "write"
+            ? { id: item.id, label: describe(item), text: true, box: textBox(item) }
+            : { id: item.id, label: describe(item) },
+        ),
         source: source || null,
       });
       if (result.declined || !result.steps.length) {
@@ -284,7 +290,12 @@ function BoardApp() {
           {steps.length ? (
             <aside className="ax-board-side">
               <h2>{title}</h2>
-              {verifier ? (
+              {general ? (
+                <p className="ax-general-tag">
+                  General knowledge: your course does not cover this, so these steps have no citations.
+                </p>
+              ) : null}
+              {verifier && !general ? (
                 <p className="ax-verifier" title={verifier.issues.join("\n") || "Nothing needed fixing."}>
                   <ShieldCheck size={15} /> Verified: every step cites the course
                   {verifier.fixes ? ` · ${verifier.fixes} drawing fix${verifier.fixes === 1 ? "" : "es"}` : ""}

@@ -50,10 +50,12 @@ export default function Home() {
     <Shell>
       <section className="ax-hero">
         <p className="ax-eyebrow">Athenix · wisdom with receipts</p>
-        <h1>A tutor that only teaches<br />what your course can prove.</h1>
+        <h1>A tutor that answers anything,<br />and shows its receipts.</h1>
         <p className="ax-lede">
           Load a course and Athenix becomes four agents around it — a cited answer engine, a chalkboard professor, a study
-          studio and a live voice tutor. Today it is loaded with <em>OpenStax Precalculus 2e</em>, chapters 5–8.
+          studio and a live voice tutor. Course answers cite the exact passage; anything the course does not cover is
+          answered from general knowledge and clearly labelled. Today it is loaded with <em>OpenStax Precalculus 2e</em>,
+          chapters 5–8.
         </p>
         <p className="ax-status">
           {status ? (
@@ -103,7 +105,7 @@ export default function Home() {
           <li><strong>Retrieve.</strong> Hybrid search (meaning + keywords, fused with RRF) finds the passages.</li>
           <li><strong>Grade.</strong> An agent checks the evidence is enough; if not it rewrites the query and retries, or stops.</li>
           <li><strong>Cite.</strong> Answers, board steps, notes, cards and quiz items all point at numbered passages.</li>
-          <li><strong>Verify in code.</strong> Citations must match retrieved passages; board drawings are bounds-checked; anything ungrounded is declined.</li>
+          <li><strong>Verify in code.</strong> Citations must match retrieved passages; board drawings are bounds-checked and text kept apart; anything outside the course is labelled general knowledge.</li>
         </ol>
       </section>
     </Shell>

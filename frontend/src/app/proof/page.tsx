@@ -42,8 +42,8 @@ export default function ProofPage() {
   return (
     <Shell>
       <PageHead eyebrow="Proof · answers with receipts" title="Ask the course" tone="proof">
-        Every answer comes from the indexed course material and cites the exact passage. If the material does not cover
-        the question, Athenix says so instead of guessing.
+        Course questions are answered from the indexed material, citing the exact passage. Anything the course does not
+        cover is answered from general knowledge and clearly labelled as such, with no citations.
       </PageHead>
 
       <form className="ax-ask" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
@@ -51,7 +51,7 @@ export default function ProofPage() {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(); } }}
-          placeholder="Ask anything from the course…"
+          placeholder="Ask anything: the course first, then general knowledge…"
           rows={2}
           maxLength={2000}
         />
@@ -91,7 +91,14 @@ function AnswerView({ result }: { result: Answer }) {
   const firstSource = result.citations[0]?.source;
   return (
     <>
-      {result.refused ? (
+      {result.refused && result.general_answer ? (
+        <>
+          <p className="ax-general-tag">
+            <CircleAlert size={15} /> Not in your course material. General-knowledge answer, with no citations:
+          </p>
+          <Prose text={result.general_answer} />
+        </>
+      ) : result.refused ? (
         <p className="ax-declined"><CircleAlert size={16} /> Not in the course material, so Athenix declines to answer.</p>
       ) : (
         <Prose text={result.answer} />
@@ -112,7 +119,7 @@ function AnswerView({ result }: { result: Answer }) {
           ))}
         </div>
       ) : null}
-      <details className="ax-trace">
+      <details className="ax-trace" hidden={Boolean(result.general_answer) && !result.citations.length}>
         <summary>Agent trace · {result.trace.length} attempt{result.trace.length === 1 ? "" : "s"}</summary>
         <ol>
           {result.trace.map((step) => (
@@ -129,7 +136,7 @@ function AnswerView({ result }: { result: Answer }) {
           ))}
         </ol>
       </details>
-      {!result.refused ? (
+      {!result.refused || result.general_answer ? (
         <Link
           className="ax-btn ax-btn-board"
           href={`/board?topic=${encodeURIComponent(topic)}${firstSource ? `&source=${encodeURIComponent(firstSource)}` : ""}`}

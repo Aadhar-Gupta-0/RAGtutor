@@ -14,7 +14,10 @@ export type TraceStep = {
   retrieved: Array<{ source: string; page: number | null; chunk_id: number; distance: number | null; matched_by: string[] }>;
 };
 
-export type Answer = { question: string; answer: string; refused: boolean; citations: Citation[]; trace: TraceStep[] };
+/** general_answer is set when the course did not cover the question: an uncited, general-knowledge answer. */
+export type Answer = {
+  question: string; answer: string; refused: boolean; citations: Citation[]; trace: TraceStep[]; general_answer?: string | null;
+};
 
 export type Health = {
   ok: boolean;
@@ -48,18 +51,20 @@ export type Lesson = {
   steps: BoardStep[];
   passages: Passage[];
   verifier: { fixes: number; issues: string[] };
+  /** true when the course did not cover the topic and the lesson comes from general knowledge (no citations) */
+  general?: boolean;
 };
 
 export type StudioKind = "notes" | "flashcards" | "quiz";
 
 export type Notes = {
-  kind: "notes"; title: string; declined: boolean; message: string; passages: Passage[];
+  kind: "notes"; title: string; declined: boolean; message: string; passages: Passage[]; general?: boolean;
   sections: Array<{ heading: string; points: string[]; cite: number[] }>;
   key_terms: Array<{ term: string; meaning: string; cite: number[] }>;
 };
 
 export type Flashcards = {
-  kind: "flashcards"; title: string; declined: boolean; message: string; passages: Passage[];
+  kind: "flashcards"; title: string; declined: boolean; message: string; passages: Passage[]; general?: boolean;
   cards: Array<{ front: string; back: string; cite: number[] }>;
 };
 
@@ -69,7 +74,7 @@ export type QuizQuestion =
   | { type: "short"; question: string; answer: string; explanation: string; cite: number[] };
 
 export type Quiz = {
-  kind: "quiz"; title: string; declined: boolean; message: string; passages: Passage[]; questions: QuizQuestion[];
+  kind: "quiz"; title: string; declined: boolean; message: string; passages: Passage[]; general?: boolean; questions: QuizQuestion[];
 };
 
 export type ShortGrade = { score: number; is_correct: boolean; feedback: string; ideal_answer: string };
@@ -101,7 +106,7 @@ export const listDocuments = () => call<{ documents: CourseDocument[] }>("docume
 
 export const boardLesson = (
   topic: string,
-  options: { question?: string; board?: Array<{ id: string; label: string }>; source?: string | null } = {},
+  options: { question?: string; board?: Array<{ id: string; label: string; text?: boolean; box?: number[] }>; source?: string | null } = {},
 ) => call<Lesson>("board/lesson", post({ topic, question: options.question ?? null, board: options.board ?? [], source: options.source ?? null }));
 
 export function studioGenerate(kind: "notes", topic: string, source?: string | null, count?: number): Promise<Notes>;
@@ -137,7 +142,12 @@ export function describeSection(file: string): Section {
   const match = base.match(/(?:^|_)(\d+(?:\.\d+)*)_(.+)$/);
   const code = match?.[1] ?? "";
   const words = (match?.[2] ?? base).replace(/[-_]+/g, " ").trim();
-  const title = words.replace(/^Unit Circle /, "Unit Circle: ");
+  const title = words
+    .replace(/^Unit Circle /, "Unit Circle: ")
+    .replace(/\bNon right\b/, "Non-right")
+    .replace(/Right Triangles Law of/, "Right Triangles: Law of")
+    .replace(/^Double Angle Half Angle/, "Double-Angle, Half-Angle")
+    .replace(/^Sum to Product and Product to Sum/, "Sum-to-Product and Product-to-Sum");
   return { file, code, title, chapter: code.split(".")[0] || "Other" };
 }
 

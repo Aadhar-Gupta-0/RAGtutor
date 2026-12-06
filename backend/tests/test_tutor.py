@@ -40,7 +40,8 @@ def test_verify_lesson_clamps_and_drops_bad_ops():
     assert circle["rx"] == 400  # cannot extend past the left edge
     assert text["x"] <= tutor.BOARD_W and text["y"] >= 30 and text["color"] == "chalk"
     assert [op["op"] for op in second["ops"]] == ["plot", "erase"]
-    assert lesson["verifier"]["fixes"] == 3
+    assert lesson["verifier"]["fixes"] == 4  # 3 dropped ops + the off-board text pulled back in
+    assert text["x"] + tutor.text_box(text)[2] <= tutor.BOARD_W
 
 
 def test_lesson_without_valid_citations_is_declined():
@@ -67,9 +68,63 @@ def test_board_lesson_uses_passages_and_interrupt(monkeypatch):
     assert lesson["passages"] == PASSAGES
 
 
-def test_board_lesson_declines_without_passages(monkeypatch):
+def test_board_lesson_declines_without_passages_when_fallback_off(monkeypatch):
+    monkeypatch.setenv("RAG_GENERAL_FALLBACK", "0")
     monkeypatch.setattr(tutor, "gather_passages", lambda *a, **k: [])
     assert tutor.board_lesson("cooking", "k")["declined"]
+
+
+def test_board_lesson_falls_back_to_labelled_general_knowledge(monkeypatch):
+    monkeypatch.delenv("RAG_GENERAL_FALLBACK", raising=False)
+    monkeypatch.setattr(tutor, "gather_passages", lambda *a, **k: PASSAGES)
+    calls = []
+
+    def fake_call(prompt, key):
+        calls.append(prompt)
+        if "ONLY the numbered passages" in prompt:
+            return {"declined": True, "steps": []}
+        return {"title": "Photosynthesis", "steps": [{"say": "Plants turn light into sugar.", "cite": [], "ops": [
+            {"op": "write", "id": "t", "x": 60, "y": 90, "text": "Photosynthesis", "size": "xl"}]}]}
+
+    monkeypatch.setattr(tutor, "_call", fake_call)
+    lesson = tutor.board_lesson("photosynthesis", "k")
+    assert len(calls) == 2 and "general knowledge" in calls[1]
+    assert lesson["general"] is True and not lesson["declined"] and lesson["passages"] == []
+    assert lesson["steps"][0]["cite"] == []
+
+
+def test_overlapping_text_is_moved_to_free_space():
+    raw = {"title": "t", "steps": [{"say": "x", "cite": [1], "ops": [
+        {"op": "write", "id": "a", "x": 820, "y": 200, "text": "first line here", "size": "m"},
+        {"op": "write", "id": "b", "x": 830, "y": 210, "text": "second line here", "size": "m"},
+    ]}]}
+    a, b = tutor.verify_lesson(raw, 1)["steps"][0]["ops"]
+    assert not tutor._overlap(tutor.text_box(a), tutor.text_box(b))
+    assert b["y"] > a["y"]
+
+
+def test_interrupt_avoids_text_already_on_the_board():
+    raw = {"title": "t", "steps": [{"say": "x", "cite": [1], "ops": [
+        {"op": "write", "id": "new", "x": 820, "y": 200, "text": "answer", "size": "m"}]}]}
+    on_board = {"old": (820.0, 166.0, 300.0, 42.0)}
+    new = tutor.verify_lesson(raw, 1, {"old"}, on_board)["steps"][0]["ops"][0]
+    assert not tutor._overlap(tutor.text_box(new), on_board["old"])
+
+
+def test_studio_general_fallback_only_for_free_topics(monkeypatch):
+    monkeypatch.delenv("RAG_GENERAL_FALLBACK", raising=False)
+    monkeypatch.setattr(tutor, "gather_passages", lambda *a, **k: PASSAGES)
+
+    def fake_call(prompt, key):
+        if "Passages:" in prompt:
+            return {"declined": True}
+        return {"title": "Cells", "cards": [{"front": "Cell?", "back": "Unit of life", "cite": []}]}
+
+    monkeypatch.setattr(tutor, "_call", fake_call)
+    general = tutor.studio_generate("flashcards", "cells", "k")
+    assert general["general"] is True and len(general["cards"]) == 1
+    section = tutor.studio_generate("flashcards", "cells", "k", source="5.2_Unit-Circle.md")
+    assert section["declined"] and section["general"] is False
 
 
 def test_verify_studio_quiz_keeps_only_well_formed_questions():

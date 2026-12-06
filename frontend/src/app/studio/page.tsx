@@ -125,6 +125,11 @@ function Create({ study, initialSource, initialTopic }: { study: Study; initialS
         {error ? <p className="ax-error">{error}</p> : null}
       </div>
 
+      {output?.result.general && !output.result.declined ? (
+        <p className="ax-general-tag">
+          General knowledge: your course does not cover “{output.topic}”, so this has no citations.
+        </p>
+      ) : null}
       {output ? (
         output.result.declined ? (
           <p className="ax-declined"><CircleAlert size={16} /> {output.result.message || "The course material does not cover this topic."}</p>

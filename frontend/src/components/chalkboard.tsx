@@ -34,10 +34,16 @@ export function boardAt(steps: Array<{ ops: BoardOp[] }>, upTo: number): Drawn[]
   return [...items.values()];
 }
 
+/** Approximate box of a text item, matching the backend's text_box (x, top, width, height). */
+export function textBox(item: Extract<BoardOp, { op: "write" }>): number[] {
+  const size = SIZE[item.size];
+  return [item.x, item.y - size * 0.85, item.text.length * size * 0.45, size * 1.05];
+}
+
 /** One-line description of an item, sent to the model when the student interrupts. */
 export function describe(item: BoardOp): string {
   switch (item.op) {
-    case "write": return `text "${item.text}"`;
+    case "write": return `text "${item.text}" at (${item.x},${item.y}) size ${item.size}`;
     case "line": return `${item.arrow ? "arrow" : "line"} (${item.x1},${item.y1})→(${item.x2},${item.y2})`;
     case "rect": return `box at (${item.x},${item.y}) ${item.w}×${item.h}`;
     case "ellipse": return `circle/ellipse centre (${item.cx},${item.cy}) r=${item.rx}`;

@@ -40,7 +40,7 @@ from rag import llm, service  # noqa: E402
 from rag.config import UPLOAD_DIR, get_openai_api_key  # noqa: E402
 from rag.ingest import SUPPORTED_EXTENSIONS  # noqa: E402
 from rag.quiz import generate_quiz_question, grade_quiz_answer  # noqa: E402
-from rag.tutor import board_lesson, studio_generate  # noqa: E402
+from rag.tutor import board_lesson, general_answer, general_fallback_enabled, studio_generate  # noqa: E402
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 API_TOKEN = os.getenv("RAG_API_TOKEN", "")
@@ -173,7 +173,14 @@ def delete_document(filename: str) -> dict[str, Any]:
 @app.post("/ask")
 async def ask(request: AskRequest) -> dict[str, Any]:
     key = _require_key()
-    return await run_in_threadpool(service.ask, request.question.strip(), key)
+    question = request.question.strip()
+    result = await run_in_threadpool(service.ask, question, key)
+    # The course comes first. When it does not cover the question, add a general-knowledge
+    # answer that the app labels as such; the grounded refusal itself is kept.
+    result["general_answer"] = None
+    if result["refused"] and general_fallback_enabled():
+        result["general_answer"] = await run_in_threadpool(general_answer, question, key)
+    return result
 
 
 @app.post("/quiz")

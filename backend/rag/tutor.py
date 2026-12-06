@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 from typing import Any
 
@@ -104,12 +105,11 @@ def _text(value: Any, limit: int) -> str:
 
 BOARD_PROMPT = """
 You are Athenix Board, a professor teaching at a chalkboard. Teach the topic below
-in short steps, drawing as you talk, using ONLY the numbered passages.
+in short steps, drawing as you talk, {source_intro}
 
 Topic: {topic}
 {interrupt}
-Passages:
-{passages}
+{passages_block}
 
 The board is {w} x {h} units, origin top-left, x to the right, y down.
 Return ONLY JSON of this shape:
@@ -122,26 +122,83 @@ Return ONLY JSON of this shape:
 }}
 
 Drawing ops (every op has a unique "id"; colors: chalk, amber, blue, green, pink, violet):
-- {{"op":"write","id":"t1","x":80,"y":90,"text":"...","size":"s|m|l|xl","color":"chalk"}}   (x,y = left/baseline; keep text under 60 characters per op; use plain-text maths like sin(θ) = opp/hyp)
+- {{"op":"write","id":"t1","x":80,"y":90,"text":"...","size":"s|m|l|xl","color":"chalk"}}   (x,y = left end of the text baseline; plain-text maths like sin(θ) = opp/hyp)
 - {{"op":"line","id":"l1","x1":0,"y1":0,"x2":100,"y2":0,"color":"amber","arrow":false,"dash":false}}
 - {{"op":"rect","id":"r1","x":0,"y":0,"w":100,"h":50,"color":"blue"}}
 - {{"op":"ellipse","id":"e1","cx":400,"cy":400,"rx":150,"ry":150,"color":"chalk"}}
 - {{"op":"plot","id":"p1","expr":"2*sin(x)","x":900,"y":150,"w":600,"h":320,"xmin":-6.3,"xmax":6.3,"ymin":-3,"ymax":3,"color":"amber"}}   (axes with a graph of y = expr; expr may use x, numbers, + - * / ^, sin cos tan sqrt abs log exp, pi)
 - {{"op":"erase","id":"x1","target":"t1"}}   and   {{"op":"clear","id":"c1"}}
 
+Layout (follow strictly, the board must stay tidy):
+- Title row: one "xl" or "l" title at y about 90, x about 60.
+- Left half (x 40 to 760, y 150 to 860) is for the diagram or graph.
+- Right half (x 820 to 1560, y 150 to 860) is a column of writing: one line per write op,
+  each new line at least 70 units below the previous one (100 below for "l"), at most 32 characters per line.
+- A "write" of N characters is about N x 20 units wide at size "m" (N x 27 at "l"); keep it inside its half.
+- Labels on a diagram sit beside the point they name, offset by 20 to 40 units, never on top of a line.
+- Never draw a line or arrow through text; point at things from the side.
+- When the right column is full, "erase" old lines or start the step with a "clear" op.
+
 Rules:
 - 4 to 8 steps. Each step: "say" is what you speak; "ops" are drawn while you say it.
-- Every step cites the passage numbers that support what it says.
-- Lay things out so nothing overlaps: titles near the top, a diagram on one side, working on the other.
-- Use only facts in the passages. If they do not cover the topic, return {{"declined": true, "title": "", "steps": []}}.
+- {cite_rule}
+- {decline_rule}
 """.strip()
+
+GROUNDED = {
+    "source_intro": "using ONLY the numbered passages.",
+    "cite_rule": "Every step cites the passage numbers that support what it says.",
+    "decline_rule": 'Use only facts in the passages. If they do not cover the topic, return {"declined": true, "title": "", "steps": []}.',
+}
+GENERAL = {
+    "source_intro": "from your own general knowledge (the course material does not cover this topic).",
+    "cite_rule": 'There are no passages, so every step has "cite": []. Be accurate; never invent sources.',
+    "decline_rule": 'If the topic is harmful or not something a teacher would teach, return {"declined": true, "title": "", "steps": []}.',
+}
 
 INTERRUPT_BLOCK = """
 The student interrupted the lesson with this question: "{question}"
-What is already on the board (id: content): {board}
+What is already on the board (id: content and position): {board}
 Answer the question in 2 to 4 steps. Reuse the board: point at existing items with
-new arrows or highlights, write in free space, or start with a "clear" op if the board is full.
+new arrows from the side, write only in free space (check the positions above), or start with a "clear" op if the board is full.
 """.rstrip()
+
+# Size of each text size in board units; the Caveat chalk font is about 0.45 em wide per character.
+TEXT_PX = {"s": 30, "m": 40, "l": 54, "xl": 70}
+
+
+def text_box(op: dict[str, Any]) -> tuple[float, float, float, float]:
+    size = TEXT_PX.get(op.get("size", "m"), 40)
+    width = len(str(op.get("text", ""))) * size * 0.45
+    return (float(op["x"]), float(op["y"]) - size * 0.85, width, size * 1.05)
+
+
+def _overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> bool:
+    return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
+
+
+def place_text(op: dict[str, Any], others: list[tuple[float, float, float, float]]) -> bool:
+    """Keep text on the board and off other text: move it left to fit, then down (or up) to free space.
+    Returns True when the op was moved."""
+    moved = False
+    box = text_box(op)
+    if box[0] + box[2] > BOARD_W - 10:
+        op["x"] = round(max(10.0, BOARD_W - 10 - box[2]), 1)
+        box = text_box(op)
+        moved = True
+    if not any(_overlap(box, other) for other in others):
+        return moved
+    step = box[3] + 14
+    original_y = op["y"]
+    candidates = [original_y + step * k for k in range(1, 12)] + [original_y - step * k for k in range(1, 12)]
+    for y in candidates:
+        if not (box[3] + 20 <= y <= BOARD_H - 10):
+            continue
+        trial = (box[0], y - (original_y - box[1]), box[2], box[3])
+        if not any(_overlap(trial, other) for other in others):
+            op["y"] = round(y, 1)
+            return True
+    return moved
 
 
 def _num(value: Any, default: float, low: float, high: float) -> float:
@@ -219,10 +276,20 @@ def verify_op(op: Any, known_ids: set[str], index: int) -> tuple[dict[str, Any] 
     return clean, None
 
 
-def verify_lesson(raw: dict[str, Any], passage_count: int, known_ids: set[str] | None = None) -> dict[str, Any]:
-    """Clean a model lesson so the player can trust it; report what was fixed."""
+def verify_lesson(
+    raw: dict[str, Any],
+    passage_count: int,
+    known_ids: set[str] | None = None,
+    known_boxes: dict[str, tuple[float, float, float, float]] | None = None,
+    require_cites: bool = True,
+) -> dict[str, Any]:
+    """Clean a model lesson so the player can trust it; report what was fixed.
+
+    Text that would land on other text is moved to free space. With require_cites, a lesson
+    with no valid citation is declined (general-knowledge lessons are labelled instead)."""
     issues: list[str] = []
     ids = set(known_ids or ())
+    boxes = dict(known_boxes or {})
     steps = []
     for step in (raw.get("steps") or [])[:MAX_STEPS]:
         if not isinstance(step, dict):
@@ -237,19 +304,25 @@ def verify_lesson(raw: dict[str, Any], passage_count: int, known_ids: set[str] |
                 continue
             if clean["op"] == "clear":
                 ids.clear()
+                boxes.clear()
             elif clean["op"] == "erase":
                 ids.discard(clean["target"])
+                boxes.pop(clean["target"], None)
             else:
                 while clean["id"] in ids:
                     clean["id"] += "_"
                 ids.add(clean["id"])
+                if clean["op"] == "write":
+                    if place_text(clean, list(boxes.values())):
+                        issues.append(f"{clean['id']}: moved text off other text")
+                    boxes[clean["id"]] = text_box(clean)
             ops.append(clean)
         if not say and not ops:
             continue
-        if say and not cite:
+        if require_cites and say and not cite:
             issues.append(f"step {len(steps) + 1}: no valid citation")
         steps.append({"say": say, "cite": cite, "ops": ops})
-    grounded = any(step["cite"] for step in steps)
+    grounded = any(step["cite"] for step in steps) or not require_cites
     declined = bool(raw.get("declined")) or not steps or not grounded
     return {
         "title": _text(raw.get("title"), 120),
@@ -260,6 +333,28 @@ def verify_lesson(raw: dict[str, Any], passage_count: int, known_ids: set[str] |
     }
 
 
+def general_fallback_enabled() -> bool:
+    """When the course does not cover a request, answer from general knowledge (clearly labelled)."""
+    return os.getenv("RAG_GENERAL_FALLBACK", "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+def _board_items(board: list[dict[str, Any]]) -> tuple[str, set[str], dict[str, tuple[float, float, float, float]]]:
+    summary, ids, boxes = [], set(), {}
+    for item in board[:60]:
+        item_id = _text(item.get("id"), 40)
+        if not item_id:
+            continue
+        ids.add(item_id)
+        summary.append(f"{item_id}: {_text(item.get('label'), 90)}")
+        box = item.get("box")
+        if item.get("text") and isinstance(box, list) and len(box) == 4:
+            try:
+                boxes[item_id] = tuple(float(v) for v in box)  # type: ignore[assignment]
+            except (TypeError, ValueError):
+                pass
+    return "; ".join(summary) or "(empty)", ids, boxes
+
+
 def board_lesson(
     topic: str,
     api_key: str,
@@ -267,23 +362,49 @@ def board_lesson(
     board: list[dict[str, Any]] | None = None,
     source: str | None = None,
 ) -> dict[str, Any]:
-    """A grounded chalkboard lesson, or a short continuation answering an interruption."""
+    """A chalkboard lesson, or a short continuation answering an interruption.
+
+    Grounded in the course first; if the course does not cover it, a general-knowledge
+    lesson marked "general": true (no citations), unless the fallback is turned off."""
+    summary, ids, boxes = _board_items(board or [])
+    interrupt = INTERRUPT_BLOCK.format(question=question.replace('"', "'"), board=summary) if question else ""
     query = f"{topic} {question}" if question else topic
     passages = gather_passages(query, api_key, source)
-    if not passages:
+    lesson: dict[str, Any] = {"declined": True}
+    if passages:
+        prompt = BOARD_PROMPT.format(
+            topic=topic, interrupt=interrupt, w=BOARD_W, h=BOARD_H,
+            passages_block="Passages:\n" + _passages_block(passages), **GROUNDED,
+        )
+        lesson = verify_lesson(_call(prompt, api_key), len(passages), ids, boxes)
+        lesson["passages"] = passages
+        lesson["general"] = False
+    if lesson["declined"] and general_fallback_enabled():
+        subject = question or topic
+        prompt = BOARD_PROMPT.format(
+            topic=subject if not question else topic, interrupt=interrupt, w=BOARD_W, h=BOARD_H,
+            passages_block="", **GENERAL,
+        )
+        general = verify_lesson(_call(prompt, api_key), 0, ids, boxes, require_cites=False)
+        if not general["declined"]:
+            general.update(passages=[], general=True)
+            return general
+    if lesson["declined"]:
         return {"title": "", "declined": True, "message": DECLINE, "steps": [], "passages": [],
-                "verifier": {"fixes": 0, "issues": []}}
-    board = board or []
-    interrupt = ""
-    if question:
-        summary = "; ".join(f"{_text(b.get('id'), 40)}: {_text(b.get('label'), 60)}" for b in board[:40]) or "(empty)"
-        interrupt = INTERRUPT_BLOCK.format(question=question.replace('"', "'"), board=summary)
-    prompt = BOARD_PROMPT.format(
-        topic=topic, interrupt=interrupt, passages=_passages_block(passages), w=BOARD_W, h=BOARD_H
-    )
-    lesson = verify_lesson(_call(prompt, api_key), len(passages), {str(b.get("id")) for b in board})
-    lesson["passages"] = passages
+                "general": False, "verifier": {"fixes": 0, "issues": []}}
     return lesson
+
+
+def general_answer(question: str, api_key: str) -> str:
+    """A plain answer from the model's general knowledge, for questions the course does not cover."""
+    prompt = (
+        "You are Athenix, a friendly tutor. The student's course materials do not cover this question, "
+        "so answer it from your general knowledge: clear, accurate and concise (under 250 words), "
+        "using short Markdown paragraphs or a list where it helps. Do not invent citations or sources. "
+        "If you are not sure of a fact, say so. Decline only if the request is harmful.\n\n"
+        f"Question: {question}"
+    )
+    return str(make_chat_model(api_key).invoke(prompt).content).strip()
 
 
 # --------------------------------------------------------------------------- studio
@@ -329,6 +450,16 @@ Passages:
 {passages}
 """.strip()
 
+STUDIO_GENERAL_FRAME = """
+You are Athenix Studio, preparing study material for a student.
+{task}
+The course material does not cover this topic, so write it from your general knowledge.
+There are no passages: use "cite": [] everywhere. Be accurate and never invent sources.
+If the topic is harmful, return {{"declined": true}}.
+
+Topic: {topic}
+""".strip()
+
 
 def _cited_items(items: Any, count: int, fields: dict[str, int], limit: int) -> list[dict[str, Any]]:
     out = []
@@ -343,7 +474,7 @@ def _cited_items(items: Any, count: int, fields: dict[str, int], limit: int) -> 
     return out
 
 
-def verify_studio(kind: str, raw: dict[str, Any], count: int) -> dict[str, Any]:
+def verify_studio(kind: str, raw: dict[str, Any], count: int, require_cites: bool = True) -> dict[str, Any]:
     result: dict[str, Any] = {"kind": kind, "title": _text(raw.get("title"), 120)}
     if kind == "notes":
         sections = []
@@ -391,7 +522,7 @@ def verify_studio(kind: str, raw: dict[str, Any], count: int) -> dict[str, Any]:
             questions.append(clean)
         result["questions"] = questions
         items = questions
-    grounded = any(item.get("cite") for item in items)
+    grounded = any(item.get("cite") for item in items) or not require_cites
     result["declined"] = bool(raw.get("declined")) or not items or not grounded
     result["message"] = DECLINE if result["declined"] else ""
     return result
@@ -401,11 +532,21 @@ def studio_generate(kind: str, topic: str, api_key: str, source: str | None = No
     if kind not in STUDIO_PROMPTS:
         raise ValueError(f"unknown kind {kind!r}")
     count = max(3, min(int(count), 15))
-    passages = gather_passages(topic, api_key, source, k=8 if source else 6)
-    if not passages:
-        return {"kind": kind, "title": "", "declined": True, "message": DECLINE, "passages": []}
     task = STUDIO_PROMPTS[kind].format(count=count).strip()
-    prompt = STUDIO_FRAME.format(task=task, topic=topic, passages=_passages_block(passages))
-    result = verify_studio(kind, _call(prompt, api_key), len(passages))
-    result["passages"] = passages
+    passages = gather_passages(topic, api_key, source, k=8 if source else 6)
+    result: dict[str, Any] = {"kind": kind, "title": "", "declined": True, "message": DECLINE}
+    if passages:
+        prompt = STUDIO_FRAME.format(task=task, topic=topic, passages=_passages_block(passages))
+        result = verify_studio(kind, _call(prompt, api_key), len(passages))
+    if not result["declined"]:
+        result.update(passages=passages, general=False)
+        return result
+    # A whole section was asked for and is not covered: that is a real gap, not a general question.
+    if general_fallback_enabled() and not source:
+        prompt = STUDIO_GENERAL_FRAME.format(task=task, topic=topic)
+        general = verify_studio(kind, _call(prompt, api_key), 0, require_cites=False)
+        if not general["declined"]:
+            general.update(passages=[], general=True)
+            return general
+    result.update(passages=[], general=False)
     return result
