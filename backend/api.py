@@ -17,12 +17,14 @@ from pathlib import Path  # noqa: E402
 # host answers at once instead of re-embedding the dataset. It is copied to a working
 # folder first so uploads never modify the committed copy.
 _HERE = Path(__file__).resolve().parent
+USING_SHIPPED_INDEX = False
 if not os.getenv("RAG_DATA_DIR") and (_HERE / "index" / "chroma").is_dir():
     _work = _HERE / "data" / "athenix"
     if not (_work / "chroma").is_dir():
         shutil.copytree(_HERE / "index", _work, dirs_exist_ok=True, ignore=shutil.ignore_patterns("uploads"))
     os.environ["RAG_DATA_DIR"] = str(_work)
     os.environ.setdefault("RAG_EMBEDDINGS", "fastembed")
+    USING_SHIPPED_INDEX = True
 
 import hmac  # noqa: E402
 import logging  # noqa: E402
@@ -42,7 +44,10 @@ from rag.tutor import board_lesson, studio_generate  # noqa: E402
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 API_TOKEN = os.getenv("RAG_API_TOKEN", "")
-SEED_DIR = os.getenv("RAG_SEED_DIR", "")
+# The shipped index already holds the course files. Seeding would re-index them all, because
+# file hashes differ between a Windows and a Linux checkout (line endings), and re-embedding
+# 25 files on a 512 MB instance runs it out of memory.
+SEED_DIR = "" if USING_SHIPPED_INDEX else os.getenv("RAG_SEED_DIR", "")
 log = logging.getLogger("athenix")
 seed_status: dict[str, Any] = {"state": "disabled" if not SEED_DIR else "pending", "results": []}
 

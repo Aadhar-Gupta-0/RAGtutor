@@ -81,6 +81,9 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const body = (await response.json().catch(() => ({}))) as { detail?: unknown; error?: string };
   if (!response.ok) {
     const detail = typeof body.detail === "string" ? body.detail : body.error;
+    if (!detail && [502, 503, 504].includes(response.status)) {
+      throw new Error("The course service is waking up or restarting. Wait a minute and try again.");
+    }
     throw new Error(detail ?? `Course service error (${response.status}).`);
   }
   return body as T;
