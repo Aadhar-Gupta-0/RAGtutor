@@ -18,8 +18,8 @@ type ModeId = "proof" | "board" | "studio" | "live";
 const MODES = [
   {
     id: "proof", name: "Proof", icon: BookOpenCheck, verb: "asking", does: "Ask a question",
-    desc: "Get a straight answer. When your course material covers it, you see the exact passage it came from.",
-    placeholder: "Ask anything", cta: "Ask",
+    desc: "Answers come only from your course material, with the exact passage shown. Anything else, it says is not in its dataset.",
+    placeholder: "Ask about your course", cta: "Ask",
   },
   {
     id: "board", name: "Board", icon: PenLine, verb: "watching", does: "Watch it taught",
@@ -39,11 +39,11 @@ const MODES = [
 ] as const satisfies ReadonlyArray<{ id: ModeId } & Record<string, unknown>>;
 
 const IDEAS = [
-  "Why is the sky blue?",
-  "Explain recursion with a small example",
-  "What caused the French Revolution?",
-  "How do vaccines train the immune system?",
-  "What is opportunity cost?",
+  "What is a radian?",
+  "State the Law of Cosines",
+  "Why is sin²θ + cos²θ always 1?",
+  "How do I convert degrees to radians?",
+  "When do I use the Law of Sines?",
 ];
 
 function hrefFor(mode: ModeId, text: string) {
@@ -174,7 +174,7 @@ export default function Home() {
 
       <section className="hx-hero">
         <h1 className="hx-title">
-          <span className="hx-title-top">Learn anything by</span>
+          <span className="hx-title-top">Learn your course by</span>
           <span className="hx-roll" aria-live="off">
             {last && last !== mode ? <span className={`hx-verb is-out ax-tone-${last}`} key={`out-${last}`} aria-hidden>{verbOf(last)}.</span> : null}
             <span className={`hx-verb ax-tone-${mode}`} key={mode}>
@@ -231,7 +231,7 @@ export default function Home() {
       </section>
 
       <div className="hx-chapters" id="modes">
-        <Scrub className="hx-lead" parts={[["One question,"], ["“Why do we have seasons?”,", true], ["four ways to learn it."]]} />
+        <Scrub className="hx-lead" parts={[["One question,"], ["“Why is sin²θ + cos²θ = 1?”,", true], ["four ways to learn it."]]} />
 
         <section className="hx-ch hx-ch-proof hx-watch ax-tone-proof">
           <div className="hx-ch-text">
@@ -277,7 +277,7 @@ export default function Home() {
       <section className="hx-say">
         <Scrub parts={[
           ["Add"], ["your own book,", true], ["a chapter or your notes. Answers, lessons, cards and quizzes are then built from it and point to"],
-          ["the page they used.", true], ["What it does not cover still gets answered, and is marked as"], ["general knowledge.", true],
+          ["the page they used.", true], ["Ask about anything else and it tells you plainly:"], ["that is not in my dataset.", true],
         ]} />
       </section>
 
@@ -386,15 +386,15 @@ function ThemeButton() {
 function SceneProof() {
   return (
     <div className="hs hs-proof" aria-hidden>
-      <p className="hs-you">Why do we have seasons?</p>
+      <p className="hs-you">Why is sin²θ + cos²θ = 1?</p>
       <div className="hs-answer">
-        <p style={{ "--d": 0 } as React.CSSProperties}>Because Earth’s axis is tilted about 23.5°. For half the year the northern half leans toward the Sun and gets more direct light <b>1</b>.</p>
-        <p style={{ "--d": 1 } as React.CSSProperties}>It is not about distance: Earth is actually closest to the Sun in January <b>2</b>.</p>
+        <p style={{ "--d": 0 } as React.CSSProperties}>On the unit circle a point is (cos θ, sin θ), and the radius to it has length 1 <b>1</b>.</p>
+        <p style={{ "--d": 1 } as React.CSSProperties}>Those two coordinates are the legs of a right triangle, so the Pythagorean Theorem gives cos²θ + sin²θ = 1 <b>2</b>.</p>
       </div>
       <div className="hs-slip">
         <span>Sources<small>2/2 verified</small></span>
-        <i style={{ "--d": 0 } as React.CSSProperties}>Astronomy, ch. 4 · p. 112 <em>verified</em></i>
-        <i style={{ "--d": 1 } as React.CSSProperties}>Astronomy, ch. 4 · p. 115 <em>verified</em></i>
+        <i style={{ "--d": 0 } as React.CSSProperties}>§5.2 Unit Circle · chunk 4 <em>verified</em></i>
+        <i style={{ "--d": 1 } as React.CSSProperties}>§5.2 Unit Circle · chunk 9 <em>verified</em></i>
       </div>
     </div>
   );
@@ -404,24 +404,22 @@ function SceneBoard() {
   return (
     <div className="hs hs-board" aria-hidden>
       <svg viewBox="0 0 520 290" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {/* orbit */}
-        <ellipse className="hs-draw" pathLength={1} style={{ "--d": 0 } as React.CSSProperties} cx="260" cy="150" rx="205" ry="92" stroke="#edeadb" strokeOpacity=".4" strokeWidth="2" strokeDasharray="0.012 0.012" />
-        {/* sun */}
-        <circle className="hs-draw" pathLength={1} style={{ "--d": 1 } as React.CSSProperties} cx="260" cy="150" r="26" stroke="#f2b544" strokeWidth="3.5" />
-        <path className="hs-draw" pathLength={1} style={{ "--d": 2 } as React.CSSProperties} stroke="#f2b544" strokeWidth="2.5" d="M260 108v-14M260 192v14M218 150h-14M302 150h14M230 120l-10-10M290 180l10 10M290 120l10-10M230 180l-10 10" />
-        {/* earth, left: tilted toward the sun */}
-        <circle className="hs-draw" pathLength={1} style={{ "--d": 3 } as React.CSSProperties} cx="70" cy="150" r="20" stroke="#8ec5f2" strokeWidth="3" />
-        <path className="hs-draw" pathLength={1} style={{ "--d": 4 } as React.CSSProperties} stroke="#f2a0b6" strokeWidth="2.5" d="M58 184 82 116" />
-        {/* earth, right */}
-        <circle className="hs-draw" pathLength={1} style={{ "--d": 5 } as React.CSSProperties} cx="450" cy="150" r="20" stroke="#8ec5f2" strokeWidth="3" />
-        <path className="hs-draw" pathLength={1} style={{ "--d": 6 } as React.CSSProperties} stroke="#f2a0b6" strokeWidth="2.5" d="M438 184 462 116" />
-        {/* sunlight */}
-        <path className="hs-draw" pathLength={1} style={{ "--d": 7 } as React.CSSProperties} stroke="#9bdda6" strokeWidth="2.5" d="M196 150H104m0 0 12-8m-12 8 12 8" />
+        {/* axes */}
+        <path className="hs-draw" pathLength={1} style={{ "--d": 0 } as React.CSSProperties} stroke="#edeadb" strokeOpacity=".45" strokeWidth="2" d="M70 150h300M220 20v250" />
+        {/* the unit circle */}
+        <circle className="hs-draw" pathLength={1} style={{ "--d": 1 } as React.CSSProperties} cx="220" cy="150" r="110" stroke="#8ec5f2" strokeWidth="3" />
+        {/* radius to the point */}
+        <path className="hs-draw" pathLength={1} style={{ "--d": 3 } as React.CSSProperties} stroke="#f2b544" strokeWidth="3.5" d="M220 150 298 72" />
+        {/* cos θ along the axis, sin θ up to the point */}
+        <path className="hs-draw" pathLength={1} style={{ "--d": 4 } as React.CSSProperties} stroke="#9bdda6" strokeWidth="3.5" d="M220 150h78" />
+        <path className="hs-draw" pathLength={1} style={{ "--d": 5 } as React.CSSProperties} stroke="#f2a0b6" strokeWidth="3.5" d="M298 150V72" />
+        <circle className="hs-draw" pathLength={1} style={{ "--d": 6 } as React.CSSProperties} cx="298" cy="72" r="6" stroke="#f2b544" strokeWidth="4" />
       </svg>
-      <span className="hs-hand" style={{ left: "7%", top: "14%", "--d": 4 } as React.CSSProperties}>tilt 23.5°</span>
-      <span className="hs-hand" style={{ left: "22%", top: "56%", "--d": 7 } as React.CSSProperties}>direct light = summer</span>
-      <span className="hs-hand" style={{ right: "5%", top: "14%", "--d": 6 } as React.CSSProperties}>six months later</span>
-      <p className="hs-caption"><i /><span>“…so in June the north leans toward the Sun, and the light hits it head on.”</span></p>
+      <span className="hs-hand" style={{ left: "43%", top: "27%", "--d": 3 } as React.CSSProperties}>1</span>
+      <span className="hs-hand" style={{ left: "45%", top: "54%", "--d": 4 } as React.CSSProperties}>cos θ</span>
+      <span className="hs-hand" style={{ left: "59%", top: "34%", "--d": 5 } as React.CSSProperties}>sin θ</span>
+      <span className="hs-hand" style={{ right: "5%", top: "16%", "--d": 7 } as React.CSSProperties}>cos²θ + sin²θ = 1²</span>
+      <p className="hs-caption"><i /><span>“…the two legs are cos θ and sin θ, and the long side is the radius, which is 1.”</span></p>
     </div>
   );
 }
@@ -431,16 +429,16 @@ function SceneStudio() {
     <div className="hs hs-studio" aria-hidden>
       <div className="hs-flash">
         <div className="hs-flash-in">
-          <span className="is-front">What causes the seasons?<small>tap to flip</small></span>
-          <span className="is-back">Earth’s 23.5° axial tilt, not its distance from the Sun.<small>answer</small></span>
+          <span className="is-front">State the Pythagorean Identity.<small>tap to flip</small></span>
+          <span className="is-back">sin²θ + cos²θ = 1, for every angle θ.<small>answer</small></span>
         </div>
       </div>
       <div className="hs-rate">{["Again", "Hard", "Good", "Easy"].map((r, i) => <i key={r} className={i === 2 ? "is-pick" : ""}>{r}</i>)}</div>
       <div className="hs-quiz">
-        <p>True or false: summer happens when Earth is closest to the Sun.</p>
+        <p>True or false: sin²θ + cos²θ = 1 only works for angles below 90°.</p>
         <span><i>True</i><i className="is-right"><Check size={14} /> False</i></span>
       </div>
-      <div className="hs-mastery"><span>Seasons</span><b><i /></b><em>back in 3 days</em></div>
+      <div className="hs-mastery"><span>Unit circle</span><b><i /></b><em>back in 3 days</em></div>
     </div>
   );
 }
@@ -452,14 +450,14 @@ function SceneLive() {
         {/* what the student drew */}
         <path className="hs-draw" pathLength={1} style={{ "--d": 0 } as React.CSSProperties} stroke="currentColor" strokeWidth="3" d="M150 128c0-34 26-58 58-58s60 22 60 56-24 60-58 60-60-24-60-58Z" />
         {/* the tutor answers on the same board */}
-        <path className="hs-draw" pathLength={1} style={{ "--d": 3 } as React.CSSProperties} stroke="var(--ax-live)" strokeWidth="3" d="M186 196 232 60" />
-        <path className="hs-draw" pathLength={1} style={{ "--d": 5 } as React.CSSProperties} stroke="var(--ax-live)" strokeWidth="3" d="M392 96C356 88 316 84 262 76m0 0 14-9m-14 9 12 11" />
+        <path className="hs-draw" pathLength={1} style={{ "--d": 3 } as React.CSSProperties} stroke="var(--ax-live)" strokeWidth="3" d="M209 128 251 86" />
+        <path className="hs-draw" pathLength={1} style={{ "--d": 5 } as React.CSSProperties} stroke="var(--ax-live)" strokeWidth="3" d="M392 96C356 88 316 90 244 100m0 0 15-6m-15 6 11 11" />
       </svg>
       <span className="hs-tag" style={{ left: "31%", top: "50%", "--d": 1 } as React.CSSProperties}>you drew this</span>
-      <span className="hs-tag is-tutor" style={{ left: "62%", top: "28%", "--d": 6 } as React.CSSProperties}>this is the tilt</span>
+      <span className="hs-tag is-tutor" style={{ left: "62%", top: "28%", "--d": 6 } as React.CSSProperties}>radius = 1</span>
       <div className="hs-talk">
-        <p className="is-you" style={{ "--d": 2 } as React.CSSProperties}>“So why is it colder in winter?”</p>
-        <p style={{ "--d": 4 } as React.CSSProperties}>“Look at your Earth. See this line? That’s the tilt…”</p>
+        <p className="is-you" style={{ "--d": 2 } as React.CSSProperties}>“So why does it always add up to one?”</p>
+        <p style={{ "--d": 4 } as React.CSSProperties}>“Look at your circle. See this line? That’s the radius…”</p>
       </div>
       <div className="hs-mic"><Mic size={16} /><span>{[40, 80, 56, 96, 64, 88, 48, 72, 36, 60].map((h, i) => <i key={i} style={{ "--h": h, "--i": i } as React.CSSProperties} />)}</span>Listening</div>
     </div>

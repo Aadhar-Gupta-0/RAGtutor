@@ -14,10 +14,10 @@ import { deleteLesson, type SavedStep, saveLesson, useLessons } from "@/lib/less
 import { narrate, preload } from "@/lib/narrator";
 
 const STARTERS = [
-  "How does a vaccine train the immune system?",
-  "Why do we have seasons?",
-  "How does compound interest grow?",
-  "How supply and demand set a price",
+  "The unit circle: sine and cosine as coordinates",
+  "Converting degrees to radians",
+  "The Law of Cosines",
+  "Why tangent has vertical asymptotes",
 ];
 
 /** Give a continuation's new ids a prefix so they never collide with later steps. */
@@ -124,7 +124,7 @@ function BoardApp() {
     try {
       const lesson = await boardLesson(what, { source: file || null });
       if (lesson.declined || !lesson.steps.length) {
-        setNotice(lesson.message || "The course material does not cover this topic, so Athenix will not teach it.");
+        setNotice("That is not in my dataset, so I can’t teach it. Try a topic from the course material.");
         return;
       }
       const saved = lesson.steps.map((s) => ({ ...s, passages: lesson.passages }));
@@ -172,7 +172,7 @@ function BoardApp() {
         source: source || null,
       });
       if (result.declined || !result.steps.length) {
-        setNotice(`“${q}”: ${result.message || "the course material does not cover this, so Athenix will not answer it."}`);
+        setNotice(`“${q}”: that is not in my dataset, so I can’t answer it.`);
         return;
       }
       const existing = new Set(onBoard.map((i) => i.id));

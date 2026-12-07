@@ -38,7 +38,7 @@ def test_ask_adds_general_answer_only_when_refused(monkeypatch):
     monkeypatch.setattr(api, "API_TOKEN", "")
     monkeypatch.setattr(api, "_require_key", lambda: "key")
     monkeypatch.setattr(api, "general_answer", lambda q, k, c="": "General: " + q)
-    monkeypatch.delenv("RAG_GENERAL_FALLBACK", raising=False)
+    monkeypatch.setenv("RAG_GENERAL_FALLBACK", "1")
     _course_router(monkeypatch)
     client = TestClient(api.app)
     monkeypatch.setattr(api.service, "ask", lambda q, k: {"question": q, "answer": "x", "refused": True, "citations": [], "trace": []})

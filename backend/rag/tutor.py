@@ -334,8 +334,10 @@ def verify_lesson(
 
 
 def general_fallback_enabled() -> bool:
-    """When the course does not cover a request, answer from general knowledge (clearly labelled)."""
-    return os.getenv("RAG_GENERAL_FALLBACK", "1").strip().lower() not in ("0", "false", "no", "off")
+    """Off by default: Athenix answers only from the indexed course material and declines
+    everything else. Setting RAG_GENERAL_FALLBACK=1 lets it answer other questions from
+    general knowledge, clearly labelled."""
+    return os.getenv("RAG_GENERAL_FALLBACK", "0").strip().lower() in ("1", "true", "yes", "on")
 
 
 def _board_items(board: list[dict[str, Any]]) -> tuple[str, set[str], dict[str, tuple[float, float, float, float]]]:

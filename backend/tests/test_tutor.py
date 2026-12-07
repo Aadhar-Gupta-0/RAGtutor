@@ -75,7 +75,7 @@ def test_board_lesson_declines_without_passages_when_fallback_off(monkeypatch):
 
 
 def test_board_lesson_falls_back_to_labelled_general_knowledge(monkeypatch):
-    monkeypatch.delenv("RAG_GENERAL_FALLBACK", raising=False)
+    monkeypatch.setenv("RAG_GENERAL_FALLBACK", "1")
     monkeypatch.setattr(tutor, "gather_passages", lambda *a, **k: PASSAGES)
     calls = []
 
@@ -112,7 +112,7 @@ def test_interrupt_avoids_text_already_on_the_board():
 
 
 def test_studio_general_fallback_only_for_free_topics(monkeypatch):
-    monkeypatch.delenv("RAG_GENERAL_FALLBACK", raising=False)
+    monkeypatch.setenv("RAG_GENERAL_FALLBACK", "1")
     monkeypatch.setattr(tutor, "gather_passages", lambda *a, **k: PASSAGES)
 
     def fake_call(prompt, key):

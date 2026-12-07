@@ -11,7 +11,7 @@ import { BookOpenCheck, Check, ChevronDown, Home, Layers, Menu, Mic, Moon, Panel
 import { setTheme, useTheme } from "@/lib/theme";
 
 export const FEATURES = [
-  { href: "/proof", label: "Proof", icon: BookOpenCheck, tone: "proof", line: "Ask anything, with sources" },
+  { href: "/proof", label: "Proof", icon: BookOpenCheck, tone: "proof", line: "Ask your course, with sources" },
   { href: "/board", label: "Board", icon: PenLine, tone: "board", line: "Watch it taught on a chalkboard" },
   { href: "/studio", label: "Studio", icon: Layers, tone: "studio", line: "Practise with cards and quizzes" },
   { href: "/live", label: "Live", icon: Mic, tone: "live", line: "Talk it through by voice" },

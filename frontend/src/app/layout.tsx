@@ -11,9 +11,9 @@ const mono = JetBrains_Mono({ subsets: ["latin", "greek"], variable: "--ax-mono"
 const hand = Caveat({ subsets: ["latin"], variable: "--ax-hand", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Athenix — learn anything, four ways",
+  title: "Athenix — learn your course, four ways",
   description:
-    "An AI tutor with four ways to learn: ask and see the source, watch a chalkboard lesson, practise with flashcards and quizzes, or talk it through by voice.",
+    "A course-grounded AI tutor that answers only from your course material, with four ways to learn: ask and see the source, watch a chalkboard lesson, practise with flashcards and quizzes, or talk it through by voice.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };

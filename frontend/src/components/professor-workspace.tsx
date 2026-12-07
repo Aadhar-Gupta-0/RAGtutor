@@ -317,11 +317,11 @@ export function ProfessorWorkspace() {
           <p className="welcome-eyebrow">Live · voice-first learning</p>
           <h1 id="welcome-title">Think out loud.<br />Athenix works beside you.</h1>
           <p>
-            Speak naturally while you draw, drop in a PDF or write code. Your professor sees the same board and checks
-            course facts against your material, with citations.
+            Speak naturally while you draw, drop in a PDF or write code. Your professor sees the same board and teaches
+            only from your course material, with citations.
           </p>
           <ul className="welcome-prompts" aria-label="Things to try">
-            <li>Explain how the heart pumps blood while I sketch it.</li>
+            <li>Explain the unit circle while I sketch it.</li>
             <li>Quiz me from this PDF without giving away the answer.</li>
             <li>Let&apos;s trace this code together and test my prediction.</li>
             <li>Check my working on this problem, step by step.</li>

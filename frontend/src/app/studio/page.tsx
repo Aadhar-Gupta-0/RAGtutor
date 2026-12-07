@@ -163,7 +163,7 @@ function Desk({
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
-          placeholder={source ? `Focus on something in “${describeSection(source).title}” (optional)` : "A topic, like photosynthesis or the French Revolution"}
+          placeholder={source ? `Focus on something in “${describeSection(source).title}” (optional)` : "A topic from the course, like the unit circle or the Law of Sines"}
           aria-label="Topic"
           maxLength={300}
           autoFocus
@@ -202,7 +202,7 @@ function Desk({
       ) : null}
       {output ? (
         output.result.declined ? (
-          <p className="ax-declined"><CircleAlert size={16} /> {output.result.message || "The course material does not cover this topic."}</p>
+          <p className="ax-declined"><CircleAlert size={16} /> That is not in my dataset, so I can’t make study material for it. Try a topic from the course, or add a PDF.</p>
         ) : output.result.kind === "notes" ? (
           <NotesView notes={output.result} />
         ) : output.result.kind === "flashcards" ? (

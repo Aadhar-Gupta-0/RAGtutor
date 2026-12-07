@@ -90,7 +90,7 @@ function ProofApp() {
         value={question}
         onChange={(e) => setQuestion(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(question); } }}
-        placeholder={chat ? "Reply to Athenix" : "Ask anything"}
+        placeholder={chat ? "Reply to Athenix" : "Ask about your course"}
         aria-label="Your message"
         rows={1}
         maxLength={2000}
@@ -190,7 +190,7 @@ function AnswerView({ result }: { result: Answer }) {
               <p className="ax-general-note">From general knowledge, not your textbook, so there are no sources to check.</p>
             </>
           ) : result.refused ? (
-            <p className="ax-declined"><CircleAlert size={16} /> The course material does not cover this, so there is no answer to give.</p>
+            <p className="ax-declined"><CircleAlert size={16} /> That is not in my dataset, so I can’t answer it. Ask me something from the course material.</p>
           ) : (
             <Prose text={result.answer} onCite={showSource} />
           )}
