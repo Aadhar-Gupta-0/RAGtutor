@@ -13,10 +13,6 @@ Load a course and Athenix runs four agents over it, all in the Next.js app (`fro
 
 Model output is checked in code before it reaches the student (`backend/rag/tutor.py`): board coordinates are clamped, plot expressions are whitelisted, citations must point at retrieved passages, and anything ungrounded becomes a decline.
 
-The two original projects it grew from:
-
-- **Agentic RAG pipeline** (`backend/`), from [vdeeplearning/agentic-rag-tutor](https://github.com/vdeeplearning/agentic-rag-tutor).
-- **Trace whiteboard** (`frontend/`, now the Live module), from [saintade/trace](https://github.com/saintade/trace).
 
 ## Architecture
 
