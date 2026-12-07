@@ -256,7 +256,7 @@ kbd { padding: 2px 9px; border: 1px solid var(--line-2); border-bottom-width: 3p
 .mode b { display: block; margin: 2px 0 8px; font-family: "Gabarito", sans-serif; font-size: 38px; font-weight: 700; letter-spacing: -.03em; } .mode span { color: var(--soft); font-size: 19px; line-height: 1.4; }
 
 /* ------------------------------------------------------------ close, backup, appendix */
-.reco { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; flex: 1; min-height: 0; margin-top: 34px; }
+.reco { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; flex: 1; min-height: 0; margin-top: 28px; }
 .rc { display: flex; flex-direction: column; padding: 26px 28px; border-top: 6px solid var(--c); }
 .rc small { color: var(--c); font-size: 18px; font-weight: 650; }
 .rc > b { display: block; margin: 4px 0 14px; font-family: "Gabarito", sans-serif; font-size: 31px; font-weight: 650; line-height: 1.08; letter-spacing: -.025em; }
@@ -339,19 +339,6 @@ body.has-laser #laser { opacity: 1; } body.is-pressing #laser { scale: 1.7; }
   <div class="foot"><span>Origins of AI and Chatbot Making · End-term project</span><span></span></div>
 </section>
 
-<!-- what we built: shown first -->
-<section class="slide" data-tone="studio" data-title="What we built">
-  <p class="kicker" data-in><i></i>What we built</p>
-  <h2 data-in>Not just a chatbot. <em>Four ways to learn.</em></h2>
-  <p class="lede" data-in style="max-width: 1200px">Athenix answers from your own course material, shows the passage it used, and teaches it four ways.</p>
-  <div class="modes">
-    <div class="mode" style="--c: var(--proof)" data-in><figure style="--z: 1.9; --o: 42% 12%"><img src="assets/demo-cited.jpg" alt="Proof answering with sources"></figure><div><small>Ask</small><b>Proof</b><span>Answers with the passage they came from.</span></div></div>
-    <div class="mode" style="--c: var(--board)" data-in><figure style="--z: 1.35; --o: 40% 20%"><img src="assets/board.jpg" alt="Board teaching on a chalkboard"></figure><div><small>Watch</small><b>Board</b><span>A lesson drawn and spoken, one step at a time.</span></div></div>
-    <div class="mode" style="--c: var(--studio)" data-in><figure style="--z: 1.9; --o: 50% 30%"><img src="assets/studio.jpg" alt="Studio making study material"></figure><div><small>Practise</small><b>Studio</b><span>Notes, flashcards and quizzes from any topic or PDF.</span></div></div>
-    <div class="mode" style="--c: var(--live)" data-in><figure style="--z: 1.5; --o: 45% 48%"><img src="assets/live.jpg" alt="Live shared whiteboard"></figure><div><small>Talk</small><b>Live</b><span>A voice tutor on a whiteboard you both draw on.</span></div></div>
-  </div>
-</section>
-
 <!-- the gap we found -->
 <section class="slide" data-tone="live" data-title="The gap we found">
   <p class="kicker" data-in><i></i>The gap we found</p>
@@ -375,6 +362,19 @@ body.has-laser #laser { opacity: 1; } body.is-pressing #laser { scale: 1.7; }
     <p><b>What students have</b>General chatbots: fluent, uncited, and not tied to the course they are examined on.</p>
     <p><b>What is missing</b>A tutor that answers only from the course, shows the passage, and says so when the course does not cover it.</p>
     <p><b>Who needs it</b>Students and teachers working from set material: school, college, exam prep, self-study.</p>
+  </div>
+</section>
+
+<!-- what we built: shown first -->
+<section class="slide" data-tone="studio" data-title="What we built">
+  <p class="kicker" data-in><i></i>What we built</p>
+  <h2 data-in>Not just a chatbot. <em>Four ways to learn.</em></h2>
+  <p class="lede" data-in style="max-width: 1200px">Athenix answers from your own course material, shows the passage it used, and teaches it four ways.</p>
+  <div class="modes">
+    <div class="mode" style="--c: var(--proof)" data-in><figure style="--z: 1.9; --o: 42% 12%"><img src="assets/demo-cited.jpg" alt="Proof answering with sources"></figure><div><small>Ask</small><b>Proof</b><span>Answers with the passage they came from.</span></div></div>
+    <div class="mode" style="--c: var(--board)" data-in><figure style="--z: 1.35; --o: 40% 20%"><img src="assets/board.jpg" alt="Board teaching on a chalkboard"></figure><div><small>Watch</small><b>Board</b><span>A lesson drawn and spoken, one step at a time.</span></div></div>
+    <div class="mode" style="--c: var(--studio)" data-in><figure style="--z: 1.9; --o: 50% 30%"><img src="assets/studio.jpg" alt="Studio making study material"></figure><div><small>Practise</small><b>Studio</b><span>Notes, flashcards and quizzes from any topic or PDF.</span></div></div>
+    <div class="mode" style="--c: var(--live)" data-in><figure style="--z: 1.5; --o: 45% 48%"><img src="assets/live.jpg" alt="Live shared whiteboard"></figure><div><small>Talk</small><b>Live</b><span>A voice tutor on a whiteboard you both draw on.</span></div></div>
   </div>
 </section>
 
@@ -577,6 +577,7 @@ body.has-laser #laser { opacity: 1; } body.is-pressing #laser { scale: 1.7; }
       </ul>
     </div>
   </div>
+  <p class="team" data-in style="margin: 22px 0 0">Shreshth Behal · Aadhar Gupta · Kashvi Gupta · Ayush Kakkar · Avni</p>
   <div class="opens" data-in><a href="https://ragtutor.vercel.app" target="_blank" rel="noopener">ragtutor.vercel.app</a><a class="ghost" href="https://github.com/Aadhar-Gupta-0/RAGtutor" target="_blank" rel="noopener">github.com/Aadhar-Gupta-0/RAGtutor</a><span class="ask">Questions?</span></div>
 </section>
 
